@@ -239,7 +239,7 @@
     "ROOM": "Room",
     "FLIP_COMMAND_DESC": "Reverses the direction of the commands",
     "REMOTE_ID": "Remote ID",
-    "REPEAT_COMMANDS": "Repeat Commands",
+    "REPEAT_COMMANDS": "Frame repeats",
     "OPT_NO_REPEAT": "No Repeat",
     "OPT_1TIME": "1 time",
     "OPT_2TIME": "2 times",

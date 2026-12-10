@@ -239,7 +239,7 @@
     "ROOM": "Pièce",
     "FLIP_COMMAND_DESC": "Inverse la direction des commandes",
     "REMOTE_ID": "ID Télécommande",
-    "REPEAT_COMMANDS": "Répéter commandes",
+    "REPEAT_COMMANDS": "Répétitions de trame",
     "OPT_NO_REPEAT": "Aucune répétition",
     "OPT_1TIME":"1 fois",
     "OPT_2TIME":"2 fois",
