@@ -485,11 +485,19 @@ opacity: 0.9;
 .credits-list .special-credit {
     opacity: 0.8;
 }
+#divFirmware .credits-contrib .uniText {
+    max-width: 100%;
+}
+.credits-contrib .uniStatus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 4px;
+}
 .credit-link {
     cursor: pointer;
     font-weight: bold;
     color: #fff;
-    margin-left: 2px;
+    white-space: nowrap;
     background: var(--accent-color);
     border-radius: 12px;
     padding: 2px 8px;
@@ -1712,6 +1720,7 @@ div.frame-pulses {
     }
     #divSystemOptions,
     #divSecurityOptions,
+    #divFirmware,
     #divSomfyRooms,
     #divSomfyMotors,
     #divSomfyGroups,
