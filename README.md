@@ -227,6 +227,8 @@ Thanks to those who take the time to move the project forward:
   <a href="https://github.com/Peethiplatsch">Peethiplatsch</a>
   &middot;
   <a href="https://github.com/jcrespoc">jcrespoc</a>
+  &middot;
+  <a href="https://github.com/olliemaller">olliemaller</a>
 </p>
 
 ---
