@@ -1695,7 +1695,7 @@ void SomfyGroup::unpublish(uint8_t id) {
     SomfyGroup::unpublish(id, "direction");
     SomfyGroup::unpublish(id, "lastRollingCode");
     SomfyGroup::unpublish(id, "flags");
-    SomfyGroup::unpublish(id, "SunSensor");
+    SomfyGroup::unpublish(id, "sunSensor");
     SomfyGroup::unpublish(id, "flipCommands");
   }
 }
