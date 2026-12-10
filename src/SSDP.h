@@ -20,7 +20,7 @@
 #define SSDP_MULTICAST_TTL          2
 #define SSDP_HTTP_PORT              80
 #define SSDP_CHILD_DEVICES          0
-#define SSDP_QUEUE_SIZE             5
+#define SSDP_QUEUE_SIZE             10
 
 //#define DEBUG_SSDP Serial
 //#define DEBUG_SSDP_PACKET Serial
