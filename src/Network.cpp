@@ -287,7 +287,7 @@ void Network::setConnected(conn_types_t connType) {
 
   SSDP.setModelNumber(0, (strlen(settings.chipModel) == 0) ? "ESP32" : settings.chipModel);
 
-  SSDP.setModelURL(0, "https://git.io/xkain"); // URL courte
+  SSDP.setModelURL(0, "https://github.com/xkain/ESPSomfy-RTS");
   SSDP.setManufacturer(0, "xkain");
   SSDP.setURL(0, "/");
   SSDP.setActive(0, true);
