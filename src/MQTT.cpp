@@ -101,7 +101,7 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
         else if(val > 0) group->sendCommand(somfy_commands::Down);
         else group->sendCommand(somfy_commands::My);
       }
-      else if(strcmp(command, "sunFlag") == 0) group->sendCommand(val > 0 ? somfy_commands::Flag : somfy_commands::SunFlag);
+      else if(strcmp(command, "sunFlag") == 0) group->sendCommand(val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
       else if(strcmp(command, "sunny") == 0) group->sendSensorCommand(-1, val, group->repeats);
       else if(strcmp(command, "windy") == 0) group->sendSensorCommand(val, -1, group->repeats);
     }
