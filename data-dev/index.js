@@ -1887,7 +1887,7 @@ class Security {
 var security = new Security();
 class General {
     initialized = false;
-    appVersion = 'v2.6.4';
+    appVersion = 'v2.6.5';
     reloadApp = false;
     init() {
         if (this.initialized) return;
@@ -3310,6 +3310,7 @@ class Somfy {
     init() {
         if (this.initialized) return;
         this.initialized = true;
+        initMultiClickToggle('#divFrameLog .frame-header', () => this.revealTxTest(), 5);
     }
     initPins() {
         // Setup to run ONCE per page load: the listeners, the <option> lists and the filler values
@@ -4761,6 +4762,54 @@ class Somfy {
             .replace(/\{\n\s+/g, '{');
                 return output;
             }
+    }
+    revealTxTest() {
+        const tile = get('divTxTest');
+        if (tile.style.display !== 'none') return;
+        tile.style.display = '';
+        tile.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    txTestAddress() {
+        const fld = get('fldTxTestAddr'), v = fld.value.trim();
+        const n = /^0x[0-9a-f]{1,6}$/i.test(v) ? parseInt(v, 16) : /^\d{1,8}$/.test(v) ? parseInt(v, 10) : 0;
+        const ok = n > 0 && n <= 0xFFFFFF;
+        fld.classList.toggle('txt-invalid', !ok);
+        return ok ? n : 0;
+    }
+    resetTxTest() {
+        const fld = get('fldTxTestAddr');
+        fld.value = fld.defaultValue;
+        this.txTestAddress();
+    }
+    sendTxTest(count) {
+        const address = this.txTestAddress();
+        if (!address || this._txTestBusy) return;
+        const result = get('divTxTestResult');
+        if (this.transceiver && this.transceiver.config && this.transceiver.config.radioInit === false) {
+            result.textContent = tr('RADIO_DISABLED');
+            result.style.display = '';
+            return;
+        }
+        const first = 1 + Math.floor(Math.random() * (65535 - count));
+        const dt = new Date(), time = `${dt.getHours().fmt('00')}:${dt.getMinutes().fmt('00')}:${dt.getSeconds().fmt('00')}`;
+        const addr = `${address} (0x${address.toString(16).toUpperCase().padStart(6, '0')})`;
+        const btns = [get('btnTxTestOne'), get('btnTxTestSeries')];
+        this._txTestBusy = true;
+        btns.forEach(b => b.disabled = true);
+        let sent = 0;
+        const next = () => putJSON('/sendRemoteCommand', { address, command: 'My', rcode: first + sent, repeats: 1 }, (err) => {
+            if (!err && ++sent < count) return setTimeout(next, 1500);
+            this._txTestBusy = false;
+            btns.forEach(b => b.disabled = false);
+            if (err) ui.serviceError(err);
+            if (!sent) return;
+            result.textContent = (sent === 1
+                ? tr('LOG_TX_SENT').replace('{code}', first)
+                : tr('LOG_TX_SENT_SERIES').replace('{n}', sent).replace('{first}', first).replace('{last}', first + sent - 1))
+                .replace('{time}', time).replace('{addr}', addr);
+            result.style.display = '';
+        });
+        next();
     }
     framesToClipboard() {
         if (typeof navigator.clipboard !== 'undefined')

@@ -15,12 +15,12 @@
       if(l)document.documentElement.lang=l;
     })();
     </script>
-    <link rel="stylesheet" href="base.css?v=2.6.4c">
-    <link rel="stylesheet" href="main.css?v=2.6.4c">
-    <link rel="stylesheet" href="overlays.css?v=2.6.4c">
+    <link rel="stylesheet" href="base.css?v=2.6.5">
+    <link rel="stylesheet" href="main.css?v=2.6.5">
+    <link rel="stylesheet" href="overlays.css?v=2.6.5">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <script src="index.js?v=2.6.4c"></script>
+    <script src="index.js?v=2.6.5"></script>
 </head>
 <body>
     <header class="top-bar">
@@ -1812,6 +1812,24 @@
                             <div class="frame-header"><span tr="RADIO_KEY"></span><span tr="RADIO_ADRESS"></span><span tr="RADIO_COMMAND"></span><span tr="RADIO_CODE"></span><span tr="SCANFREQ_RSSI"></span><span tr="RADIO_BITS"></span><span tr="RADIO_TIME"></span></div>
                                 <div id="divFrames" class="frame-list">
                             </div>
+                        </div>
+                        <!-- Hidden transmission test: 5 quick taps on the table header above reveal it. -->
+                        <div id="divTxTest" class="unibloc" style="display:none;">
+                            <div class="uniTextFull">
+                                <div class="uniLabel" tr="LOG_TX_TITLE"></div>
+                                <div class="uniStatus" tr="LOG_TX_DESC"></div>
+                            </div>
+                            <hr>
+                            <div class="txt-addr">
+                                <label class="label" for="fldTxTestAddr" tr="LOG_TX_ADDR"></label>
+                                <input id="fldTxTestAddr" class="inputAndSelect" type="text" value="15066597" maxlength="8" autocomplete="off" spellcheck="false">
+                                <button type="button" class="txt-reset" tr="LOG_TX_ADDR_DEFAULT" title="" onclick="somfy.resetTxTest();"><svg><use href="#svg-restore"></use></svg></button>
+                            </div>
+                            <div class="button-container-row txt-btns">
+                                <button id="btnTxTestSeries" type="button" line onclick="somfy.sendTxTest(10);" tr="BT_TRANSMIT_SERIES"></button>
+                                <button id="btnTxTestOne" type="button" onclick="somfy.sendTxTest(1);" tr="BT_TRANSMIT"></button>
+                            </div>
+                            <div id="divTxTestResult" class="uniStatus txt-result" style="display:none;"></div>
                         </div>
                         <div class="footer-overlay">
                             <button id="btnClearFrames" type="button" line onclick="document.getElementById('divFrames').innerHTML = ''; somfy.frames = [];" tr="BT_CLEAR"></button>

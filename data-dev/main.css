@@ -1529,6 +1529,13 @@ div.frame-pulses {
     text-overflow:ellipsis;
     display:none;
 }
+.txt-addr { position: relative; }
+.unibloc .txt-addr .inputAndSelect { font-size: 14px; color: var(--color); cursor: text; padding-right: 40px; }
+.unibloc .txt-addr .inputAndSelect.txt-invalid { color: var(--txtwarning-color); }
+.txt-reset, .txt-reset:hover { position: absolute; right: 0; bottom: 0; width: 36px; height: 32px; padding: 0; display: grid; place-items: center; background: none; color: var(--soustxt-color); }
+.txt-reset svg { width: 18px; height: 18px; }
+.txt-btns { margin: 14px 0 6px; }
+.txt-result { margin: 4px 0 6px; }
 /*Sécurity*/
 #divPinSecurity { justify-content: center; }
 #divPinSecurity label { margin: 20px; }
