@@ -1887,7 +1887,7 @@ class Security {
 var security = new Security();
 class General {
     initialized = false;
-    appVersion = 'v2.6.4';
+    appVersion = 'v2.6.5';
     reloadApp = false;
     init() {
         if (this.initialized) return;
