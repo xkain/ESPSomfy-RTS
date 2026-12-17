@@ -1176,7 +1176,9 @@ void SomfyShade::checkMovement() {
           if(this->target != 100.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
       }
       this->p_direction(0);
-      this->tiltStart = curTime;
+      // Do not use curTime here: the stop and tilt commands above block while they transmit, so it is
+      // already hundreds of ms old and the tilt would be stopped that much too early.
+      this->tiltStart = millis();
       this->startTiltPos = this->currentTiltPos;
       if(this->isAtTarget()) this->commitShadePosition();
     }
@@ -1228,7 +1230,9 @@ void SomfyShade::checkMovement() {
           if(this->target != 0.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
       }
       this->p_direction(0);
-      this->tiltStart = curTime;
+      // Do not use curTime here: the stop and tilt commands above block while they transmit, so it is
+      // already hundreds of ms old and the tilt would be stopped that much too early.
+      this->tiltStart = millis();
       this->startTiltPos = this->currentTiltPos;
       if(this->isAtTarget()) this->commitShadePosition();
     }
