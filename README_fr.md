@@ -231,6 +231,8 @@ Merci à ceux qui prennent le temps de faire avancer le projet :
   <a href="https://github.com/jcrespoc">jcrespoc</a>
   &middot;
   <a href="https://github.com/olliemaller">olliemaller</a>
+  &middot;
+  <a href="https://github.com/schnidrig">schnidrig</a>
 </p>
 
 ---
