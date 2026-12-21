@@ -7,6 +7,8 @@
 #include "WResp.h"
 
 #define GIT_MAX_RELEASES 5
+// Releases read by the background check: the newest stable one must survive betas published after it.
+#define GIT_CHECK_RELEASES 4
 #define GIT_STATUS_READY 0
 #define GIT_STATUS_CHECK 1
 #define GIT_AWAITING_UPDATE 2

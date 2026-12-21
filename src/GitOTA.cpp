@@ -304,8 +304,8 @@ void GitUpdater::checkForUpdate() {
   if(this->checkInternet() == 0) {
     GitRepo repo;
     this->updateAvailable = false;
-    this->error = repo.getReleases(2);
-    if(this->error == 0) { // Get 2 releases so we can filter pre-releases
+    this->error = repo.getReleases(GIT_CHECK_RELEASES);
+    if(this->error == 0) { // Several releases so the newest stable one survives pre-releases on top
       this->setCurrentRelease(repo);
     }
     else {
@@ -316,7 +316,7 @@ void GitUpdater::checkForUpdate() {
 }
 void GitUpdater::setCurrentRelease(GitRepo &repo) {
   this->updateAvailable = false;
-  for(uint8_t i = 0; i < 2; i++) {
+  for(uint8_t i = 0; i < GIT_CHECK_RELEASES; i++) {
     if(repo.releases[i].draft || repo.releases[i].preRelease || repo.releases[i].id == 0) continue;
     // Compare the versions.
     this->latest.copy(repo.releases[i].version);
