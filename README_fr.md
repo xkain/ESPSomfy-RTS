@@ -9,7 +9,7 @@
     Contrôlez et gérez facilement vos volets roulants, portails, portes de garage ou tout autre appareil utilisant le protocole RTS 433 MHz.
     <br />
     <br />
-    <a href="https://github.com/xkain/ESPSomfy-RTS/blob/main/README.md"><strong>Full README in English 🇬🇧 »</strong></a>
+    <a href="README.md"><strong>Full README in English 🇬🇧 »</strong></a>
     <br />
     <a href="https://github.com/xkain/ESPSomfy-RTS/wiki"><strong>Explorer la documentation »</strong></a>
     <br />

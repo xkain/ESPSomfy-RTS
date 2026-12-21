@@ -115,17 +115,17 @@ To view detailed instructions and cycle diagrams, please visit the dedicated pag
 
 ### 📱 Mobile View (Dark Mode)
 <p align="center">
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/dark-mobile00.png?raw=true" width="23%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/dark-mobile01.png?raw=true" width="23%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/dark-mobile02.png?raw=true" width="23%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/dark-mobile03.png?raw=true" width="23%" />
+  <img src="../images/dark-mobile00.png" width="23%" />
+  <img src="../images/dark-mobile01.png" width="23%" />
+  <img src="../images/dark-mobile02.png" width="23%" />
+  <img src="../images/dark-mobile03.png" width="23%" />
 </p>
 
 ### 💻 Desktop View (Dark Mode)
 <p align="center">
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/dark00.png?raw=true" width="80%" /><br><br>
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/dark02.png?raw=true" width="80%" /><br><br>
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/dark03.png?raw=true" width="80%" />
+  <img src="../images/dark00.png" width="80%" /><br><br>
+  <img src="../images/dark02.png" width="80%" /><br><br>
+  <img src="../images/dark03.png" width="80%" />
 </p>
 
 <br>
@@ -135,17 +135,17 @@ To view detailed instructions and cycle diagrams, please visit the dedicated pag
   
 ### 📱 Mobile View 
 <p align="center">
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/clair-mobile00.png?raw=true" width="23%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/clair-mobile01.png?raw=true" width="23%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/clair-mobile02.png?raw=true" width="23%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/clair-mobile03.png?raw=true" width="23%" />
+  <img src="../images/clair-mobile00.png" width="23%" />
+  <img src="../images/clair-mobile01.png" width="23%" />
+  <img src="../images/clair-mobile02.png" width="23%" />
+  <img src="../images/clair-mobile03.png" width="23%" />
 </p>
 
 ### 💻 Desktop View  
 <p align="center">
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/clair00.png?raw=true" width="80%" /><br><br>
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/clair02.png?raw=true" width="80%" /><br><br>
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/clair03.png?raw=true" width="80%" />
+  <img src="../images/clair00.png" width="80%" /><br><br>
+  <img src="../images/clair02.png" width="80%" /><br><br>
+  <img src="../images/clair03.png" width="80%" />
 </p>
 </details>
     
@@ -187,9 +187,9 @@ Si vous ne souhaitez pas fabriquer le matériel vous-même, je propose des **uni
 <br><br>
 
 <p align="center">
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/boncoin02.jpg?raw=true" width="33%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/boncoin00.jpg?raw=true" width="33%" />
-  <img src="https://github.com/xkain/ESPSomfy-RTS/blob/main/images/boncoin01.jpg?raw=true" width="33%" />
+  <img src="../images/boncoin02.jpg" width="33%" />
+  <img src="../images/boncoin00.jpg" width="33%" />
+  <img src="../images/boncoin01.jpg" width="33%" />
 </p>
 
 <!-- MARKDOWN LINKS & IMAGES -->

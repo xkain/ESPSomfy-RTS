@@ -9,7 +9,7 @@
     Easily control and monitor your roller shutters, gates, garage doors, or any other device using the RTS 433 MHz protocol.
     <br />
     <br />
-    <a href="https://github.com/xkain/ESPSomfy-RTS/blob/main/README_fr.md"><strong>README complet en français 🇫🇷 »</strong></a>
+    <a href="README_fr.md"><strong>README complet en français 🇫🇷 »</strong></a>
     <br />
     <a href="https://github.com/xkain/ESPSomfy-RTS/wiki"><strong>Explore the documentation »</strong></a>
     <br />
@@ -235,4 +235,4 @@ Thanks to those who take the time to move the project forward:
 
 ---
 
-> 🇫🇷 **Ready-made units.** I also build and sell fully assembled, flashed and tested units. They are sold **in France only**, so the specifications, the two editions and the ordering details live in the **[French README](https://github.com/xkain/ESPSomfy-RTS/blob/main/README_fr.md)**.
+> 🇫🇷 **Ready-made units.** I also build and sell fully assembled, flashed and tested units. They are sold **in France only**, so the specifications, the two editions and the ordering details live in the **[French README](README_fr.md)**.
