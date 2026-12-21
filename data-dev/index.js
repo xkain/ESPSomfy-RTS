@@ -6351,7 +6351,7 @@ class Firmware {
 
                 if (st) st.innerHTML = tr(isBlocked ? 'FW_UPDATE_REQUIRED_USB' : 'FW_UPDATE_AVAILABLE');
                 statusDesc.innerHTML = isBlocked
-                ? tr('FW_UPDATE_USB_DESC').replace('%1', rel.latest.name)
+                ? tr('FW_UPDATE_USB_DESC').replace('%1', rel.latest.name) + (targetMajor >= 3 ? ' ' + this.installerLink() : '')
                 : tr('FW_UPDATE_ACTION_DESC2').replace('%1', rel.latest.name);
 
                 divLocal.style.cursor = 'pointer';
@@ -6409,6 +6409,10 @@ class Firmware {
                 }
             }
         }
+    }
+    // v3 is flashed over USB from the project site: the status block and the update window link to it.
+    installerLink() {
+        return `<a href="https://xkain.github.io/ESPSomfy-RTS/installer/" target="_blank" rel="noopener" class="link" onclick="event.stopPropagation()">${tr('FW_OPEN_INSTALLER')}</a>`;
     }
     // Extracts just the first number after the 'v' (e.g. "v2.5.2" -> 2, "v3.0.0" -> 3, "3.1.2" -> 3)
     getMainVersion(verStr) {
@@ -6575,7 +6579,7 @@ class Firmware {
 
         if (currentMajor < 3 && targetMajor >= 3) {
             isBlocked = true;
-            blockMessage = tr('UPDATE_GIT_UPDATE_V3_BLOCKED');
+            blockMessage = tr('UPDATE_GIT_UPDATE_V3_BLOCKED') + ' ' + this.installerLink();
         }
         else if (currentMajor >= 3 && targetMajor < 3) {
             isBlocked = true;
