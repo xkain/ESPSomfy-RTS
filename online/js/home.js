@@ -52,8 +52,16 @@
         x0 = null;
     });
 
+    // Screenshots exist in French and English only: every other language gets the English ones.
+    const shots = [...document.querySelectorAll('img[src^="img/accueil/"]')].map((img) => [img, img.getAttribute('src').split('/').pop()]);
+    function localizeShots() {
+        const dir = SiteLayout.lang === 'fr' ? 'img/accueil/' : 'img/accueil/en/';
+        shots.forEach(([img, name]) => { if (img.getAttribute('src') !== dir + name) img.src = dir + name; });
+    }
+
+    localizeShots();
     go(0);
-    document.addEventListener('i18n:changed', () => go(cur));
+    document.addEventListener('i18n:changed', () => { localizeShots(); go(cur); });
 
     // Same catalogue as the installer, published by pages.yml: missing locally, so the badge
     // just stays hidden.
