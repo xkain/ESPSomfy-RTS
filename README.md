@@ -20,10 +20,10 @@
 **Your Somfy RTS devices go smart, without changing a single motor.** ESPSomfy-RTS is a firmware for the ESP32 that, with a CC1101 radio module, behaves like one more remote: it drives your roller shutters, blinds, awnings, curtains and garage doors from its web app, from Home Assistant or over MQTT. Since the motor never answers, it works out the position from the travel time, and it listens to your remotes: a press on one of them updates the position on screen too.
 
 <p align="center">
-  <img src="images/showcase-light.webp#gh-light-mode-only" alt="The ESPSomfy-RTS interface on a computer and a phone: dashboard, wizards, device page, schedules" width="100%">
-  <img src="images/showcase-dark.webp#gh-dark-mode-only" alt="The ESPSomfy-RTS interface on a computer and a phone: dashboard, wizards, device page, schedules" width="100%">
+  <img src="images/showcase-light.webp#gh-light-mode-only" alt="The ESPSomfy-RTS interface on a computer and a phone: dashboard, search, scenes, wizards, device page, schedules" width="100%">
+  <img src="images/showcase-dark.webp#gh-dark-mode-only" alt="The ESPSomfy-RTS interface on a computer and a phone: dashboard, search, scenes, wizards, device page, schedules" width="100%">
   <br>
-  <sub>Eleven views of the interface, on a computer and a phone. <a href="https://xkain.github.io/ESPSomfy-RTS/">Browse them at your own pace →</a></sub>
+  <sub>Twelve views of the interface, on a computer and a phone. <a href="https://xkain.github.io/ESPSomfy-RTS/">Browse them at your own pace →</a></sub>
 </p>
 
 > [!IMPORTANT]

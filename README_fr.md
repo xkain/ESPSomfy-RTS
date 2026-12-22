@@ -20,10 +20,10 @@
 **Vos équipements Somfy RTS deviennent connectés, sans changer de moteur.** ESPSomfy-RTS est un firmware pour ESP32 qui, avec un module radio CC1101, se comporte comme une télécommande de plus : il pilote vos volets roulants, stores, stores bannes, rideaux et portes de garage depuis son application web, depuis Home Assistant ou par MQTT. Comme le moteur ne répond pas, il calcule la position d'après le temps de course, et il écoute vos télécommandes : un appui sur l'une d'elles met aussi à jour la position affichée.
 
 <p align="center">
-  <img src="images/showcase-light-fr.webp#gh-light-mode-only" alt="L'interface d'ESPSomfy-RTS sur ordinateur et sur téléphone : tableau de bord, assistants, fiche d'équipement, plannings" width="100%">
-  <img src="images/showcase-dark-fr.webp#gh-dark-mode-only" alt="L'interface d'ESPSomfy-RTS sur ordinateur et sur téléphone : tableau de bord, assistants, fiche d'équipement, plannings" width="100%">
+  <img src="images/showcase-light-fr.webp#gh-light-mode-only" alt="L'interface d'ESPSomfy-RTS sur ordinateur et sur téléphone : tableau de bord, recherche, scènes, assistants, fiche d'équipement, plannings" width="100%">
+  <img src="images/showcase-dark-fr.webp#gh-dark-mode-only" alt="L'interface d'ESPSomfy-RTS sur ordinateur et sur téléphone : tableau de bord, recherche, scènes, assistants, fiche d'équipement, plannings" width="100%">
   <br>
-  <sub>Onze vues de l'interface, sur ordinateur et sur téléphone. <a href="https://xkain.github.io/ESPSomfy-RTS/">Les parcourir à votre rythme →</a></sub>
+  <sub>Douze vues de l'interface, sur ordinateur et sur téléphone. <a href="https://xkain.github.io/ESPSomfy-RTS/">Les parcourir à votre rythme →</a></sub>
 </p>
 
 > [!IMPORTANT]
