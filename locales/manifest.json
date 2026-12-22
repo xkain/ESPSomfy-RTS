@@ -1,0 +1,18 @@
+{
+    "langs": {
+        "en": { "name": "English", "native": "English", "path": "locales/en.json" },
+        "fr": { "name": "French", "native": "Français", "path": "locales/fr.json" },
+        "de": { "name": "German", "native": "Deutsch", "path": "locales/de.json" },
+        "es": { "name": "Spanish", "native": "Español", "path": "locales/es.json" },
+        "it": { "name": "Italian", "native": "Italiano", "path": "locales/it.json" },
+        "nl": { "name": "Dutch", "native": "Nederlands", "path": "locales/nl.json" },
+        "pl": { "name": "Polish", "native": "Polski", "path": "locales/pl.json" },
+        "pt": { "name": "Portuguese", "native": "Português", "path": "locales/pt.json" },
+        "cs": { "name": "Czech", "native": "Čeština", "path": "locales/cs.json" },
+        "da": { "name": "Danish", "native": "Dansk", "path": "locales/da.json" },
+        "hu": { "name": "Hungarian", "native": "Magyar", "path": "locales/hu.json" },
+        "sv": { "name": "Swedish", "native": "Svenska", "path": "locales/sv.json" },
+        "tr": { "name": "Turkish", "native": "Türkçe", "path": "locales/tr.json" },
+        "uk": { "name": "Ukrainian", "native": "Українська", "path": "locales/uk.json" }
+    }
+}

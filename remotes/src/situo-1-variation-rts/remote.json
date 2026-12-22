@@ -1,0 +1,41 @@
+{
+  "contract": 1,
+  "id": "situo-1-variation-rts",
+  "name": "Situo 1 Variation RTS",
+  "height": 372,
+  "fits": {
+    "bits": [
+      80
+    ],
+    "group": true
+  },
+  "keys": [
+    {
+      "key": "wheel",
+      "does": "wheel",
+      "axis": "x"
+    },
+    {
+      "key": "up",
+      "cmd": "up",
+      "does": "press"
+    },
+    {
+      "key": "my",
+      "cmd": "my",
+      "does": "press"
+    },
+    {
+      "key": "down",
+      "cmd": "down",
+      "does": "press"
+    },
+    {
+      "key": "prog",
+      "cmd": "Prog",
+      "does": "press"
+    }
+  ],
+  "author": "ESPSomfy-RTS",
+  "version": "1.0.0"
+}

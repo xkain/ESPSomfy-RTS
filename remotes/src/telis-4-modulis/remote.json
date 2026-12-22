@@ -1,0 +1,40 @@
+{
+  "contract": 1,
+  "id": "telis-4-modulis",
+  "name": "Telis 4 Modulis",
+  "height": 440,
+  "fits": {
+    "bits": [
+      80
+    ],
+    "group": true
+  },
+  "keys": [
+    {
+      "key": "up",
+      "cmd": "up",
+      "does": "press"
+    },
+    {
+      "key": "down",
+      "cmd": "down",
+      "does": "press"
+    },
+    {
+      "key": "wheel",
+      "does": "wheel"
+    },
+    {
+      "key": "my",
+      "cmd": "my",
+      "does": "press"
+    },
+    {
+      "key": "prog",
+      "cmd": "Prog",
+      "does": "press"
+    }
+  ],
+  "author": "ESPSomfy-RTS",
+  "version": "1.0.0"
+}

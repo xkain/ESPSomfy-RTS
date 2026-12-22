@@ -1,0 +1,4 @@
+# Rebuilt on every deployment by .github/workflows/pages.yml (npm ci + npm run build):
+# only package.json and package-lock.json are versioned.
+node_modules/
+dist/

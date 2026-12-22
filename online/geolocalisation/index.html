@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+     Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS -->
+<!--
+  Geolocation page, served over HTTPS by GitHub Pages. navigator.geolocation needs a secure
+  context (HTTPS or localhost), which the device UI (plain HTTP on the LAN) is not: it opens this
+  page, which sends the coordinates back (postMessage, else ?lat=&lon= URL parameters).
+
+  The send tile is always shown, empty ("Lat : --") until a position is chosen; js/geo.js sets
+  .active on #resultBox to reveal the green badge.
+
+  Header, footer and data-i18n translation come from js/layout.js, not js/geo.js.
+
+  The ?v=... of css/js links busts the long GitHub Pages cache; it is rewritten by
+  tools/version_docs.py: do not edit it by hand.
+-->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../css/style.css?v=ed65d91e">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title data-i18n="page_title">ESPSomfy-RTS - Géolocalisation</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <!-- Blocking script in <head>: the theme must be set on <html> before the first paint. -->
+  <script src="../js/layout.js?v=b72b3324"></script>
+</head>
+<body>
+
+  <div class="gen-hero">
+
+    <aside class="hero" data-i18n-label="welcome_title" aria-label="Position géographique">
+      <div class="hero-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-7.75-7-12a7 7 0 0 1 14 0c0 4.25-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+      <div>
+        <h1 data-i18n="welcome_title">Position géographique</h1>
+        <p class="hero-desc" data-i18n="geo_description">
+          Obtenez les coordonnées GPS de votre domicile pour automatiser vos équipements selon la course du soleil.
+        </p>
+      </div>
+      <div class="hero-chips">
+        <span class="chip" data-i18n="geo_chip_1">Calcul local</span>
+        <span class="chip" data-i18n="geo_chip_2">Arrondi ≈ 1 km</span>
+        <span class="chip" data-i18n="geo_chip_3">HTTPS</span>
+      </div>
+      <img class="hero-vign" src="../img/geo-card.webp" alt="">
+    </aside>
+
+    <main class="mainc">
+      <div class="tgrid">
+
+        <!-- Method 1: browser geolocation -->
+        <section class="tile">
+          <span class="tl" data-i18n="option_1_title">Détection automatique</span>
+          <p class="ts" data-i18n="option_1_desc">
+            Utilisez la géolocalisation de votre navigateur pour récupérer votre position actuelle.
+          </p>
+          <div class="field-error" id="gpsError" hidden></div>
+          <div class="acts acts-bottom">
+            <button class="btn" id="btnGps">
+              <svg class="btn-glyph" width="18" height="18"><use href="#svg-pin"/></svg>
+              <span data-i18n="btn_gps">Détecter ma position</span>
+            </button>
+          </div>
+          <span class="hint" data-i18n="geo_hint_gps">
+            Votre navigateur demandera l'autorisation ; rien n'est enregistré.
+          </span>
+        </section>
+
+        <!-- Method 2: city search -->
+        <section class="tile">
+          <span class="tl" data-i18n="option_2_title">Saisir manuellement</span>
+          <p class="ts" data-i18n="option_2_desc">
+            Entrez le pays et le nom de votre ville pour définir votre position.
+          </p>
+          <div class="frow">
+            <div class="f">
+              <label for="country" data-i18n="label_country">Pays (filtrage optionnel) :</label>
+              <div class="ub">
+                <svg class="ub-ic" width="18" height="18"><use href="#svg-globe"/></svg>
+                <!-- Filled by js/geo.js (ISO codes, names from Intl.DisplayNames). -->
+                <select id="country" class="ui"></select>
+              </div>
+            </div>
+            <div class="f search-container">
+              <label for="citySearch" data-i18n="label_city">Ville ou code postal :</label>
+              <div class="ub">
+                <svg class="ub-ic" width="18" height="18"><use href="#svg-search"/></svg>
+                <input type="text" id="citySearch" class="ui" data-i18n-placeholder="placeholder_city" placeholder="Ville ou code postal" autocomplete="off">
+              </div>
+              <div id="suggestions" class="suggestions"></div>
+            </div>
+          </div>
+          <div class="field-error" id="searchError" hidden></div>
+          <span class="hint" data-i18n="option_2_hint">
+            Choisissez une suggestion dans la liste pour définir votre position.
+          </span>
+        </section>
+
+        <!-- Result and send -->
+        <section class="tile result-box" id="resultBox">
+          <span class="tl" data-i18n="geo_tile_send_title">Transmission à l'appareil</span>
+          <div class="crow">
+            <span class="okb result-badge">
+              <svg width="14" height="14"><use href="#svg-success"/></svg>
+              <span data-i18n="geo_badge_set">Position définie</span>
+            </span>
+            <span class="coords-display" id="coordsText" data-i18n="coords_empty">Lat : -- | Lon : --</span>
+          </div>
+
+          <div class="f">
+            <label for="espIp" data-i18n="label_esp_ip">Adresse de votre ESPSomfy-RTS (URL / IP) :</label>
+            <div class="ub">
+              <input type="text" id="espIp" class="ui" value="espsomfyrts.local">
+            </div>
+          </div>
+
+          <!-- Primary action first: it sets reading and tab order, and the mobile column layout
+               shows it as written. -->
+          <div class="result-actions">
+            <button class="btn" id="btnSend">
+              <svg class="btn-glyph" width="18" height="18"><use href="#svg-send"/></svg>
+              <span data-i18n="btn_send">Transmettre à mon ESPSomfy-RTS</span>
+            </button>
+            <button class="btn btn-secondary" id="btnCopy">
+              <svg class="btn-glyph" width="18" height="18"><use href="#svg-copy"/></svg>
+              <span data-i18n="btn_copy">Copier les coordonnées</span>
+            </button>
+          </div>
+          <div class="field-error" id="sendMsg" hidden></div>
+          <span class="hint" data-i18n="geo_hint_send">
+            La position part de cette page vers votre appareil, sur votre réseau local uniquement.
+          </span>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/geo.js?v=e34d0d93"></script>
+  <!-- Page symbol library, used with <svg><use href="#..."/></svg>; <use> inherits the CSS of
+       its call site, colour variables included. #svg-globe comes from the shared sprite in
+       js/layout.js. -->
+  <svg style="display: none;" aria-hidden="true">
+    <symbol id="svg-pin" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7m0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5"/>
+    </symbol>
+    <symbol id="svg-success" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8l-9 9z"/>
+    </symbol>
+    <symbol id="svg-send" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2l-15 2z"/>
+    </symbol>
+    <symbol id="svg-copy" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2m0 16H8V7h11z"/>
+    </symbol>
+    <symbol id="svg-search" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5A6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19z"/>
+      <path fill="currentColor" d="M9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5S14 7.01 14 9.5S11.99 14 9.5 14"/>
+    </symbol>
+  </svg>
+</body>
+</html>

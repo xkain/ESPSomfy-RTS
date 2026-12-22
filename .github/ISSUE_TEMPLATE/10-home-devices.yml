@@ -1,0 +1,138 @@
+name: 🪟 Home · Devices, groups and remotes
+description: A device or group doesn't move, stops at the wrong place, pairing or a linked remote fails.
+title: '[Devices] '
+labels:
+- bug
+- 'area: devices'
+body:
+- type: markdown
+  attributes:
+    value: '**On firmware v2.x?** Go back and pick **v2.x · Any problem**. Not sure it''s a bug? Ask in Discussions.'
+- type: dropdown
+  id: version
+  attributes:
+    label: Firmware version
+    description: Top of `Settings › Maintenance`.
+    options:
+    - Latest release
+    - An older release
+    - Dev channel (pre-release)
+  validations:
+    required: true
+- type: input
+  id: version-exact
+  attributes:
+    label: Exact version
+    description: As shown at the top of `Settings › Maintenance`.
+- type: dropdown
+  id: board
+  attributes:
+    label: Board
+    description: The physical board, not the chip family.
+    options:
+    - ESP32 DevKit (WROOM)
+    - ESP32 with PSRAM (WROVER)
+    - ESP32-C3 (Super Mini, XIAO, DevKitM…)
+    - ESP32-C6
+    - ESP32-S3
+    - WT32-ETH01
+    - Olimex ESP32-POE / EVB
+    - LilyGO T-Internet-POE
+    - wESP32
+    - BOX — Ethernet & Wi-Fi Edition
+    - BOX — Wi-Fi Edition
+    - Other
+  validations:
+    required: true
+- type: input
+  id: board-model
+  attributes:
+    label: Exact board model
+    description: Brand + model, or a link to where you bought it.
+    placeholder: e.g. Seeed XIAO ESP32C3
+- type: dropdown
+  id: connection
+  attributes:
+    label: Connection
+    options:
+    - Wi-Fi
+    - Ethernet
+    - Ethernet with Wi-Fi fallback
+  validations:
+    required: true
+- type: dropdown
+  id: device-type
+  attributes:
+    label: Device type
+    options:
+    - Roller shade
+    - Shutter
+    - Blind (tilt)
+    - Awning
+    - Drapery
+    - Garage door
+    - Gate
+    - Switch
+    - Dry contact
+    - Other
+  validations:
+    required: true
+- type: dropdown
+  id: original-remote
+  attributes:
+    label: Does the original Somfy remote still work on it?
+    options:
+    - 'Yes'
+    - 'No'
+    - There is no original remote
+- type: dropdown
+  id: protocol
+  attributes:
+    label: Protocol
+    description: '`Device › Settings`.'
+    options:
+    - 56-bit
+    - 80-bit
+    - I don't know
+- type: dropdown
+  id: frequency
+  attributes:
+    label: How often?
+    options:
+    - Every time
+    - Sometimes
+    - Only once so far
+    - Since an update
+- type: textarea
+  id: what
+  attributes:
+    label: What happened, and how to reproduce it?
+    description: Which device, which button, what it did instead of what you expected. Then the steps.
+    placeholder: |
+      What happened:
+
+      Expected:
+
+      Steps:
+      1.
+      2.
+  validations:
+    required: true
+- type: textarea
+  id: log
+  attributes:
+    label: Firmware log
+    description: |-
+      `Settings › Maintenance › Troubleshooting` → turn **Debug logs** on → reproduce → **Copy** → paste here.
+      **Interface unreachable, or the device keeps restarting?** Read the log over the USB cable instead, from a web page, nothing to install: [how to get the serial log](https://xkain.github.io/ESPSomfy-RTS/guide/tools/serial-logs/).
+    render: text
+  validations:
+    required: true
+- type: textarea
+  id: extra
+  attributes:
+    label: Screenshots, anything else
+    description: Drag images here.
+- type: markdown
+  attributes:
+    value: 🔒 Before submitting, check logs and screenshots for Wi-Fi names, IP addresses or credentials you don't want public.

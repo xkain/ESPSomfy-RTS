@@ -1,52 +1,72 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
+// SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+// Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #ifndef utils_h
 #define utils_h
 #include <Arduino.h>
+#include <atomic>
+#include <esp_task_wdt.h>
+
+// Feeds the watchdog ONLY if the current task is subscribed. Only loopTask is (setup()), but some
+// functions also run on the Arduino/WiFi event task (e.g. NetManager::setConnected() from
+// networkEvent()), where IDF 5 logs "task_wdt: esp_task_wdt_reset: task not found" at level E.
+// esp_task_wdt_status() exists in IDF 4.4 and 5.5: no version guard needed.
+[[maybe_unused]] static void wdtReset() {
+  if(esp_task_wdt_status(nullptr) == ESP_OK) esp_task_wdt_reset();
+}
 
 
+// Three logging levels: TRACE* = dev traces, compiled out of releases (-D FW_TRACE=1 in
+// [env:esp32_dev]); DBG_* (ConfigSettings.h) = user setting enableDebugLogs, always compiled;
+// plain Serial = boot and errors. TRACE_ONLY(stmt) also drops a call made only for tracing, so
+// gc-sections removes the function itself.
+#ifndef FW_TRACE
+#define FW_TRACE 0
+#endif
+#if FW_TRACE
+#define TRACE(...)       Serial.print(__VA_ARGS__)
+#define TRACELN(...)     Serial.println(__VA_ARGS__)
+#define TRACEF(...)      Serial.printf(__VA_ARGS__)
+#define TRACE_ONLY(stmt) stmt
 #define DEBUG_SOMFY Serial
+#else
+#define TRACE(...)       do {} while(0)
+#define TRACELN(...)     do {} while(0)
+#define TRACEF(...)      do {} while(0)
+#define TRACE_ONLY(stmt) do {} while(0)
+// Silent stream for DEBUG_SOMFY.print(...): empty methods emit no code, and since DEBUG_SOMFY is
+// not a macro here, `#ifdef DEBUG_SOMFY` blocks compile out too.
+struct NullTrace {
+  template<typename... A> size_t print(A&&...) { return 0; }
+  template<typename... A> size_t println(A&&...) { return 0; }
+  template<typename... A> size_t printf(A&&...) { return 0; }
+};
+static NullTrace DEBUG_SOMFY;
+#endif
 
 
 
 
 [[maybe_unused]] static void SETCHARPROP(char *prop, const char *value, size_t size) {strncpy(prop, value, size); prop[size - 1] = '\0';}
-// The SDK treats the internal SPI flash (6-11, and 26-32 on S3) and the PSRAM of WROVER modules
-// (16/17) as valid pins, although writing to them crashes the device. Availability: usesPin().
-[[maybe_unused]] static bool isDestructivePin(int pin) {
-#if CONFIG_IDF_TARGET_ESP32
-  if(pin >= 6 && pin <= 11) return true;
-  if(psramFound() && (pin == 16 || pin == 17)) return true;
-#elif CONFIG_IDF_TARGET_ESP32S3
-  if(pin >= 26 && pin <= 32) return true;
-#endif
-  return false;
-}
-[[maybe_unused]] static bool isUsableOutputPin(int pin) {
-  if(pin < 0 || pin > 48) return false;
-  if(!GPIO_IS_VALID_OUTPUT_GPIO(pin)) return false;
-  return !isDestructivePin(pin);
-}
-// For a pin that is only READ: 34-39 are input-only on the plain ESP32.
-[[maybe_unused]] static bool isUsableInputPin(int pin) {
-  if(pin < 0 || pin > 48) return false;
-  if(!GPIO_IS_VALID_GPIO(pin)) return false;
-  return !isDestructivePin(pin);
-}
-/*
-namespace util { 
-  // Createa a custom to_string function.  C++ can be annoying
-  // with all the trailing 0s on number formats.
-  template <typename T> std::string to_string(const T& t) {
-    std::string str{std::to_string (t)};
-    int offset{1};
-    if (str.find_last_not_of('0') == str.find('.')) {
-      offset = 0;     
-    }
-    str.erase ( str.find_last_not_of('0') + 1, std::string::npos ); 
-    str.erase ( str.find_last_not_of('.') + 1, std::string::npos );    
-    return str; 
-  } 
-}
-*/
+
+// Escapes a string for use as the VALUE of a hand-built JSON string. API error messages embed
+// user-typed device names: an unescaped quote or backslash makes the body invalid, the client
+// (xhr.responseType = json) gets null and shows "500: Service Error" instead of the real message.
+String jsonEscape(const char *s);
+
+// Can this pin be driven as an OUTPUT without crashing the device? Excludes:
+//   - pins missing on the variant or input-only (34-39 on classic ESP32): GPIO_IS_VALID_OUTPUT_GPIO;
+//   - internal SPI flash pins (6-11 on classic ESP32): the SDK accepts them, writing kills flash
+//     access and crashes at once;
+//   - PSRAM pins on WROVER modules (16/17), same effect; checked at runtime because the same esp32
+//     binary runs on both.
+// Used wherever a pin number comes from the network (radioPinFault, SomfyShade::validateJSON).
+// Says nothing about availability: conflicts between radio, Ethernet and devices are somfyPinInUse().
+bool isUsableOutputPin(int pin);
+// Same for a pin that is only READ: 34-39 (input-only on classic ESP32) are accepted, as several
+// preset boards use them for RX. Flash and PSRAM pins stay excluded.
+bool isUsableInputPin(int pin);
 
 static void _ltrim(char *str) {
   int s = 0, j, k = 0;
@@ -59,17 +79,52 @@ static void _ltrim(char *str) {
     }
     str[k] = '\0';
   }
-  //if(s > 0) strcpy(str, &str[s]);
 }
 static void _rtrim(char *str) {
   int e = strlen(str) - 1;
   while(e >= 0 && (str[e] == ' ' || str[e] == '\n' || str[e] == '\r' || str[e] == '\t' || str[e] == '"')) {str[e] = '\0'; e--;}
 }
 [[maybe_unused]] static void _trim(char *str) { _ltrim(str); _rtrim(str); }
+// Removes a trailing incomplete UTF-8 sequence after a byte-wise truncation. strlcpy() cuts at
+// the Nth BYTE: an orphan lead byte makes every JSON that reserializes the name invalid for strict
+// UTF-8 consumers such as Home Assistant (browsers silently replace it). Invalid UTF-8 (bad lead
+// byte, only continuation bytes) is truncated the same way.
+[[maybe_unused]] static void _trimPartialUtf8(char *str) {
+  size_t len = strlen(str);
+  if(len == 0) return;
+  // Walk back to the LEAD byte of the last sequence (continuation bytes are 10xxxxxx). The
+  // unsigned char cast matters: `char` is SIGNED on xtensa.
+  size_t i = len;
+  while(i > 0 && ((unsigned char)str[i - 1] & 0xC0) == 0x80) i--;
+  if(i == 0) { str[0] = '\0'; return; } // only continuation bytes
+  const unsigned char lead = (unsigned char)str[i - 1];
+  size_t need;
+  if((lead & 0x80) == 0x00) need = 1;       // ASCII
+  else if((lead & 0xE0) == 0xC0) need = 2;
+  else if((lead & 0xF0) == 0xE0) need = 3;
+  else if((lead & 0xF8) == 0xF0) need = 4;
+  else { str[i - 1] = '\0'; return; }       // invalid lead byte
+  // Bytes actually present for this sequence, terminator excluded.
+  if((len - (i - 1)) < need) str[i - 1] = '\0';
+}
+// Secret comparison (PIN, password, token) without early exit on the first differing byte.
+bool secureEquals(const char *a, const char *b);
+// Use wherever user input is copied into a fixed-size field that is later serialized (device,
+// room, group and schedule names, hostname, MQTT topics, credentials). Same signature as strlcpy().
+[[maybe_unused]] static size_t strlcpyUtf8(char *dst, const char *src, size_t size) {
+  size_t r = strlcpy(dst, src, size);
+  if(r >= size) _trimPartialUtf8(dst); // truncated
+  return r;
+}
+// reboot is atomic: read by loop() on loopTask, written by web handlers on async_tcp. rebootTime is
+// a plain uint32_t: writers set it BEFORE reboot=true, and seq_cst ordering makes a reader that sees
+// reboot==true also see the final rebootTime.
 struct rebootDelay_t {
-  bool reboot = false;
+  std::atomic<bool> reboot{false};
   uint32_t rebootTime = 0;
-  bool closed = false;
+  // Wipe before reboot: 0 none, 1 everything except network and radio, 2 factory.
+  // Written before reboot=true, like rebootTime.
+  uint8_t wipe = 0;
 };
 [[maybe_unused]] static bool toBoolean(const char *str, bool def) {
   if(!str) return def;
@@ -104,7 +159,6 @@ template<typename AnyType> void sortArray(AnyType array[], size_t sizeOfArray, b
 template<typename AnyType> void sortArrayReverse(AnyType array[], size_t sizeOfArray, bool (*largerThan)(AnyType, AnyType));
 namespace ArduinoSort {
   template<typename AnyType> bool builtinLargerThan(AnyType first, AnyType second) { return first > second; }
-  //template<> bool builtinLargerThan(char* first, char* second) { return strcmp(first, second) > 0; }
   template<typename AnyType> void insertionSort(AnyType array[], size_t sizeOfArray, bool reverse, bool (*largerThan)(AnyType, AnyType)) { for (size_t i = 1; i < sizeOfArray; i++) {
     for (size_t j = i; j > 0 && (largerThan(array[j-1], array[j]) != reverse); j--) {
         AnyType tmp = array[j-1];

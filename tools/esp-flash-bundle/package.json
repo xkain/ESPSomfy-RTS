@@ -1,0 +1,14 @@
+{
+  "name": "esp-flash-bundle",
+  "private": true,
+  "description": "Bundles esp-web-tools flash.js (esptool-js Transport/ESPLoader and all their dependencies) into ONE self-contained ESM file, published as site/js/vendor/esp-flash.js by .github/workflows/pages.yml. A real npm install + esbuild resolves the dependencies properly, where on-the-fly CDN conversion (unpkg?module, esm.sh) broke the atob-lite dependency.",
+  "scripts": {
+    "build": "esbuild node_modules/esp-web-tools/dist/flash.js --bundle --format=esm --outfile=dist/esp-flash.js --minify"
+  },
+  "dependencies": {
+    "esp-web-tools": "10.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.23.1"
+  }
+}

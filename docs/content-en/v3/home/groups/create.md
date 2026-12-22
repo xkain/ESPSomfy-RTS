@@ -1,0 +1,179 @@
+---
+fr_source: 31dd0d556963
+---
+
+# Creating a group
+
+On the [Home](../index.md) page, the `Add group` block at the top of the list, or a room's
+`Add here` line, opens the **Create a group** wizard, already set to that room in the second case.
+The **Groups** tile of the dashboard's
+[Create and manage](../../dashboard/index.md#create-manage) panel opens it too. In four steps it
+goes from the group's name to the pairing of each of its devices, then to its options. The group
+is **created at the end of the second step**: pairing needs its address.
+
+If the 14 groups already exist, the wizard does not open: *Maximum group limit reached. Please
+delete one before creating a new one.*
+
+## The window { #window }
+
+| Area | Content |
+|---|---|
+| **Identity column** | the **Create a group** title, the name typed (*New group* while it is empty) and *2 device(s)* |
+| **Steps** | **Name and room**, **Devices**, **Pairing**, **Options**, each with its summary: the name (or *To choose*), *2 chosen*, *1 of 2* paired, *Direction and range* |
+| **Footer** | the hint about what is missing to continue, then the step's buttons |
+
+The layout depends on the screen: on a computer, the steps are listed in the left column; on a
+tablet, they move into a banner above the content, reduced to their name; on a phone, the window
+takes the whole screen and the banner keeps only the current step, for example *Step 3 of 4 ·
+Pairing*, and a progress bar.
+
+As long as the group is not created, `Cancel` (or the cross) closes the wizard without creating
+anything. Once it is created, this button becomes `Finish later`: the group stays, with the
+devices already paired.
+
+## Step 1: name and room { #name }
+
+![Step 1: name and room](v3/img/groupes-etape-1){ .on-glb }
+
+**The group’s name**
+
+| Field | Content |
+|---|---|
+| **Name** | from 1 to 20 characters (*Enter a name*) |
+| **Room** | *No room* by default. `Add room` creates a room without leaving the wizard and picks it (see [Rooms](../rooms.md#from-a-page)). Below: *The group has its own radio address, separate from each device's.* |
+| **Advanced options** | collapsed; their title sums up the protocol, frame length and ID offered (*RTS · 56 bits · ID 123456*). Expanded: **Bit** (56 or 80) and **Group ID** |
+
+The protocol and frame length offered are those of the controller's radio; the ID is the first
+free one. There is usually nothing to change here.
+
+`Continue` stays grayed out as long as the name is empty (*Give it a name*).
+
+## Step 2: the devices { #devices }
+
+![Step 2: the devices to bring together](v3/img/groupes-etape-2){ .on-glb }
+
+**Which devices should this group control?** — *Each ticked device will be paired with the group
+in the next step, one at a time. You can add more later.*
+
+Each device is shown with its icon, its name, its type and its room. A click ticks or unticks it.
+
+| Case | What happens |
+|---|---|
+| A radio device is not paired | it is grayed out, marked *not paired*: it cannot join a group as long as its motor does not know it |
+| A wired device (`IO-Relay`, `IO_Remote`) | offered like the others: it has no pairing, and joins the group without a Prog step |
+| No device exists | *No device to add: create a device first.*: the wizard cannot go further |
+| The first device ticked | the group's frame length takes its own (56 or 80 bits) |
+
+`Continue` stays grayed out as long as no device is ticked (*Choose at least one device*).
+`Go back` returns to the name.
+
+`Continue` **creates the group**. Before that, the interface checks the ID: an ID outside 1 to
+16777215, or already held by a device or another group, is refused with a message naming its
+owner. Once the group is created, the first two steps can no longer be reached.
+
+## Step 3: pairing { #pairing }
+
+![Step 3: pairing, one device after another](v3/img/groupes-etape-3){ .on-glb }
+
+The wired devices ticked are part of the group as soon as it is created: they appear at the top
+of the progress, already marked *paired*. The ticked radio devices are then paired **one by
+one**. For each, the title is **Pair French window**, topped by *device 2 of 2*, and two tiles
+follow each other. A **Progress** tile lists all the devices with their state: *paired*,
+*skipped*, *in progress* or *to do*.
+
+Keep the device in sight: the motor's only feedback is a **short back-and-forth**.
+
+### 1. Open the device's memory { #open-memory }
+
+*ESPSomfy-RTS sends a long Prog press with this device's address. Its motor should make a short
+back-and-forth: it is then ready to learn the group address.*
+
+| Moment | What is shown |
+|---|---|
+| Before sending | the `Open the memory` button |
+| While sending (a few seconds) | *Opening the memory…* |
+| After sending | **Did “French window” make a back-and-forth?** `No` / `Yes` |
+| On `No` | *The motor did not receive the press. Check that “French window” is paired and in range, then try again.* `Retry` sends the press again; `I opened the memory another way` moves on, if you opened the memory with the original remote (long press on Prog) |
+| On `Yes` | *Memory open* |
+
+### 2. Pair the group { #pair-group }
+
+*Hold the button: the group sends Prog with its own address until the motor makes another
+back-and-forth. Release as soon as it moves.*
+
+The `Hold to pair` button stays grayed out as long as the memory is not open. While it is held
+(mouse or finger), the group repeats Prog. On release:
+
+**Did “French window” make another back-and-forth?**
+
+| Answer | Effect |
+|---|---|
+| `Yes, it is paired` | the device is **saved as a member** of the group, right away; the wizard moves to the next one |
+| `No, try again` | the `Hold to pair` button comes back |
+
+### Skipping a device { #skip }
+
+`Skip this step` (in the footer on a computer, under the content on a tablet and a phone) sets
+the device aside, marked *skipped*: it is not part of the group.
+
+`Continue` stays grayed out as long as each device has not been paired or skipped (*Pair each
+device, one by one*).
+
+### Expert mode { #expert-mode }
+
+During pairing, a ⋮ menu in the corner of the column offers **Guided mode** (*Step by step*) or
+**Expert mode** (*Just the commands, no steps*). The choice is remembered by the browser; an
+**Expert mode** badge reminds you of it.
+
+In expert mode, the current device only has three buttons, with no question:
+
+| Button | Effect |
+|---|---|
+| `Open the memory` | sends the long Prog press with the device's address (*Prog sent to “French window”*) |
+| `Group PROG` | to hold: the group repeats Prog with its own address (*Group PROG sent*) |
+| `It made another back-and-forth` | saves the device as a member and moves to the next one |
+
+*The second back-and-forth is the motor’s only feedback: this button adds it to the group.*
+
+!!! note "This is not a device's pairing"
+
+    The back-and-forths look like those of a [device](../devices/index.md)'s pairing, but here
+    it is the **group** that sends Prog, with its own address. The motor keeps its individual
+    address and its remotes.
+
+## Step 4: the options { #options }
+
+![Step 4: the group's options](v3/img/groupes-etape-4){ .on-glb }
+
+The title states the result: **“Kitchen” is ready** — *All devices respond to the group.* —, or
+**“Kitchen” has been created** if devices were skipped: *Devices not paired with the group are
+not part of it: pair them later with “Link a Device” on the group's form.*
+
+| Tile | Choice |
+|---|---|
+| **Command direction** | `Normal` or `Reversed`. *Only reverse it if every device in the group goes the wrong way when the group goes up.* |
+| **Radio range** | `Normal` (*1 time*) or `Boosted`: *“Boosted” stretches each transmission (3 repeats), for a group with a distant device. Avoid it if the group contains a device with tilting slats.* **Choose the number of repeats** (collapsed) offers 1 to 7 times. *If unsure, leave it on “Normal”: you can raise it later from its form if a device does not always respond.* |
+| **LED feedback** | `Yes` / `No`: blink the controller's LED on each group command. Only present if a status LED is configured |
+| **Virtual remote of the group** | *Optional. Only remotes that suit every device of the group are offered.* Three models, then `Other models` (see [Choosing the remote](../../dashboard/virtual-remote.md#choose)). The choice only changes the drawing, not the frames sent |
+
+`Finish` saves these options (*Added successfully*) and closes the wizard. The new group appears
+in the list.
+
+Closing the wizard at this step, with `Finish later` or the cross, keeps the group and its
+members but **does not save** the options chosen: the group keeps its original settings, which
+can be changed on its [page](edit.md#general).
+
+## After creation { #after }
+
+* Adding a device that was forgotten or skipped: `Link a device`, in the
+  [Devices](edit.md#devices) tab of the group's page.
+* Controlling the group: its page, or the group's card on the
+  [dashboard](../../dashboard/index.md).
+* Scheduling the group: [Schedules](../schedules/index.md).
+
+## Related pages { #related }
+
+* [Groups](index.md)
+* [Editing a group](edit.md)
+* [Devices](../devices/index.md)
+* [Rooms](../rooms.md)

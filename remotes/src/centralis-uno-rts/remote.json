@@ -1,0 +1,46 @@
+{
+  "contract": 1,
+  "id": "centralis-uno-rts",
+  "name": "Centralis Uno RTS",
+  "height": 236,
+  "shadow": "wall",
+  "fits": {
+    "bits": [
+      56,
+      80
+    ],
+    "group": true
+  },
+  "keys": [
+    {
+      "key": "up",
+      "cmd": "up",
+      "does": "press"
+    },
+    {
+      "key": "my",
+      "cmd": "my",
+      "does": "press"
+    },
+    {
+      "key": "down",
+      "cmd": "down",
+      "does": "press"
+    },
+    {
+      "key": "sun",
+      "does": "switch",
+      "on": "SunFlag",
+      "off": "Flag",
+      "state": "sunFlag",
+      "when": "sunSensor"
+    },
+    {
+      "key": "prog",
+      "cmd": "Prog",
+      "does": "press"
+    }
+  ],
+  "author": "ESPSomfy-RTS",
+  "version": "1.0.0"
+}

@@ -1,0 +1,33 @@
+{% extends "main.html" %}
+
+<!-- Home page hero, grafted into the "tabs" block: the only one between the header and the
+     content area. super() keeps the tab bar. -->
+{% block tabs %}
+  {{ super() }}
+  <section class="mdx-container">
+    <div class="mdx-panel"><img src="{{ 'assets/panneau-icones.svg' | url }}" alt=""></div>
+    <div class="md-grid md-typeset">
+      <div class="mdx-hero">
+        <div class="mdx-hero__content">
+          {% if config.theme.language == "en" %}
+          <h1>Control your Somfy RTS devices</h1>
+          <p>
+            Installing, setting up and troubleshooting your controller, on v3 as on v2.
+          </p>
+          <a href="#get-started" class="md-button md-button--primary">
+            Install ESPSomfy-RTS
+          </a>
+          {% else %}
+          <h1>Pilotez vos équipements Somfy RTS</h1>
+          <p>
+            Installation, réglages et dépannage de votre appareil, en v3 comme en v2.
+          </p>
+          <a href="#get-started" class="md-button md-button--primary">
+            Installer ESPSomfy-RTS
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

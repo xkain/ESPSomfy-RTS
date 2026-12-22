@@ -8,7 +8,7 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: "Describe you new feature you'd like"
+      label: "Describe the new feature you'd like"
       description: Please enter an explicit description of your new feature
     validations:
       required: true

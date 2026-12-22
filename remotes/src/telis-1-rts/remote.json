@@ -1,0 +1,45 @@
+{
+  "contract": 1,
+  "id": "telis-1-rts",
+  "name": "Telis 1 RTS",
+  "height": 420,
+  "fits": {
+    "bits": [
+      56,
+      80
+    ],
+    "group": true
+  },
+  "keys": [
+    {
+      "key": "up",
+      "cmd": "up",
+      "does": "press"
+    },
+    {
+      "key": "my",
+      "cmd": "my",
+      "does": "press"
+    },
+    {
+      "key": "down",
+      "cmd": "down",
+      "does": "press"
+    },
+    {
+      "key": "prog",
+      "cmd": "Prog",
+      "does": "press"
+    },
+    {
+      "key": "sun",
+      "does": "switch",
+      "on": "SunFlag",
+      "off": "Flag",
+      "state": "sunFlag",
+      "when": "sunSensor"
+    }
+  ],
+  "author": "ESPSomfy-RTS",
+  "version": "1.0.0"
+}

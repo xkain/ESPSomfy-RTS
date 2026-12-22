@@ -1,0 +1,289 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+# Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
+site_name: ESPSomfy-RTS
+site_description: Documentation du firmware ESPSomfy-RTS — lignées v2.x et v3.x
+site_url: https://xkain.github.io/ESPSomfy-RTS/guide/
+site_author: xkain
+copyright: >
+  ESPSomfy-RTS — projet d'origine de
+  <a href="https://github.com/rstrouse/ESPSomfy-RTS">rstrouse</a>, cette version par
+  <a href="https://github.com/xkain/ESPSomfy-RTS">xkain</a> — AGPL-3.0.
+
+repo_url: https://github.com/xkain/ESPSomfy-RTS
+repo_name: xkain/ESPSomfy-RTS
+# No "edit this page" button: the documentation is edited in the repository.
+edit_uri: ""
+
+docs_dir: content
+site_dir: site
+
+theme:
+  name: material
+  variant: modern
+  custom_dir: overrides
+  language: fr
+  favicon: assets/favicon.svg
+  icon:
+    logo: espsomfy/logo
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Passer en mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Passer en mode clair
+  features:
+    - announce.dismiss
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.tooltips
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search:
+      lang: fr
+  # Zoom on click only for images marked { .on-glb }: icons and small table captures need none.
+  - glightbox:
+      manual: true
+
+extra:
+  # Menu tab (overrides/partials/tabs.html): gathers these nav sections, in this order.
+  docselect:
+    label: Documentations
+    items:
+      - section: Documentation v3.x
+        label: v3.x
+        note: Version actuelle
+      - section: Documentation v2.x
+        label: v2.x
+        note: Version précédente
+  alternate:
+    - name: Français
+      link: ./
+      lang: fr
+    - name: English
+      link: en/
+      lang: en
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/xkain/ESPSomfy-RTS
+      name: Le dépôt du projet
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  # Only for headings without an explicit { #id }: pymdownx keeps accents in the anchor, as
+  # GitHub does, where Python-Markdown's default strips them.
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  # Image paths from the root of content/, split into light/dark variants: see tools/rts_images.
+  - rts_images
+  - pymdownx.betterem
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+# Already Zensical's default, written out so it cannot be lost: it caught 4 dead anchors in v3.
+validation:
+  invalid_links: true
+  invalid_link_anchors: true
+
+nav:
+  - Accueil: index.md
+
+  - Documentation v2.x:
+      - v2/index.md
+      - Matériel:
+          - Contrôle des moteurs avec GPIO: v2/hardware/gpio-motor-control.md
+      - Installation:
+          - Guide d'installation: v2/installation/guide.md
+      - Tableau de bord: v2/dashboard.md
+      - Réseau:
+          - Connexion: v2/configuration/connection.md
+          - DHCP et IP statique: v2/configuration/dhcp-static-ip.md
+      - Radio:
+          - Configurer la radio: v2/radio/configure.md
+          - Journaux radio: v2/radio/logs.md
+          - Balayage de fréquence: v2/radio/frequency-scan.md
+      - Gestion Somfy RTS:
+          - Pièces: v2/somfy/rooms.md
+          - Équipements: v2/somfy/devices.md
+          - Groupes: v2/somfy/groups.md
+          - Répéteurs: v2/somfy/repeaters.md
+          - Télécommande virtuelle: v2/somfy/virtual-remote.md
+      - Système:
+          - Options: v2/configuration/options.md
+          - Sécurité: v2/configuration/security.md
+          - Firmware: v2/configuration/firmware.md
+          - Mettre à jour: v2/configuration/update.md
+      - Intégrations:
+          - v2/integrations/index.md
+          - MQTT: v2/integrations/mqtt.md
+      - Maintenance:
+          - Factory Reset: v2/maintenance/factory-reset.md
+          - Anatomie du fichier de sauvegarde: v2/maintenance/backup-anatomy.md
+
+  - Documentation v3.x:
+      - v3/index.md
+      - Installation:
+          - Contrôle des moteurs avec GPIO: v3/hardware/gpio-motor-control.md
+          - Passer de la v2 à la v3: v3/migration.md
+      - Premiers pas: v3/getting-started.md
+      - La recherche: v3/search.md
+      - Tableau de bord:
+          - v3/dashboard/index.md
+          - Page d'accueil: v3/start-page.md
+          - La fenêtre de commande: v3/dashboard/control-window.md
+          - Personnaliser le tableau de bord: v3/dashboard/customize.md
+          - Télécommande virtuelle: v3/dashboard/virtual-remote.md
+      - Habitation:
+          - v3/home/index.md
+          - Pièces: v3/home/rooms.md
+          - Équipements:
+              - v3/home/devices/index.md
+              - Créer un équipement: v3/home/devices/create.md
+              - Modifier un équipement: v3/home/devices/edit.md
+              - Étapes de mise en service:
+                  - Appairage et sens de rotation: v3/home/devices/pairing.md
+                  - Temps de course et lames: v3/home/devices/calibration.md
+                  - Options et position favorite: v3/home/devices/options.md
+          - Groupes:
+              - v3/home/groups/index.md
+              - Créer un groupe: v3/home/groups/create.md
+              - Modifier un groupe: v3/home/groups/edit.md
+          - Scènes:
+              - v3/home/scenes/index.md
+              - Créer une scène: v3/home/scenes/create.md
+              - Modifier une scène: v3/home/scenes/edit.md
+          - Plannings:
+              - v3/home/schedules/index.md
+              - Créer une programmation: v3/home/schedules/create.md
+              - Modifier une programmation: v3/home/schedules/edit.md
+      - Domotique:
+          - v3/home-automation/index.md
+          - Home Assistant: v3/home-automation/home-assistant/index.md
+          - MQTT:
+              - v3/home-automation/mqtt/index.md
+              - Topics publiés et commandes: v3/home-automation/mqtt/topics.md
+          - Déclencheurs: v3/home-automation/triggers.md
+          - API REST: v3/home-automation/api.md
+      - Appareil:
+          - Réseau:
+              - v3/controller/network/index.md
+              - Assistant de connexion: v3/controller/network/connection-wizard.md
+          - Radio:
+              - v3/controller/radio/index.md
+              - Test des télécommandes: v3/controller/radio/remote-test.md
+              - Balayage de fréquence: v3/controller/radio/frequency-scan.md
+              - Répéter une télécommande: v3/controller/radio/repeat-a-remote.md
+              - Dépannage radio: v3/controller/radio/troubleshooting.md
+          - Sécurité: v3/controller/security.md
+          - Préférences:
+              - v3/controller/preferences/index.md
+              - Gérer les langues: v3/controller/preferences/languages.md
+          - Système:
+              - v3/controller/system/index.md
+              - Mises à jour du firmware: v3/controller/system/updates.md
+              - Firmware de secours: v3/controller/system/rescue-firmware.md
+              - Témoin LED de statut: v3/controller/system/status-led.md
+              - Restaurer le système: v3/controller/system/restore.md
+              - Anatomie du fichier de sauvegarde: v3/controller/system/backup-anatomy.md
+      - Contribuer:
+          - v3/contribute/index.md
+          - Créer un pack de langue: v3/contribute/language-pack.md
+          - Dessiner une télécommande virtuelle: v3/contribute/draw-a-virtual-remote.md
+          - Compiler le firmware: v3/contribute/build.md
+
+  - Intégrations:
+      - integrations/index.md
+      - Home Assistant:
+          - home-assistant/index.md
+          - Installation et connexion: home-assistant/installation.md
+          - Le panneau ESPSomfy RTS: home-assistant/panel.md
+          - Entités: home-assistant/entities.md
+          - Diagnostics: home-assistant/diagnostics.md
+          - Attributs en template: home-assistant/attributes.md
+          - Plannings: home-assistant/schedules.md
+          - Sauvegardes et mises à jour: home-assistant/backups-and-updates.md
+          - Télécommandes écoutées: home-assistant/listened-remotes.md
+          - Services: home-assistant/services.md
+          - Événements: home-assistant/events.md
+          - Recettes d'automatisation: home-assistant/automations.md
+          - Pièges et limites: home-assistant/pitfalls-and-limits.md
+  # Pages shared by both firmware lines: one file each, not two copies to keep in step. The web
+  # installer is one of them but stays under the online tools, where home and v3 link to it.
+  - Matériel:
+      - hardware/index.md
+      # French only (buyers of the boxes): out of the English nav, still built there with a
+      # "French only" note; see FR_ONLY in tools/assemble_en.py.
+      - Boîtiers:
+          - boitiers/index.md
+          - Notice v3.x: boitiers/fiche-v3.md
+          - Notice v2.x: boitiers/fiche-v2.md
+      - Composants: hardware/components.md
+      - Télécommandes compatibles: hardware/compatible-remotes.md
+
+  - Outils en ligne:
+      - tools/index.md
+      - Installateur web: tools/web-installer.md
+      - Installateur de secours (web.esphome.io): tools/esphome-installer.md
+      - Journaux du port série: tools/serial-logs.md
+      - Géolocalisation: tools/geolocation.md
+
+  - FAQ:
+      - faq/index.md
+      - Quelle version de firmware ai-je ?: faq/which-version.md
+      - De quel matériel ai-je besoin ?: faq/which-hardware.md
+      - Mon équipement est-il compatible ?: faq/device-compatibility.md
+      - Mes télécommandes d'origine ?: faq/remotes.md
+      - Un équipement ne répond pas: faq/device-not-responding.md
+      - MQTT ou Home Assistant ?: faq/mqtt-or-home-assistant.md
+      - Le point d'accès de secours ?: faq/access-point.md
+      - Comment réinitialiser mon appareil ?: faq/reset.md
+      - L'interface ne répond plus: faq/interface-unreachable.md
+      - Piloter hors de chez moi ?: faq/remote-access.md
+
+  - Aide:
+      - help/index.md
+      - Point d'accès de secours: help/access-point.md

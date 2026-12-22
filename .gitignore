@@ -1,21 +1,25 @@
-# --- Fichiers et dossiers spécifiques à PlatformIO ---
+# --- PlatformIO ---
 .pio/
 .pioenvs/
 .piolibdeps/
+install/.gitignore
+install/src/idf_component.yml*
 .clang_complete
 .gcc-flags.json
 extdata/
 
-# --- Dossiers de build et fichiers de sortie ---
+# --- Build output ---
 build/
 data/
+# Web UI compiled into the firmware, regenerated on each build by tools/build_data_image.py
+src/web/WebAssets.h
 .cache/
 *.bin
 *.elf
 *.map
-.Creator.py
+dist_langs/
 
-# --- Fichiers d'environnement ---
+# --- Editors and IDEs ---
 .vscode/
 .theia/
 .idea/
@@ -25,3 +29,21 @@ debug_custom.json
 esp32.svd
 debug.cfg
 
+__pycache__/
+
+# --- Editor temporary files ---
+*.kate-swp
+*.swp
+
+# --- Claude Code tooling (holds full git worktrees, ~200 MB) ---
+.claude/
+
+# PlatformIO installer fetched separately, not a project source
+get-platformio.py
+
+# --- Documentation site (docs/, built by Zensical) ---
+docs/.venv/
+docs/.cache/
+docs/site/
+docs/site-en/
+docs/.content-en/

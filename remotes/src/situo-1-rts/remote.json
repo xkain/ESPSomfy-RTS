@@ -1,0 +1,37 @@
+{
+  "contract": 1,
+  "id": "situo-1-rts",
+  "name": "Situo 1 RTS",
+  "height": 402,
+  "fits": {
+    "bits": [
+      56,
+      80
+    ],
+    "group": true
+  },
+  "keys": [
+    {
+      "key": "up",
+      "cmd": "up",
+      "does": "press"
+    },
+    {
+      "key": "my",
+      "cmd": "my",
+      "does": "press"
+    },
+    {
+      "key": "down",
+      "cmd": "down",
+      "does": "press"
+    },
+    {
+      "key": "prog",
+      "cmd": "Prog",
+      "does": "press"
+    }
+  ],
+  "author": "ESPSomfy-RTS",
+  "version": "1.0.0"
+}

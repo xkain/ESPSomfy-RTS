@@ -1,23 +1,64 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+# Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 name: ESPSomfy-RTS Build
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+    # GitHub ignores paths on a tag push: a v* tag always builds.
+    paths:
+      - 'src/**'
+      - 'install/**'
+      - 'data-dev/**'
+      - 'locales/**'
+      - 'tools/**'
+      - 'platformio.ini'
+      - '*.csv'
+      - '.github/workflows/build.yaml'
   pull_request:
   release:
     types: [published]
+  workflow_dispatch:
+
+# Only dev builds cancel each other (the newest wins). Every other run gets its own group: the v* tag
+# push and the release event of the same tag run in parallel, and cancelling either would leave the
+# release without some of its assets.
+concurrency:
+  group: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'dev-build' || format('{0}-{1}', github.workflow, github.run_id) }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
 
 jobs:
   # =======================================================================
-  # JOB 1 : Génération du LittleFS unique (Compiles pour Dev ET Release)
+  # JOB 1: LittleFS image (empty, shared by all boards) and per-language images
   # =======================================================================
   littlefs:
     permissions: write-all
     name: LittleFS Image
     runs-on: ubuntu-latest
+    outputs:
+      safe_ref: ${{ steps.safe_ref.outputs.name }}
+      devbuild: ${{ steps.safe_ref.outputs.devbuild }}
+      dev_ver: ${{ steps.dev_ver.outputs.ver }}
 
     steps:
+      # On a pull_request, github.ref_name is "<pr>/merge": its slash would turn file names into a
+      # missing subfolder. The sanitised name (slash -> dash) is shared with the arduino job through
+      # needs.littlefs.outputs.safe_ref. A push or manual run on main is a dev build: its assets use
+      # the fixed tag "dev", the one tools/pages/mirror_ota.py publishes in the OTA catalogue.
+      - name: Compute safe ref name
+        id: safe_ref
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "name=dev" >> "$GITHUB_OUTPUT"
+            echo "devbuild=true" >> "$GITHUB_OUTPUT"
+          else
+            REF="${{ github.ref_name || 'dev' }}"
+            echo "name=${REF//\//-}" >> "$GITHUB_OUTPUT"
+            echo "devbuild=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Get Release info
         if: github.event_name == 'release'
         id: get_release
@@ -25,44 +66,164 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # Full history on a release: check_doc_sync reads the French text each translation was made from.
       - name: Check out code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ github.event_name == 'release' && 0 || 1 }}
+
+      # The repository is injected at build time (tools/repo_identity.py): a name written by hand
+      # would send the devices of one repository to the catalogues of the other.
+      - name: No repository name written by hand
+        run: |
+          if git grep -n 'TESTRTS' -- data-dev src install .github ':!.github/workflows/build.yaml'; then
+            echo "::error::Hard-coded repository name above: derive it from GITHUB_REPO / INSTALL_DOC_URL."
+            exit 1
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # A release ships no image while an English doc page lags behind its French source; the
+      # dev pre-release and beta pre-releases are not held back.
+      - name: English documentation up to date
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        run: python3 docs/tools/check_doc_sync.py --strict
+
       - name: Install PlatformIO
         run: pip install platformio
 
-      - name: Build LittleFS image (générique via esp32dev)
-        run: pio run -e esp32dev -t buildfs
+      # On a release, the UI version comes from the tag (data-dev/appversion is read by
+      # build_data_image.py).
+      - name: Inject release version into UI
+        if: github.event_name == 'release'
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          echo "${TAG#v}" > data-dev/appversion
+          sed -i "s/appVersion = 'v[0-9][^']*'/appVersion = '${TAG}'/" data-dev/js/40-general.js
+          grep -n "appVersion = " data-dev/js/40-general.js | head -1
+          cat data-dev/appversion
 
-      - name: Rename LittleFS to Standard Name
-        run: cp .pio/build/esp32dev/littlefs.bin SomfyController.littlefs.bin
+      # Dev build version: FW_VERSION + short sha, e.g. "v3.0.0-39e1e50". Capped at 14 characters,
+      # what appver_t::name (char[15]) holds: longer would be truncated silently. The sha is
+      # shortened to fit, and the build fails if fewer than 4 characters are left for it.
+      - name: Compute dev build version
+        if: steps.safe_ref.outputs.devbuild == 'true'
+        id: dev_ver
+        run: |
+          BASE=$(sed -n 's/^#define FW_VERSION "\(v[0-9.]*\)".*/\1/p' src/ConfigSettings.h)
+          [ -n "$BASE" ] || { echo "::error::FW_VERSION not found in src/ConfigSettings.h"; exit 1; }
+          LEN=$((14 - ${#BASE} - 1))
+          [ "$LEN" -ge 4 ] || { echo "::error::$BASE too long for a sha suffix"; exit 1; }
+          VER="${BASE}-${GITHUB_SHA:0:$((LEN < 7 ? LEN : 7))}"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "Dev build version: $VER"
 
-      # Sauvegarde temporaire du LittleFS pour le job suivant (firmwares)
-      - name: Upload LittleFS Artifact
+      - name: Inject dev build version into UI
+        if: steps.safe_ref.outputs.devbuild == 'true'
+        run: |
+          VER="${{ steps.dev_ver.outputs.ver }}"
+          echo "${VER#v}" > data-dev/appversion
+          sed -i "s/appVersion = 'v[0-9][^']*'/appVersion = '${VER}'/" data-dev/js/40-general.js
+          grep -n "appVersion = " data-dev/js/40-general.js | head -1
+
+      - name: Build LittleFS image (via esp32)
+        run: pio run -e esp32 -t buildfs
+
+      # Empty image shared by every 4 MB board, BOX included: the factory language is compiled into
+      # the application (see build_data_image.py).
+      - name: Rename filesystem to Standard Name
+        run: cp .pio/build/esp32/littlefs.bin ESPSomfyRTS_${{ steps.safe_ref.outputs.name }}_filesystem.bin
+
+      - name: Build per-language filesystem images (4 MB)
+        if: github.event_name == 'release'
+        run: |
+          mkdir -p fs_langs
+          for code in $(python3 -c "import json; print(' '.join(sorted(json.load(open('locales/manifest.json'))['langs'])))"); do
+            [ "$code" = "en" ] && continue
+            ESPSOMFY_EXTRA_LANG="$code" pio run -e esp32 -t buildfs
+            cp .pio/build/esp32/littlefs.bin "installer_${{ steps.safe_ref.outputs.name }}_fs_${code}_4mb.bin"
+            zip -j "fs_langs/installer_${{ steps.safe_ref.outputs.name }}_fs_${code}_4mb.zip" \
+              "installer_${{ steps.safe_ref.outputs.name }}_fs_${code}_4mb.bin"
+          done
+
+      - name: Write language filesystem descriptor
+        if: github.event_name == 'release'
+        run: |
+          python3 - "${{ steps.safe_ref.outputs.name }}" <<'EOF'
+          import csv, json, sys
+          tag = sys.argv[1]
+          def spiffs_offset(path):
+              for row in csv.reader(open(path)):
+                  if row and row[0].strip() == "spiffs":
+                      return row[3].strip()
+          cat = json.load(open("locales/manifest.json"))["langs"]
+          langs = sorted(c for c in cat if c != "en")
+          desc = {
+              "offsets": {"4mb": spiffs_offset("partitions_common_4mb.csv")},
+              "natives": {c: cat[c].get("native", c) for c in langs},
+              "langs": {c: {"4mb": f"installer_{tag}_fs_{c}_4mb.zip"} for c in langs},
+          }
+          with open(f"fs_langs/installer_{tag}_fs_langs.json", "w") as f:
+              json.dump(desc, f, indent=1)
+          EOF
+
+      - name: Upload language filesystem images to Release
+        if: github.event_name == 'release'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" fs_langs/* --clobber
+
+      # Handed to the arduino job, which merges it into each factory image (matrix.fsname).
+      # `path:` is a plain multi-line string: a "#" line in it is passed on as a path, not a comment.
+      - name: Upload filesystem Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LittleFS
-          path: SomfyController.littlefs.bin
+          name: Filesystem
+          path: |
+            ESPSomfyRTS_${{ steps.safe_ref.outputs.name }}_filesystem.bin
           retention-days: 5
 
-      # Upload du LittleFS UNIQUE sur la page de la Release
-      - name: Upload LittleFS to Release
+      # The filesystem is not published on its own (it is inside the factory image, and an update
+      # only writes the application). Languages are: the release is where a user fetches a pack to
+      # import by hand (AP mode, no Internet). One asset per language, named with the tag.
+      - name: Package individual language assets
         if: github.event_name == 'release'
-        uses: shogo82148/actions-upload-release-asset@v1.7.5
+        run: python tools/lang/package_langs.py
+
+      - name: Upload language assets to Release
+        if: github.event_name == 'release'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          for f in dist_langs/*.json.gz; do
+            code=$(basename "$f" .json.gz)
+            asset="translation_${{ steps.safe_ref.outputs.name }}_${code}.json.gz"
+            cp "$f" "$asset"
+            gh release upload "${{ github.ref_name }}" "$asset" --clobber
+          done
+
+      - name: Package language assets (dev build)
+        if: steps.safe_ref.outputs.devbuild == 'true'
+        run: |
+          python tools/lang/package_langs.py
+          mkdir -p devbuild
+          for f in dist_langs/*.json.gz; do
+            cp "$f" "devbuild/translation_dev_$(basename "$f" .json.gz).json.gz"
+          done
+
+      - name: Upload language assets (dev build)
+        if: steps.safe_ref.outputs.devbuild == 'true'
+        uses: actions/upload-artifact@v4
         with:
-          github_token: ${{ github.token }}
-          upload_url: ${{ steps.get_release.outputs.upload_url }}
-          asset_name: SomfyController.littlefs.bin
-          asset_path: SomfyController.littlefs.bin
-          overwrite: true
+          name: devbuild-lang
+          path: devbuild/
+          retention-days: 5
 
   # =======================================================================
-  # JOB 2 : Compilation de chaque carte, Onboard fusionné et Uploads
+  # JOB 2: build each board, merge its factory image, upload
   # =======================================================================
   arduino:
     permissions: write-all
@@ -74,46 +235,96 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - env: esp32dev
+          # The board part of the asset names (fwname, obzip) is parsed by tools/pages/mirror_ota.py
+          # and mirror_releases.py; it must match the ids of HARDWARE in online/js/installer.js and
+          # PUCES in mirror_releases.py, or the web installer loses the board.
+          - env: esp32
+            install: esp32
             name: ESP32
             chip: ESP32
             addr_bootloader: "0x1000"
-            fwname: SomfyController.ino.esp32.bin
-            obname: SomfyController.onboard.esp32.bin
-          - env: esp32wrover
-            name: ESP32-Wrover
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
+          - env: esp32psram
+            install: esp32
+            name: ESP32 + PSRAM
             chip: ESP32
             addr_bootloader: "0x1000"
-            fwname: SomfyController.ino.esp32wrover.bin
-            obname: SomfyController.onboard.esp32wrover.bin
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32psram.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32psram.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32psram.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
           - env: esp32c3
+            install: esp32c3
             name: ESP32C3
             chip: ESP32-C3
             addr_bootloader: "0x0"
-            fwname: SomfyController.ino.esp32c3.bin
-            obname: SomfyController.onboard.esp32c3.bin
-          - env: esp32s2
-            name: ESP32S2
-            chip: ESP32-S2
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32c3.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c3.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c3.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
+          - env: esp32s3
+            install: esp32s3
+            name: ESP32S3
+            chip: ESP32-S3
+            addr_bootloader: "0x0"
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32s3.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32s3.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32s3.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
+
+          # ESP32-C6: bootloader at 0x0, as on the C3 and the S3.
+          - env: esp32c6
+            install: esp32c6
+            name: ESP32C6
+            chip: ESP32-C6
+            addr_bootloader: "0x0"
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32c6.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c6.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c6.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
+
+          # ESP32-C5: bootloader at 0x2000 (CONFIG_BOOTLOADER_OFFSET_IN_FLASH).
+          - env: esp32c5
+            install: esp32c5
+            name: ESP32C5
+            chip: ESP32-C5
+            addr_bootloader: "0x2000"
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32c5.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c5.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32c5.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
+
+          # The two BOX products (4 MB): same empty filesystem as the other boards, their factory
+          # "fr" is compiled into the application.
+          - env: box_wifi
+            install: esp32
+            name: BOX-Wifi
+            chip: ESP32
             addr_bootloader: "0x1000"
-            fwname: SomfyController.ino.esp32s2.bin
-            obname: SomfyController.onboard.esp32s2.bin
-
-          # VERSION ESP32-S3 (4MB - Universelle)
-          - env: esp32s3_4mb
-            name: ESP32S3_4MB
-            chip: ESP32-S3
-            addr_bootloader: "0x0"
-            fwname: SomfyController.ino.esp32s3_4mb.bin
-            obname: SomfyController.onboard.esp32s3_4mb.bin
-
-          # VERSION ESP32-S3 (8MB - Spécifique)
-          - env: esp32s3_8mb
-            name: ESP32S3_8MB
-            chip: ESP32-S3
-            addr_bootloader: "0x0"
-            fwname: SomfyController.ino.esp32s3_8mb.bin
-            obname: SomfyController.onboard.esp32s3_8mb.bin
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32_BOX_wifi.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32_BOX_wifi.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32_BOX_wifi.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
+          - env: box_eth
+            install: esp32
+            name: BOX-Ethernet
+            chip: ESP32
+            addr_bootloader: "0x1000"
+            addr_littlefs: "0x3B0000"
+            fwname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_ota_esp32_BOX_eth.bin
+            obname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32_BOX_eth.bin
+            obzip: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_factory_esp32_BOX_eth.zip
+            fsname: ESPSomfyRTS_${{ needs.littlefs.outputs.safe_ref }}_filesystem.bin
 
     steps:
       - name: Get Release info
@@ -126,38 +337,71 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
 
-      # Récupération du LittleFS généré au Job 1
-      - name: Get LittleFS
+      - name: Get filesystem
         uses: actions/download-artifact@v4
         with:
-          name: LittleFS
+          name: Filesystem
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install PlatformIO and esptool
-        run: pip install platformio esptool
+      # zopfli and esbuild shrink the UI compiled into the firmware (build_data_image.py,
+      # _write_web_assets_header). Without them the build still passes, with a warning.
+      - name: Install PlatformIO, esptool and zopfli
+        run: pip install platformio esptool zopfli
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install esbuild
+        working-directory: tools/esp-flash-bundle
+        run: npm ci
+
+      # On a release, FW_VERSION comes from the tag.
+      - name: Inject release version into firmware
+        if: github.event_name == 'release'
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          sed -i "s/#define FW_VERSION \"[^\"]*\"/#define FW_VERSION \"${TAG}\"/" src/ConfigSettings.h
+          grep -n "FW_VERSION" src/ConfigSettings.h | head -1
+
+      - name: Inject dev build version into firmware
+        if: needs.littlefs.outputs.devbuild == 'true'
+        run: |
+          VER="${{ needs.littlefs.outputs.dev_ver }}"
+          sed -i "s/#define FW_VERSION \"[^\"]*\"/#define FW_VERSION \"${VER}\"\n#define FW_RELEASE_TAG \"dev\"/" src/ConfigSettings.h
+          grep -n "FW_VERSION\|FW_RELEASE_TAG" src/ConfigSettings.h | head -3
 
       - name: Build firmware
         run: pio run -e ${{ matrix.env }}
 
-      # Création de l'image de fusion onboard
+      # One install mode image per chip family (matrix.install).
+      - name: Build install mode
+        run: pio run -d install -e ${{ matrix.install }}
+
+      # Factory image: offsets read from the partition table, plus an otadata that selects app0.
+      # Without it a freshly flashed board would boot the install mode instead of the firmware.
+      # The merged image starts at flash address 0x0 whatever addr_bootloader is: it is flashed at
+      # offset 0 (the web installer does). At 0x1000 it boot-loops ("flash read err").
       - name: ${{ matrix.name }} Image
         run: |
+          read OTADATA INSTALL APP0 < <(python3 tools/factory_layout.py partitions_common_4mb.csv otadata.bin)
           python -m esptool --chip ${{ matrix.chip }} \
-            merge-bin -o .pio/build/${{ matrix.env }}/SomfyController.onboard.bin \
+            merge-bin -o .pio/build/${{ matrix.env }}/${{ matrix.obname }} \
             ${{ matrix.addr_bootloader }} .pio/build/${{ matrix.env }}/bootloader.bin \
             0x8000 .pio/build/${{ matrix.env }}/partitions.bin \
-            0x10000 .pio/build/${{ matrix.env }}/firmware.bin \
-            0x290000 SomfyController.littlefs.bin
+            $OTADATA otadata.bin \
+            $INSTALL install/.pio/build/${{ matrix.install }}/firmware.bin \
+            $APP0 .pio/build/${{ matrix.env }}/firmware.bin \
+            ${{ matrix.addr_littlefs }} ${{ matrix.fsname }}
 
-      # Compression de l'image onboard avec son nom d'archive propre
-      - name: Compress onboard image
-        run: zip -j .pio/build/${{ matrix.env }}/${{ matrix.obname }}.zip .pio/build/${{ matrix.env }}/SomfyController.onboard.bin
+      - name: Compress factory image
+        run: zip -j .pio/build/${{ matrix.env }}/${{ matrix.obzip }} .pio/build/${{ matrix.env }}/${{ matrix.obname }}
 
-      # CAS 1 : Si c'est un PUSH de dev
       - name: Upload ${{ matrix.name }} (Dev Artifact)
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
@@ -165,12 +409,39 @@ jobs:
           name: ${{ matrix.name }}
           path: |
             .pio/build/${{ matrix.env }}/firmware.bin
-            .pio/build/${{ matrix.env }}/bootloader.bin
-            .pio/build/${{ matrix.env }}/partitions.bin
-            .pio/build/${{ matrix.env }}/SomfyController.onboard.bin
+            .pio/build/${{ matrix.env }}/${{ matrix.obname }}
           retention-days: 5
 
-      # CAS 2 : Si c'est une RELEASE (Firmware applicatif)
+      # Dev build: nothing is published here. The devbuild job publishes once EVERY board is built,
+      # so the catalogue never mixes two builds.
+      - name: Stage ${{ matrix.name }} dev build assets
+        if: needs.littlefs.outputs.devbuild == 'true'
+        run: |
+          mkdir -p devbuild
+          cp .pio/build/${{ matrix.env }}/firmware.bin devbuild/${{ matrix.fwname }}
+          cp install/.pio/build/${{ matrix.install }}/firmware.bin devbuild/$(echo "${{ matrix.fwname }}" | sed 's/_ota_/_rescue_/')
+          cp .pio/build/${{ matrix.env }}/${{ matrix.obzip }} devbuild/
+
+      - name: Upload ${{ matrix.name }} dev build assets
+        if: needs.littlefs.outputs.devbuild == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: devbuild-${{ matrix.env }}
+          path: devbuild/
+          retention-days: 5
+
+      - name: Name ${{ matrix.name }} ELF
+        run: |
+          mkdir -p elf
+          cp .pio/build/${{ matrix.env }}/firmware.elf "elf/$(echo "${{ matrix.fwname }}" | sed 's/_ota_/_elf_/; s/\.bin$/.elf/')"
+
+      - name: Upload ${{ matrix.name }} ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: elf-${{ matrix.env }}
+          path: elf/
+          retention-days: 90
+
       - name: Upload firmware to Release
         if: github.event_name == 'release'
         uses: shogo82148/actions-upload-release-asset@v1.7.5
@@ -181,14 +452,133 @@ jobs:
           asset_path: .pio/build/${{ matrix.env }}/firmware.bin
           overwrite: true
 
-      # CAS 2 suite : Si c'est une RELEASE (Image zip d'usine)
-      - name: Upload onboard image to Release
+      # The device replaces its install mode over the network (/updateInstall) when its id differs
+      # from the catalogue's.
+      - name: Upload install mode to Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME=$(echo "${{ matrix.fwname }}" | sed 's/_ota_/_rescue_/')
+          cp install/.pio/build/${{ matrix.install }}/firmware.bin "$NAME"
+          gh release upload "${{ github.ref_name }}" "$NAME" --clobber
+
+      - name: Upload factory image to Release
         if: github.event_name == 'release'
         uses: shogo82148/actions-upload-release-asset@v1.7.5
         with:
           github_token: ${{ github.token }}
           upload_url: ${{ steps.get_release.outputs.upload_url }}
-          asset_name: ${{ matrix.obname }}.zip
-          asset_path: .pio/build/${{ matrix.env }}/${{ matrix.obname }}.zip
+          asset_name: ${{ matrix.obzip }}
+          asset_path: .pio/build/${{ matrix.env }}/${{ matrix.obzip }}
           overwrite: true
           asset_content_type: application/zip
+
+  elf:
+    name: Publish ELF archive
+    needs: [littlefs, arduino]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Get ELF files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: elf-*
+          path: elf
+          merge-multiple: true
+
+      - name: Upload ELF archive to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME="symbols_${{ needs.littlefs.outputs.safe_ref }}_elf.zip"
+          zip -j -9 "$NAME" elf/*.elf
+          ls -l "$NAME"
+          gh release upload "${{ github.ref_name }}" "$NAME" --repo "$GITHUB_REPOSITORY" --clobber
+
+  # =======================================================================
+  # JOB 3: publish the "dev" build (push on main / manual run)
+  # =======================================================================
+  # One DRAFT at the fixed tag "dev": the tag is moved to the commit, the draft recreated. A draft is
+  # absent from the anonymous release list that v2.6.x devices read (2 entries, pre-releases skipped):
+  # published, it would push their last stable release out. pages.yml still mirrors it (authenticated).
+  # Created with GITHUB_TOKEN, it triggers neither this workflow nor pages.yml through a release
+  # event (the pages job below dispatches pages.yml).
+  devbuild:
+    name: Publish dev build
+    needs: [littlefs, arduino]
+    if: needs.littlefs.outputs.devbuild == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Get dev build assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: devbuild-*
+          path: assets
+          merge-multiple: true
+
+      # The notes are also shown in the device UI (parseMarkdown, 95-firmware.js).
+      - name: Write release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ needs.littlefs.outputs.dev_ver }}
+        run: |
+          REPO="$GITHUB_REPOSITORY"
+          SHORT="${GITHUB_SHA:0:7}"
+          {
+            echo "**Development build of \`$GITHUB_REF_NAME\`**, commit [\`$SHORT\`](https://github.com/$REPO/commit/$GITHUB_SHA) ($VER)"
+            echo
+            echo "Built automatically and never tested. Install it only if you accept that the device may stop working and need a USB reflash."
+            LAST=$(gh release view --repo "$REPO" --json tagName --jq .tagName 2>/dev/null || true)
+            if [ -n "$LAST" ]; then
+              echo
+              echo "[Changes since $LAST](https://github.com/$REPO/compare/$LAST...$SHORT)"
+            fi
+          } > notes.md
+          cat notes.md
+
+      - name: Publish dev draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ needs.littlefs.outputs.dev_ver }}
+        run: |
+          REPO="$GITHUB_REPOSITORY"
+          TITLE="dev - $VER"
+          # Move the tag BEFORE creating the release: gh release create reuses an existing tag as is.
+          gh api -X PATCH "repos/$REPO/git/refs/tags/dev" -f sha="$GITHUB_SHA" -F force=true >/dev/null \
+            || gh api -X POST "repos/$REPO/git/refs" -f ref=refs/tags/dev -f sha="$GITHUB_SHA" >/dev/null
+          # Recreated rather than edited: `gh release edit` keeps the FIRST publication date, and
+          # deleting also drops assets a build no longer produces (--clobber never removes any).
+          # No --cleanup-tag: the tag was just moved to this commit and must survive.
+          gh release delete dev --repo "$REPO" --yes 2>/dev/null || true
+          gh release create dev --repo "$REPO" --title "$TITLE" --notes-file notes.md --draft --prerelease
+          ls -l assets
+          gh release upload dev --repo "$REPO" assets/* --clobber
+
+  # =======================================================================
+  # JOB 4: refresh GitHub Pages (update catalogue, installer images)
+  # =======================================================================
+  # Dispatched rather than left to a workflow_run trigger in pages.yml, which GitHub runs only from
+  # the default branch: on a repository whose main branch carries another line, Pages would never
+  # see a v3 release. A dispatch made with GITHUB_TOKEN does start the workflow.
+  pages:
+    name: Refresh GitHub Pages
+    needs: [arduino, devbuild]
+    if: >-
+      always() && needs.arduino.result == 'success' &&
+      (github.event_name == 'release' || needs.devbuild.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+
+    steps:
+      - name: Dispatch pages.yml on the ref just built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"

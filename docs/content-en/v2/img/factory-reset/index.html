@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+     Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset by power cycles</title>
+<style>
+  :root { --accent:#2f6fde; --ok:#1f9d55; --txt:#1d2433; --muted:#6b7385; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; background:transparent; }
+  body { font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--txt); }
+  .card { height:100%; display:flex; flex-direction:column; background:#fff; border-radius:12px; padding:12px 12px 10px; }
+  /* The stage takes the height the text leaves, so the iframe can change width without clipping. */
+  .stage { position:relative; flex:1 1 auto; min-height:0; max-width:100%; aspect-ratio:960/908; margin:0 auto;
+           overflow:hidden; background:#f9f9f9; border-radius:10px; }
+  .stage img, .stage svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .lueur { opacity:0; transition:opacity .25s ease; }
+  .stage.on .lueur { opacity:1; }
+  /* Image extended by the cable: taller than the stage, translate percentages apply to 1168 px. */
+  .stage img.prise { height:auto; bottom:auto; transform:translateY(8.6%); transition:transform .3s cubic-bezier(.5,0,.25,1); }
+  .stage.plugged img.prise { transform:translateY(-6.8%); }
+
+  .arrow { opacity:0; transition:opacity .25s, transform .25s; }
+  .arrow.show { opacity:1; }
+  .arrow path, .arrow line { fill:none; stroke:var(--accent); stroke-width:9; stroke-linecap:round; stroke-linejoin:round; }
+  .arrow.up.show g   { animation:nudgeUp .5s ease-in-out infinite; }
+  .arrow.down.show g { animation:nudgeDown .5s ease-in-out infinite; }
+  @keyframes nudgeUp   { 50% { transform:translateY(-18px); } }
+  @keyframes nudgeDown { 50% { transform:translateY(18px); } }
+
+  .badge { opacity:0; transform:scale(.4); transform-origin:810px 120px; transition:opacity .2s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .badge.show { opacity:1; transform:scale(1); }
+
+  .step { margin:10px 2px 8px; min-height:2.8em; text-align:center; }
+  .step b { display:block; font-size:17px; }
+  .step span { color:var(--muted); font-size:13px; }
+  .dots { display:flex; justify-content:center; gap:10px; }
+  .dot { width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+         font-size:12px; font-weight:600; color:var(--muted); background:#e7ebf2; transition:background .3s,color .3s; }
+  .dot.done { background:var(--accent); color:#fff; }
+  .dot.cur  { box-shadow:0 0 0 2px var(--accent) inset; color:var(--accent); }
+  .dot.mile.done { background:var(--ok); }
+  .dot.mile.done::before { content:"✓"; font-size:15px; }
+  .dot.mile.done span { display:none; }
+  .ctrl { margin-top:10px; display:flex; justify-content:center; gap:8px; }
+  .ctrl button { border:1px solid #d6dbe5; background:#fff; border-radius:8px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="stage" id="stage" role="img" aria-label="Plugging and unplugging the power plug, six times in a row">
+    <img class="prise" src="prise.webp" alt="">
+    <img src="appareil.webp" alt="">
+    <img class="lueur" src="lueur.webp" alt="">
+    <!-- Markers in image coordinates (960 × 908) -->
+    <svg viewBox="0 0 960 908" aria-hidden="true">
+      <g class="arrow up" id="arUp"><g>
+        <line x1="760" y1="640" x2="760" y2="500"/><path d="M718 540 L760 498 L802 540"/>
+      </g></g>
+      <g class="arrow down" id="arDown"><g>
+        <line x1="760" y1="500" x2="760" y2="640"/><path d="M718 600 L760 642 L802 600"/>
+      </g></g>
+      <g class="badge" id="badge">
+        <circle cx="810" cy="120" r="58" fill="#1f9d55"/>
+        <path d="M782 121 L802 141 L840 101" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </div>
+  <div class="step" id="step"><b>&nbsp;</b><span>&nbsp;</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="ctrl"><button id="btnPause">Pause</button><button id="btnRestart">Restart</button></div>
+</div>
+
+<script>
+const CYCLES = 6, MILESTONES = [3, 6];
+const T = { unplugged: 550, move: 300, plugged: 1100, unplugCue: 450, milestone: 1900, end: 1500 };
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), arUp = $('arUp'), arDown = $('arDown'), badge = $('badge'), step = $('step');
+$('dots').innerHTML = Array.from({length: CYCLES}, (_, i) =>
+  `<div class="dot${MILESTONES.includes(i + 1) ? ' mile' : ''}"><span>${i + 1}</span></div>`).join('');
+const dots = [...document.querySelectorAll('.dot')];
+
+let paused = false, run = 0;
+const sleep = (ms, r) => new Promise((res, rej) => {
+  let left = ms, last = performance.now();
+  (function tick(now) {
+    if (r !== run) return rej('stop');
+    if (!paused) left -= now - last;
+    last = now;
+    left <= 0 ? res() : requestAnimationFrame(tick);
+  })(last);
+});
+const say = (title, sub) => step.innerHTML = `<b>${title}</b><span>${sub}</span>`;
+const arrows = which => { arUp.classList.toggle('show', which === 'up'); arDown.classList.toggle('show', which === 'down'); };
+
+async function loop(r) {
+  for (;;) {
+    stage.classList.remove('plugged', 'on'); badge.classList.remove('show'); arrows(null);
+    dots.forEach(d => d.classList.remove('done', 'cur'));
+    for (let c = 1; c <= CYCLES; c++) {
+      dots[c - 1].classList.add('cur');
+      say('Plug in', `Cycle ${c} of ${CYCLES}`);
+      arrows('up');                         await sleep(T.unplugged, r);
+      stage.classList.add('plugged');       await sleep(T.move, r);
+      arrows(null); stage.classList.add('on');
+      if (MILESTONES.includes(c)) {
+        dots[c - 1].classList.replace('cur', 'done');
+        badge.classList.add('show');
+        say(c === CYCLES ? 'Done' : 'Leave plugged in',
+            c === CYCLES ? 'Leave the controller plugged in' : `to confirm cycle ${c}`);
+        await sleep(c === CYCLES ? T.end : T.milestone, r);
+        badge.classList.remove('show');
+        if (c === CYCLES) break;
+      } else {
+        say('Less than 5 seconds', `Cycle ${c} of ${CYCLES}`);
+        await sleep(T.plugged - T.unplugCue, r);
+      }
+      say('Unplug', `Cycle ${c} of ${CYCLES}`);
+      arrows('down');                       await sleep(T.unplugCue, r);
+      stage.classList.remove('plugged', 'on'); await sleep(T.move, r);
+      arrows(null);
+      dots[c - 1].classList.replace('cur', 'done');
+    }
+    stage.classList.remove('plugged', 'on'); await sleep(T.move + 300, r);
+  }
+}
+function restart() { run++; paused = false; $('btnPause').textContent = 'Pause'; loop(run).catch(() => {}); }
+$('btnPause').onclick = () => {
+  paused = !paused; $('btnPause').textContent = paused ? 'Resume' : 'Pause';
+  document.querySelectorAll('.arrow g').forEach(e => e.style.animationPlayState = paused ? 'paused' : 'running');
+};
+$('btnRestart').onclick = restart;
+restart();
+</script>
+</body>
+</html>

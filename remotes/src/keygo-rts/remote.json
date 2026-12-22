@@ -1,0 +1,38 @@
+{
+  "contract": 1,
+  "id": "keygo-rts",
+  "name": "Keygo RTS",
+  "height": 270,
+  "fits": {
+    "bits": [
+      56,
+      80
+    ],
+    "types": [
+      5,
+      6,
+      9,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "group": false
+  },
+  "keys": [
+    {
+      "key": "toggle",
+      "cmd": "toggle",
+      "does": "press"
+    },
+    {
+      "key": "prog",
+      "cmd": "Prog",
+      "does": "press"
+    }
+  ],
+  "author": "ESPSomfy-RTS",
+  "version": "1.0.0"
+}

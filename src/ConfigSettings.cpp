@@ -1,23 +1,48 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
+// SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+// Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <Arduino.h>
-#include <LittleFS.h>       // https://github.com/espressif/arduino-esp32/tree/master/libraries/LittleFS
+#include <LittleFS.h>
 #include <time.h>
+#include <math.h>
 #include <WiFi.h>
 #include <Preferences.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+#include <esp_heap_caps.h>
 #include "ConfigSettings.h"
 #include "Utils.h"
+#include "NetManager.h"
 #include "esp_chip_info.h"
+#include <esp_arduino_version.h>
+#include "JsonHelpers.h"
 
-
-Preferences pref;
 extern ConfigSettings settings;
+extern NetManager net;
+
+static const char *LANG_CODE_TABLE[] = { "en", "fr", "de", "es" };
+#define LANG_CODE_TABLE_SIZE (sizeof(LANG_CODE_TABLE) / sizeof(LANG_CODE_TABLE[0]))
+
+void langIndexToCode(uint8_t idx, char *dest, size_t destSize) {
+  const char *code = (idx < LANG_CODE_TABLE_SIZE) ? LANG_CODE_TABLE[idx] : "en";
+  strlcpy(dest, code, destSize);
+}
+uint8_t langCodeToIndex(const char *code) {
+  for(uint8_t i = 0; i < LANG_CODE_TABLE_SIZE; i++) {
+    if(strcmp(code, LANG_CODE_TABLE[i]) == 0) return i;
+  }
+  return 0;
+}
 
 void restore_options_t::fromJSON(JsonObject &obj) {
-  if(obj.containsKey("shades")) this->shades = obj["shades"];
-  if(obj.containsKey("settings")) this->settings = obj["settings"];
-  if(obj.containsKey("network")) this->network = obj["network"];
-  if(obj.containsKey("transceiver")) this->transceiver = obj["transceiver"];
-  if(obj.containsKey("repeaters")) this->repeaters = obj["repeaters"];
-  if(obj.containsKey("mqtt")) this->mqtt = obj["mqtt"];
+  jget(obj, "shades", this->shades);
+  jget(obj, "settings", this->settings);
+  jget(obj, "network", this->network);
+  jget(obj, "transceiver", this->transceiver);
+  jget(obj, "repeaters", this->repeaters);
+  jget(obj, "listeners", this->listeners);
+  jget(obj, "mqtt", this->mqtt);
 }
 int8_t appver_t::compare(appver_t &ver) {
   if(this->major == ver.major && this->minor == ver.minor && this->build == ver.build) return 0;
@@ -40,26 +65,25 @@ void appver_t::copy(appver_t &ver) {
   this->build = ver.build;
   strcpy(this->suffix, ver.suffix);
 }
+static const char FW_VERSION_ID[] = FW_VERSION_PREFIX FW_VERSION;
+
 void appver_t::parse(const char *ver) {
-  // Now lets parse this pig.
   memset(this, 0x00, sizeof(appver_t));
   strlcpy(this->name, ver, sizeof(this->name));
-  char num[3];
+  // 4 bytes = three digits of a uint8_t plus the terminator. With 3, "v3.0.100" would read as
+  // build 10 and compare() would see 3.0.99 -> 3.0.100 as a downgrade.
+  char num[4];
   uint8_t i = 0;
   memset(num, 0x00, sizeof(num));
-  for(uint8_t j = 0; j < 3 && i < strlen(ver);) {
+  for(uint8_t j = 0; j < sizeof(num) - 1 && i < strlen(ver);) {
     char ch = ver[i++];
-    // Trim off all the prefix.
     if(ch == '.') break;
     if(!isdigit(ch)) continue;
-    if(ch != '.')
-      num[j++] = ch;
-    else
-      break;
+    num[j++] = ch;
   }
   this->major = static_cast<uint8_t>(atoi(num) & 0xFF);
   memset(num, 0x00, sizeof(num));
-  for(uint8_t j = 0; j < 3 && i < strlen(ver);) {
+  for(uint8_t j = 0; j < sizeof(num) - 1 && i < strlen(ver);) {
     char ch = ver[i++];
     if(ch != '.')
       num[j++] = ch;
@@ -68,26 +92,22 @@ void appver_t::parse(const char *ver) {
   }
   this->minor = static_cast<uint8_t>(atoi(num) & 0xFF);
   memset(num, 0x00, sizeof(num));
-  for(uint8_t j = 0; j < 3 && i < strlen(ver);) {
+  for(uint8_t j = 0; j < sizeof(num) - 1 && i < strlen(ver);) {
     char ch = ver[i++];
     if(!isdigit(ch)) break;
-    if(ch != '.')
-      num[j++] = ch;
-    else
-      break;
+    num[j++] = ch;
   }
   this->build = static_cast<uint8_t>(atoi(num) & 0xFF);
-  if(strlen(ver) < i) strlcpy(this->suffix, &ver[i], sizeof(this->suffix));
+  if(i < strlen(ver)) {
+    // The build loop exits either on a non-digit it has ALREADY consumed (the '-' of
+    // "3.0.1-beta") or on a full `num`, leaving it unread ("3.0.100-rc1"). Skipping a leading
+    // separator gives the same suffix in both cases.
+    const char *sfx = &ver[i];
+    if(*sfx == '-' || *sfx == '.' || *sfx == '+') sfx++;
+    strlcpy(this->suffix, sfx, sizeof(this->suffix));
+  }
 }
-bool appver_t::toJSON(JsonObject &obj) {
-  obj["name"] = this->name;
-  obj["major"] = this->major;
-  obj["minor"] = this->minor;
-  obj["build"] = this->build;
-  obj["suffix"] = this->suffix;
-  return true;
-}
-void appver_t::toJSON(JsonResponse &json) {
+void appver_t::toJSON(JsonFormatter &json) {
   json.addElem("name", this->name);
   json.addElem("major", this->major);
   json.addElem("minor", this->minor);
@@ -103,35 +123,10 @@ void appver_t::toJSON(JsonSockEvent *json) {
 }
 
 bool BaseSettings::load() { return true; }
-bool BaseSettings::loadFile(const char *filename) { 
-  size_t filesize = 10;
-  String data = "";
-  if(LittleFS.exists(filename)) {
-    File file = LittleFS.open(filename, "r");
-    filesize += file.size();
-    while(file.available()) {
-      char c = file.read();
-      data += c;
-    }
-    DynamicJsonDocument doc(filesize);
-    deserializeJson(doc, data);
-    JsonObject obj = doc.as<JsonObject>();
-    this->fromJSON(obj);
-    file.close();
-  }
-  return false; 
-}
-bool BaseSettings::saveFile(const char *filename) {
-  File file = LittleFS.open(filename, "w");
-  DynamicJsonDocument doc(2048);
-  JsonObject obj = doc.as<JsonObject>();
-  this->toJSON(obj);
-  serializeJson(doc, file);
-  file.close();
-  return true;
-}
 bool BaseSettings::parseValueString(JsonObject &obj, const char *prop, char *pdest, size_t size) {
-  if(obj.containsKey(prop)) strlcpy(pdest, obj[prop], size);
+  // jgetStr uses strlcpyUtf8: truncating user text in the middle of a UTF-8 character would leave
+  // a stray byte that makes the serialized response undecodable for strict consumers.
+  jgetStr(obj, prop, pdest, size);
   return true;
 }
 bool BaseSettings::parseSecretString(JsonObject &obj, const char *prop, char *pdest, size_t size) {
@@ -144,69 +139,69 @@ bool BaseSettings::parseSecretString(JsonObject &obj, const char *prop, char *pd
 bool BaseSettings::parseIPAddress(JsonObject &obj, const char *prop, IPAddress *pdest) {
   if(obj.containsKey(prop)) {
     char buff[16];
-    strlcpy(buff, obj[prop], sizeof(buff));
+    strlcpy(buff, obj[prop] | "", sizeof(buff));
     pdest->fromString(buff);
   }
   return true;
 }
 int BaseSettings::parseValueInt(JsonObject &obj, const char *prop, int defVal) {
-  if(obj.containsKey(prop)) return obj[prop]; 
+  if(obj.containsKey(prop)) return obj[prop];
   return defVal;
 }
 double BaseSettings::parseValueDouble(JsonObject &obj, const char *prop, double defVal) {
   if(obj.containsKey(prop)) return obj[prop];
   return defVal;
 }
+
 bool ConfigSettings::begin() {
   uint32_t chipId = 0;
   esp_chip_info_t ci;
   esp_chip_info(&ci);
-  switch(ci.model) {
-    /*
-    case esp_chip_model_t::CHIP_ESP32:
-      strcpy(this->chipModel, "");
-      break;
-     */
 
+  switch(ci.model) {
     case esp_chip_model_t::CHIP_ESP32:
-      // Check whether this is a module with PSRAM (WROVER) or a standard one (WROOM)
       if (psramFound()) {
         strcpy(this->chipModel, "wrover");
       } else {
-        strcpy(this->chipModel, ""); // Or "32", depending on how you want it displayed
+        strcpy(this->chipModel, "");
       }
       break;
-    case esp_chip_model_t::CHIP_ESP32S3: {
-      // The distinction is needed to know which firmware build is expected
-      uint32_t flash_size = spi_flash_get_chip_size();
-      if (flash_size >= 8 * 1024 * 1024) {
-        strcpy(this->chipModel, "s3_8mb");
-      } else {
-        strcpy(this->chipModel, "s3_4mb");
-      }
-      break;
-    }
-    case esp_chip_model_t::CHIP_ESP32S2:
-      strcpy(this->chipModel, "s2");
+    case esp_chip_model_t::CHIP_ESP32S3:
+      strcpy(this->chipModel, "s3");
       break;
     case esp_chip_model_t::CHIP_ESP32C3:
       strcpy(this->chipModel, "c3");
       break;
-//    case esp_chip_model_t::CHIP_ESP32C2:
-//      strcpy(this->chipModel, "c2");
-//      break;
-//    case esp_chip_model_t::CHIP_ESP32C6:
-//      strcpy(this->chipModel, "c6");
-//      break;
     case esp_chip_model_t::CHIP_ESP32H2:
       strcpy(this->chipModel, "h2");
       break;
+    // Guard on the core VERSION, not `#ifdef CHIP_ESP32C6`: that is an enumerator (13), not a
+    // macro, so #ifdef is always false and the device reports "UNK13". The guard is still needed:
+    // core 2.0.17 (IDF 4.4) does not know the enumerator.
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+    case esp_chip_model_t::CHIP_ESP32C6:
+      strcpy(this->chipModel, "c6");
+      break;
+    case esp_chip_model_t::CHIP_ESP32C5:
+      strcpy(this->chipModel, "c5");
+      break;
+#endif
     default:
       sprintf(this->chipModel, "UNK%d", static_cast<int>(ci.model));
       break;
   }
-  Serial.printf("Chip Model ESP32-%s\n", this->chipModel);
-  this->fwVersion.parse(FW_VERSION);
+
+  #if defined(HARDWARE_BOX_ETH)
+    strcpy(this->hardwareProfile, "BOX-ETH");
+  #elif defined(HARDWARE_BOX_WIFI)
+    strcpy(this->hardwareProfile, "BOX-WIFI");
+  #else
+    strcpy(this->hardwareProfile, "GENERIC");
+  #endif
+
+  Serial.printf("Chip Model ESP32-%s | Hardware Profile: %s\n", this->chipModel, this->hardwareProfile);
+
+  this->fwVersion.parse(FW_VERSION_ID + sizeof(FW_VERSION_PREFIX) - 1);
   uint64_t mac = ESP.getEfuseMac();
   for(int i=0; i<17; i=i+8) {
     chipId |= ((mac >> (40 - i)) & 0xff) << i;
@@ -222,34 +217,69 @@ bool ConfigSettings::begin() {
   this->Ethernet.begin();
   this->NTP.begin();
   this->MQTT.begin();
-  this->print();
+  TRACE_ONLY(this->print());
   return true;
 }
 
-
-
 bool ConfigSettings::load() {
-  this->fwVersion.parse(FW_VERSION);
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
+  this->fwVersion.parse(FW_VERSION_ID + sizeof(FW_VERSION_PREFIX) - 1);
   this->getAppVersion();
   pref.begin("CFG");
   pref.getString("hostname", this->hostname, sizeof(this->hostname));
   this->ssdpBroadcast = pref.getBool("ssdpBroadcast", true);
   this->checkForUpdate = pref.getBool("checkForUpdate", true);
   pref.getString("accentColor", this->accentColor, sizeof(this->accentColor));
-  this->language = pref.getUChar("language", 0);
-  if(pref.isKey("langAsked")) this->langAsked = pref.getBool("langAsked", false);
-  else {
-    this->langAsked = pref.isKey("language");
-    pref.putBool("langAsked", this->langAsked);
+  pref.getString("catColors", this->catColors, sizeof(this->catColors));
+  this->themeMode = static_cast<uint8_t>(pref.getChar("themeMode", 0));
+  // "langCode" (string) wins; otherwise the legacy uint8_t "language" key is converted. With
+  // neither (first boot), language keeps its per-profile default.
+  if(pref.isKey("langCode")) {
+    pref.getString("langCode", this->language, sizeof(this->language));
+  }
+  else if(pref.isKey("language")) {
+    uint8_t oldIdx = pref.getUChar("language", 0);
+    langIndexToCode(oldIdx, this->language, sizeof(this->language));
   }
   this->swShowGpio = pref.getBool("swShowGpio", false);
-  this->boxEdition = pref.getUChar("boxEdition", 0);
-  if(this->boxEdition > 2) this->boxEdition = 0;
+  this->enableDebugLogs = pref.getBool("enableDebugLogs", false);
+  // Recovery reads these same keys directly, before settings.begin() (see main.cpp): both reads
+  // must agree on key names and defaults.
+  this->ledPin = pref.getChar("ledPin", -1);
+  this->ledActiveLow = pref.getBool("ledActiveLow", false);
+  this->ledAddressable = pref.getBool("ledAddr", false);
+  this->ledRfBlink = pref.getBool("ledRfBlink", false);
+  // NVS keys are limited to 15 characters (ESP_ERR_NVS_KEY_TOO_LONG): longer field names use
+  // shortened keys here and below, or every write would fail silently.
+  pref.getString("ledColAct", this->ledColorActivity, sizeof(this->ledColorActivity));
+  this->ledColorOrder = static_cast<uint8_t>(pref.getUChar("ledColOrder", 0));
+  this->headerMobileDisplay = pref.getUChar("hdrMobileDisp", 0);
+  this->showRadioActivity = pref.getBool("showRadioAct", false);
+  this->showMovementIndicator = pref.getBool("showMoveInd", true);
+  this->dashCompact = pref.getUChar("dashCompact", 0) & 0x07;
+  this->dashOrder = pref.getUChar("dashOrder", 0) & 0x1F;
+  this->sidebarMode = pref.getUChar("sidebarMode", 0);
+  if(this->sidebarMode > 2) this->sidebarMode = 0;
+  this->dashLayout = pref.getUChar("dashLayout", 4);
+  if((this->dashLayout >> 5) > 5) this->dashLayout &= 0x1F;
+  this->dashHideS = pref.getULong("dashHideS", 0);
+  this->dashHideG = pref.getUShort("dashHideG", 0);
+  pref.getString("homeName", this->homeName, sizeof(this->homeName));
+  this->geoLat = pref.getFloat("geoLat", 99.0f);
+  this->geoLon = pref.getFloat("geoLon", 0.0f);
+  this->arMode = pref.getUChar("arMode", 0);
+  this->arHour = pref.getUChar("arHour", 3);
+  this->arMinute = pref.getUChar("arMinute", 30);
+  this->arDays = pref.getUChar("arDays", 7);
+  this->arHeapKb = pref.getUChar("arHeapKb", 16);
+  this->clampAutoReboot();
   this->connType = static_cast<conn_types_t>(pref.getChar("connType", 0x00));
-  //Serial.printf("Preference GFG Free Entries: %d\n", pref.freeEntries());
+  pref.getString("pendingLang", this->pendingLang, sizeof(this->pendingLang));
+  this->onboardingDone = pref.getBool("onboardingDone", false);
   pref.end();
+
   if(this->connType == conn_types_t::unset) {
-    // We are doing this to convert the data from previous versions.
+    // Migrates settings from versions that predate connType.
     this->connType = conn_types_t::wifi;
     pref.begin("WIFI");
     pref.getString("hostname", this->hostname, sizeof(this->hostname));
@@ -257,73 +287,175 @@ bool ConfigSettings::load() {
     pref.remove("hostname");
     pref.remove("ssdpBroadcast");
     pref.end();
-    this->save();    
+    this->save();
   }
   return true;
 }
+
 bool ConfigSettings::getAppVersion() {
-  char app[15];
-  if(!LittleFS.exists("/appversion")) return false;
-  File f = LittleFS.open("/appversion", "r");
-  memset(app, 0x00, sizeof(app));
-  f.read((uint8_t *)app, sizeof(app) - 1);
-  f.close();
-  _trim(app);
-  this->appVersion.parse(app);
+  // The UI is compiled into the firmware (src/web/WebAssets.h), so its version IS the firmware
+  // version. Stored without the "v" prefix: the UI shows "v" + appVersion.name.
+  const char *ver = FW_VERSION;
+  this->appVersion.parse((ver[0] == 'v' || ver[0] == 'V') ? ver + 1 : ver);
   return true;
 }
 bool ConfigSettings::save() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("CFG");
-  pref.putString("hostname", this->hostname);
-  pref.putBool("ssdpBroadcast", this->ssdpBroadcast);
-  pref.putChar("connType", static_cast<uint8_t>(this->connType));
-  pref.putBool("checkForUpdate", this->checkForUpdate);
-  pref.putString("accentColor", this->accentColor);
-  pref.putUChar("language", this->language);
-  pref.putBool("langAsked", this->langAsked);
-  pref.putBool("swShowGpio", this->swShowGpio);
-  pref.putUChar("boxEdition", this->boxEdition);
+  bool ok = true;  // invariant 2, ConfigSettings.h
+  ok &= nvsPutOk(pref.putString("hostname", this->hostname), this->hostname);
+  ok &= nvsPutOk(pref.putBool("ssdpBroadcast", this->ssdpBroadcast));
+  ok &= nvsPutOk(pref.putChar("connType", static_cast<uint8_t>(this->connType)));
+  ok &= nvsPutOk(pref.putBool("checkForUpdate", this->checkForUpdate));
+  ok &= nvsPutOk(pref.putString("accentColor", this->accentColor), this->accentColor);
+  ok &= nvsPutOk(pref.putString("catColors", this->catColors), this->catColors);
+  ok &= nvsPutOk(pref.putChar("themeMode", static_cast<uint8_t>(this->themeMode)));
+  ok &= nvsPutOk(pref.putString("langCode", this->language), this->language);
+  ok &= nvsPutOk(pref.putBool("swShowGpio", this->swShowGpio));
+  ok &= nvsPutOk(pref.putBool("enableDebugLogs", this->enableDebugLogs));
+  ok &= nvsPutOk(pref.putChar("ledPin", this->ledPin));
+  ok &= nvsPutOk(pref.putBool("ledActiveLow", this->ledActiveLow));
+  ok &= nvsPutOk(pref.putBool("ledAddr", this->ledAddressable));
+  ok &= nvsPutOk(pref.putBool("ledRfBlink", this->ledRfBlink));
+  ok &= nvsPutOk(pref.putString("ledColAct", this->ledColorActivity), this->ledColorActivity);
+  ok &= nvsPutOk(pref.putUChar("ledColOrder", this->ledColorOrder));
+  // Same shortened keys as load().
+  ok &= nvsPutOk(pref.putUChar("hdrMobileDisp", this->headerMobileDisplay));
+  ok &= nvsPutOk(pref.putBool("showRadioAct", this->showRadioActivity));
+  ok &= nvsPutOk(pref.putBool("showMoveInd", this->showMovementIndicator));
+  ok &= nvsPutOk(pref.putUChar("dashCompact", this->dashCompact));
+  ok &= nvsPutOk(pref.putUChar("dashOrder", this->dashOrder));
+  ok &= nvsPutOk(pref.putUChar("sidebarMode", this->sidebarMode));
+  ok &= nvsPutOk(pref.putUChar("dashLayout", this->dashLayout));
+  ok &= nvsPutOk(pref.putULong("dashHideS", this->dashHideS));
+  ok &= nvsPutOk(pref.putUShort("dashHideG", this->dashHideG));
+  ok &= nvsPutOk(pref.putString("homeName", this->homeName), this->homeName);
+  ok &= nvsPutOk(pref.putFloat("geoLat", this->geoLat));
+  ok &= nvsPutOk(pref.putFloat("geoLon", this->geoLon));
+  ok &= nvsPutOk(pref.putUChar("arMode", this->arMode));
+  ok &= nvsPutOk(pref.putUChar("arHour", this->arHour));
+  ok &= nvsPutOk(pref.putUChar("arMinute", this->arMinute));
+  ok &= nvsPutOk(pref.putUChar("arDays", this->arDays));
+  ok &= nvsPutOk(pref.putUChar("arHeapKb", this->arHeapKb));
+  ok &= nvsPutOk(pref.putString("pendingLang", this->pendingLang), this->pendingLang);
+  ok &= nvsPutOk(pref.putBool("onboardingDone", this->onboardingDone));
   pref.end();
-  return true;
+  if(!ok) Serial.println("[NVS] ConfigSettings::save: at least one value was NOT persisted");
+  return ok;
 }
-bool ConfigSettings::toJSON(JsonObject &obj) {
-  obj["ssdpBroadcast"] = this->ssdpBroadcast;
-  obj["hostname"] = this->hostname;
-  obj["connType"] = static_cast<uint8_t>(this->connType);
-  obj["language"] = static_cast<uint8_t>(this->language);
-  obj["chipModel"] = this->chipModel;
-  obj["checkForUpdate"] = this->checkForUpdate;
-
-  obj["accentColor"] = this->accentColor;
-  obj["swShowGpio"] = this->swShowGpio;
-  obj["boxEdition"] = this->boxEdition;
-  obj["langAsked"] = this->langAsked;
-  return true;
-}
-void ConfigSettings::toJSON(JsonResponse &json) {
+void ConfigSettings::toJSON(JsonFormatter &json) {
   json.addElem("ssdpBroadcast", this->ssdpBroadcast);
   json.addElem("hostname", this->hostname);
   json.addElem("connType", static_cast<uint8_t>(this->connType));
-  json.addElem("language", static_cast<uint8_t>(this->language));
+  json.addElem("language", this->language);
   json.addElem("chipModel", this->chipModel);
+  json.addElem("hardwareProfile", this->hardwareProfile);
   json.addElem("checkForUpdate", this->checkForUpdate);
   json.addElem("accentColor", this->accentColor);
+  json.addElem("catColors", this->catColors);
+  json.addElem("themeMode", this->themeMode);
   json.addElem("swShowGpio", this->swShowGpio);
-  json.addElem("boxEdition", this->boxEdition);
-  json.addElem("langAsked", this->langAsked);
+  json.addElem("enableDebugLogs", this->enableDebugLogs);
+  json.addElem("ledPin", this->ledPin);
+  json.addElem("ledActiveLow", this->ledActiveLow);
+  json.addElem("ledAddressable", this->ledAddressable);
+  json.addElem("ledRfBlink", this->ledRfBlink);
+  json.addElem("ledColorActivity", this->ledColorActivity);
+  json.addElem("ledColorOrder", this->ledColorOrder);
+  json.addElem("headerMobileDisplay", this->headerMobileDisplay);
+  json.addElem("showRadioActivity", this->showRadioActivity);
+  json.addElem("showMovementIndicator", this->showMovementIndicator);
+  json.addElem("dashCompact", this->dashCompact);
+  json.addElem("dashOrder", this->dashOrder);
+  json.addElem("sidebarMode", this->sidebarMode);
+  json.addElem("dashLayout", this->dashLayout);
+  json.addElem("dashHideS", this->dashHideS);
+  json.addElem("dashHideG", (uint32_t)this->dashHideG);
+  json.addElem("homeName", this->homeName);
+  json.addElem("geoLat", this->geoLat);
+  json.addElem("geoLon", this->geoLon);
+  json.addElem("arMode", this->arMode);
+  json.addElem("arHour", this->arHour);
+  json.addElem("arMinute", this->arMinute);
+  json.addElem("arDays", this->arDays);
+  json.addElem("arHeapKb", this->arHeapKb);
+}
+void ConfigSettings::clampAutoReboot() {
+  if(this->arMode > 2) this->arMode = 0;
+  if(this->arHour > 23) this->arHour = 3;
+  if(this->arMinute > 59) this->arMinute = 30;
+  if(this->arDays != 1 && this->arDays != 2 && this->arDays != 3 && this->arDays != 7) this->arDays = 7;
+  if(this->arHeapKb < 12) this->arHeapKb = 12;
+  else if(this->arHeapKb > 40) this->arHeapKb = 40;
 }
 
+void ConfigSettings::clearDashHide(bool group, uint8_t id) {
+  if(id == 0 || id > (group ? 16 : 32)) return;
+  uint32_t bit = 1UL << (id - 1);
+  if(!((group ? this->dashHideG : this->dashHideS) & bit)) return;
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
+  pref.begin("CFG");
+  if(group) {
+    this->dashHideG &= ~bit;
+    nvsPutOk(pref.putUShort("dashHideG", this->dashHideG));
+  }
+  else {
+    this->dashHideS &= ~bit;
+    nvsPutOk(pref.putULong("dashHideS", this->dashHideS));
+  }
+  pref.end();
+}
 bool ConfigSettings::requiresAuth() { return this->Security.type != security_types::None; }
 bool ConfigSettings::fromJSON(JsonObject &obj) {
-    if(obj.containsKey("ssdpBroadcast")) this->ssdpBroadcast = obj["ssdpBroadcast"];
+    jget(obj, "ssdpBroadcast", this->ssdpBroadcast);
     if(obj.containsKey("hostname")) this->parseValueString(obj, "hostname", this->hostname, sizeof(this->hostname));
-    if(obj.containsKey("connType")) this->connType = static_cast<conn_types_t>(obj["connType"].as<uint8_t>());
-    // Changez ceci :
-    if(obj.containsKey("language")) this->language = obj["language"].as<uint8_t>();
-    if(obj.containsKey("checkForUpdate")) this->checkForUpdate = obj["checkForUpdate"];
+    if(obj.containsKey("connType") && obj["connType"].as<uint8_t>() <= static_cast<uint8_t>(conn_types_t::ap)) this->connType = static_cast<conn_types_t>(obj["connType"].as<uint8_t>());
+    if(obj.containsKey("language")) this->parseValueString(obj, "language", this->language, sizeof(this->language));
+    jget(obj, "checkForUpdate", this->checkForUpdate);
     if(obj.containsKey("accentColor")) this->parseValueString(obj, "accentColor",this->accentColor, sizeof(this->accentColor));
-    if(obj.containsKey("swShowGpio")) this->swShowGpio = obj["swShowGpio"];
-    if(obj.containsKey("boxEdition") && obj["boxEdition"].as<uint8_t>() <= 2) this->boxEdition = obj["boxEdition"].as<uint8_t>();
+    if(obj["catColors"].is<const char *>()) {
+      const char *c = obj["catColors"] | "";
+      size_t n = strlen(c);
+      bool ok = n == 0 || n == sizeof(this->catColors) - 1;
+      for(size_t i = 0; ok && i < n; i++) ok = i % 7 == 0 ? c[i] == '#' : isxdigit((unsigned char)c[i]);
+      if(ok) strlcpy(this->catColors, c, sizeof(this->catColors));
+    }
+    jget(obj, "themeMode", this->themeMode);
+    jget(obj, "swShowGpio", this->swShowGpio);
+    jget(obj, "enableDebugLogs", this->enableDebugLogs);
+    // Pin validation (range, clash with radio or relays) is done upstream in
+    // WebNetwork::handleSetGeneral(): it must be able to REJECT the request, which fromJSON cannot.
+    jget(obj, "ledPin", this->ledPin);
+    jget(obj, "ledActiveLow", this->ledActiveLow);
+    jget(obj, "ledAddressable", this->ledAddressable);
+    jget(obj, "ledRfBlink", this->ledRfBlink);
+    // #rrggbb format validated upstream in /setgeneral, as for ledPin.
+    if(obj.containsKey("ledColorActivity")) this->parseValueString(obj, "ledColorActivity", this->ledColorActivity, sizeof(this->ledColorActivity));
+    jget(obj, "ledColorOrder", this->ledColorOrder);
+    // Range 0..3 validated upstream in /setgeneral.
+    jget(obj, "headerMobileDisplay", this->headerMobileDisplay);
+    jget(obj, "showRadioActivity", this->showRadioActivity);
+    jget(obj, "showMovementIndicator", this->showMovementIndicator);
+    if(obj.containsKey("dashCompact")) this->dashCompact = obj["dashCompact"].as<uint8_t>() & 0x07;
+    if(obj.containsKey("dashOrder")) this->dashOrder = obj["dashOrder"].as<uint8_t>() & 0x1F;
+    if(obj.containsKey("sidebarMode")) { uint8_t m = obj["sidebarMode"].as<uint8_t>(); this->sidebarMode = m > 2 ? 0 : m; }
+    if(obj.containsKey("dashLayout")) {
+      this->dashLayout = obj["dashLayout"].as<uint8_t>();
+      if((this->dashLayout >> 5) > 5) this->dashLayout &= 0x1F;
+    }
+    jget(obj, "dashHideS", this->dashHideS);
+    jget(obj, "dashHideG", this->dashHideG);
+    if(obj.containsKey("homeName")) this->parseValueString(obj, "homeName", this->homeName, sizeof(this->homeName));
+    // Range validated upstream in /setgeneral. Rounded to 2 decimals here whatever the input:
+    // that is the only precision ever stored.
+    if(obj.containsKey("geoLat")) this->geoLat = roundf(obj["geoLat"].as<float>() * 100.0f) / 100.0f;
+    if(obj.containsKey("geoLon")) this->geoLon = roundf(obj["geoLon"].as<float>() * 100.0f) / 100.0f;
+    jget(obj, "arMode", this->arMode);
+    jget(obj, "arHour", this->arHour);
+    jget(obj, "arMinute", this->arMinute);
+    jget(obj, "arDays", this->arDays);
+    jget(obj, "arHeapKb", this->arHeapKb);
+    this->clampAutoReboot();
     return true;
 }
 void ConfigSettings::print() {
@@ -333,124 +465,93 @@ void ConfigSettings::print() {
   if(this->connType == conn_types_t::wifi || this->connType == conn_types_t::unset) this->WIFI.print();
   if(this->connType == conn_types_t::ethernet || this->connType == conn_types_t::ethernetpref) this->Ethernet.print();
 }
-void ConfigSettings::emitSockets() {}
 void ConfigSettings::emitSockets(uint8_t num) {}
-uint16_t ConfigSettings::calcSettingsRecSize() {
-  return strlen(this->fwVersion.name) + 3 
-    + strlen(this->hostname) + 3
-    + strlen(this->NTP.ntpServer) + 3
-    + strlen(this->NTP.posixZone) + 3
-    + strlen(this->accentColor) + 3
-    + 6  // ssdpbroadcast
-    + 6  // updateCheck
-    + 4; // language (3 digits + end of record)
-}
-uint16_t ConfigSettings::calcNetRecSize() {
-  return 4 // connType
-    + 6 // dhcp
-    + this->IP.ip.toString().length() + 3
-    + this->IP.gateway.toString().length() + 3
-    + this->IP.subnet.toString().length() + 3
-    + this->IP.dns1.toString().length() + 3
-    + this->IP.dns2.toString().length() + 3
-    + strlen(this->MQTT.protocol) + 3
-    + strlen(this->MQTT.hostname) + 3
-    + 6 // MQTT Port
-    + 6 // PubDisco
-    + strlen(this->MQTT.rootTopic) + 3
-    + strlen(this->MQTT.discoTopic) + 3
-    + 4 // ETH.boardType
-    + 4 // ETH.phyType
-    + 4 // ETH.clkMode
-    + 5 // ETH.phyAddress
-    + 5 // ETH.PWRPin
-    + 5 // ETH.MDCPin
-    + 5; // ETH.MDIOPin
-}
+const char *const MQTTSettings::protocol = "mqtt://";
 bool MQTTSettings::isValidRootTopic(const char *topic) {
   if(!topic) return false;
   size_t len = strlen(topic);
   if(len == 0 || len >= sizeof(MQTTSettings::rootTopic)) return false;
+  // A leading '/' makes an empty first level; '$' is the broker's system space ($SYS/...).
   if(topic[0] == '/' || topic[0] == '$') return false;
   bool hasContent = false;
   for(size_t i = 0; i < len; i++) {
     unsigned char c = (unsigned char)topic[i];
+    // Wildcards mean nothing in a publish prefix and would widen a subscription.
     if(c == '+' || c == '#') return false;
     if(c < 0x20 || c == 0x7F) return false;
     if(c != ' ') hasContent = true;
   }
+  // Only spaces is a valid topic but reads as empty: treated as empty.
   return hasContent;
 }
 bool MQTTSettings::ensureRootTopic() {
   if(this->rootTopic[0] != '\0') return false;
+  // serverId comes from the eFuse MAC (set in ConfigSettings::begin(), BEFORE MQTT.begin()):
+  // stable across boots and unique per device, and already the device id in the Home Assistant
+  // discovery payloads (mqtt_espsomfyrts_<serverId>).
   snprintf(this->rootTopic, sizeof(this->rootTopic), "espsomfy-%s", settings.serverId);
-  Serial.printf("MQTT: topic racine vide, defaut applique : %s\n", this->rootTopic);
+  Serial.printf("MQTT: empty root topic, default applied: %s\n", this->rootTopic);
   return true;
 }
 bool MQTTSettings::begin() {
   this->load();
   return true;
 }
-void MQTTSettings::toJSON(JsonResponse &json) {
+void MQTTSettings::toJSON(JsonFormatter &json) {
   json.addElem("enabled", this->enabled);
   json.addElem("pubDisco", this->pubDisco);
   json.addElem("protocol", this->protocol);
   json.addElem("hostname", this->hostname);
   json.addElem("port", (uint32_t)this->port);
   json.addElem("username", this->username);
-  // Same principle as SecuritySettings (see its toJSON): only the presence goes out.
   json.addElem("hasPassword", strlen(this->password) > 0);
   json.addElem("rootTopic", this->rootTopic);
   json.addElem("discoTopic", this->discoTopic);
+  json.addElem("clientId", this->clientId);
 }
 
-bool MQTTSettings::toJSON(JsonObject &obj) {
-  obj["enabled"] = this->enabled;
-  obj["pubDisco"] = this->pubDisco;
-  obj["protocol"] = this->protocol;
-  obj["hostname"] = this->hostname;
-  obj["port"] = this->port;
-  obj["username"] = this->username;
-  obj["hasPassword"] = strlen(this->password) > 0;
-  obj["rootTopic"] = this->rootTopic;
-  obj["discoTopic"] = this->discoTopic;
-  return true;
-}
 bool MQTTSettings::fromJSON(JsonObject &obj) {
+  // Checked BEFORE any assignment: a bad root topic fails the whole payload instead of applying
+  // half of it, so the caller (/connectmqtt, restore) knows there is nothing to save.
   if(obj.containsKey("rootTopic") && !MQTTSettings::isValidRootTopic(obj["rootTopic"] | "")) return false;
-  if(obj.containsKey("enabled")) this->enabled = obj["enabled"];
-  if(obj.containsKey("pubDisco")) this->pubDisco = obj["pubDisco"];
-  this->parseValueString(obj, "protocol", this->protocol, sizeof(this->protocol));
+  jget(obj, "enabled", this->enabled);
+  jget(obj, "pubDisco", this->pubDisco);
+  // "protocol" is ignored on purpose: it is a constant (see ConfigSettings.h), and an old backup
+  // may carry "mqtts://".
   this->parseValueString(obj, "hostname", this->hostname, sizeof(this->hostname));
   this->parseValueString(obj, "username", this->username, sizeof(this->username));
-  // Conservative: toJSON() now returns only hasPassword, so the UI posts an empty field until the
-  // user retypes the password. /connectmqtt comes through here (see Web.cpp), so reading it
-  // literally would wipe the broker password on every save.
   this->parseSecretString(obj, "password", this->password, sizeof(this->password));
   this->parseValueString(obj, "rootTopic", this->rootTopic, sizeof(this->rootTopic));
   this->parseValueString(obj, "discoTopic", this->discoTopic, sizeof(this->discoTopic));
-  if(obj.containsKey("port")) this->port = obj["port"];
+  this->parseValueString(obj, "clientId", this->clientId, sizeof(this->clientId));
+  jget(obj, "port", this->port);
   return true;
 }
 bool MQTTSettings::save() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
+  // Never store an empty root topic: this is the one point every write path goes through.
   this->ensureRootTopic();
   pref.begin("MQTT");
   pref.clear();
-  pref.putString("protocol", this->protocol);
-  pref.putString("hostname", this->hostname);
-  pref.putShort("port", this->port);
-  pref.putString("username", this->username);
-  pref.putString("password", this->password);
-  pref.putString("rootTopic", this->rootTopic);
-  pref.putBool("enabled", this->enabled);
-  pref.putBool("pubDisco", this->pubDisco);
-  pref.putString("discoTopic", this->discoTopic);
+  // Returns checked: invariant 2 in ConfigSettings.h.
+  bool ok = true;
+  // No "protocol" key: it is a constant. pref.clear() above also drops the legacy key.
+  ok &= nvsPutOk(pref.putString("hostname", this->hostname), this->hostname);
+  ok &= nvsPutOk(pref.putShort("port", this->port));
+  ok &= nvsPutOk(pref.putString("username", this->username), this->username);
+  ok &= nvsPutOk(pref.putString("password", this->password), this->password);
+  ok &= nvsPutOk(pref.putString("rootTopic", this->rootTopic), this->rootTopic);
+  ok &= nvsPutOk(pref.putBool("enabled", this->enabled));
+  ok &= nvsPutOk(pref.putBool("pubDisco", this->pubDisco));
+  ok &= nvsPutOk(pref.putString("discoTopic", this->discoTopic), this->discoTopic);
+  ok &= nvsPutOk(pref.putString("clientId", this->clientId), this->clientId);
   pref.end();
-  return true;
+  if(!ok) Serial.println("[NVS] MQTTSettings::save(): at least one value was NOT persisted");
+  return ok;
 }
 bool MQTTSettings::load() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("MQTT");
-  pref.getString("protocol", this->protocol, sizeof(this->protocol));
   pref.getString("hostname", this->hostname, sizeof(this->hostname));
   this->port = pref.getShort("port", 1883);
   pref.getString("username", this->username, sizeof(this->username));
@@ -459,18 +560,26 @@ bool MQTTSettings::load() {
   this->enabled = pref.getBool("enabled", false);
   this->pubDisco = pref.getBool("pubDisco", false);
   pref.getString("discoTopic", this->discoTopic, sizeof(this->discoTopic));
+  pref.getString("clientId", this->clientId, sizeof(this->clientId));
+  // An empty root topic already in NVS is rewritten here, or makeTopic() would silently fall back
+  // to the broker root on every boot. The Preferences session is still open for writing.
   if(this->ensureRootTopic()) pref.putString("rootTopic", this->rootTopic);
+  // A legacy "mqtts://" in NVS usually comes with port 8883: a plain client against a TLS
+  // listener fails forever (`errno 104`) with no visible setting to explain it. The port is reset
+  // to 1883 only in that case -- plain MQTT on 8883 has "mqtt://" stored and is left alone. The
+  // key is removed so this runs once.
+  char legacyProtocol[10] = "";
+  if(pref.getString("protocol", legacyProtocol, sizeof(legacyProtocol)) > 0 &&
+     strcmp(legacyProtocol, MQTTSettings::protocol) != 0) {
+    Serial.printf("MQTT: legacy setting \"%s\" dropped -- this firmware only speaks plain MQTT\n", legacyProtocol);
+    if(this->port == 8883) {
+      Serial.println("MQTT: port 8883 (TLS) changed to 1883 -- that combination could never connect");
+      this->port = 1883;
+      pref.putShort("port", this->port);
+    }
+    pref.remove("protocol");
+  }
   pref.end();
-  return true;
-}
-bool ConfigSettings::toJSON(DynamicJsonDocument &doc) {
-  doc["fwVersion"] = this->fwVersion.name;
-  JsonObject objWIFI = doc.createNestedObject("WIFI");
-  this->WIFI.toJSON(objWIFI);
-  JsonObject objNTP = doc.createNestedObject("NTP");
-  this->NTP.toJSON(objNTP);
-  JsonObject objMQTT = doc.createNestedObject("MQTT");
-  this->MQTT.toJSON(objMQTT);
   return true;
 }
 bool NTPSettings::begin() {
@@ -479,18 +588,18 @@ bool NTPSettings::begin() {
   return true;
 }
 bool NTPSettings::save() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("NTP");
   pref.clear();
-  pref.putString("ntpServer", this->ntpServer);
-  pref.putString("posixZone", this->posixZone);
+  bool ok = true;  // invariant 2, ConfigSettings.h
+  ok &= nvsPutOk(pref.putString("ntpServer", this->ntpServer), this->ntpServer);
+  ok &= nvsPutOk(pref.putString("posixZone", this->posixZone), this->posixZone);
   pref.end();
-  struct tm dt;
-  configTime(0, 0, this->ntpServer);
-  if(!getLocalTime(&dt)) return false;
-  setenv("TZ", this->posixZone, 1);
-  return true;
+  if(!ok) Serial.println("[NVS] NTPSettings::save: at least one value was NOT persisted");
+  return ok && (this->apply());
 }
 bool NTPSettings::load() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("NTP");
   pref.getString("ntpServer", this->ntpServer, sizeof(this->ntpServer));
   pref.getString("posixZone", this->posixZone, sizeof(this->posixZone));
@@ -501,29 +610,35 @@ void NTPSettings::print() {
   Serial.println("NTP Settings ");
   Serial.print(this->ntpServer);
   Serial.print(" TZ:");
-  Serial.println(this->posixZone);  
+  Serial.println(this->posixZone);
 }
 bool NTPSettings::fromJSON(JsonObject &obj) {
   this->parseValueString(obj, "ntpServer", this->ntpServer, sizeof(this->ntpServer));
   this->parseValueString(obj, "posixZone", this->posixZone, sizeof(this->posixZone));
   return true;
 }
-void NTPSettings::toJSON(JsonResponse &json) {
+void NTPSettings::toJSON(JsonFormatter &json) {
   json.addElem("ntpServer", this->ntpServer);
   json.addElem("posixZone", this->posixZone);
 }
 
-bool NTPSettings::toJSON(JsonObject &obj) {
-  obj["ntpServer"] = this->ntpServer;
-  obj["posixZone"] = this->posixZone;
-  return true;
-}
-bool NTPSettings::apply() { 
-  struct tm dt;
+bool NTPSettings::apply() {
   configTime(0, 0, this->ntpServer);
-  if(!getLocalTime(&dt)) return false;
+  // Set TZ unconditionally, before getLocalTime(): apply() first runs from
+  // ConfigSettings::begin(), before net.setup() starts the network, so NTP cannot have synced.
+  // An early return here would leave every schedule running on UTC.
   setenv("TZ", this->posixZone, 1);
-  return true;
+  tzset();
+  struct tm dt;
+  bool synced = getLocalTime(&dt, 100);
+  if(settings.enableDebugLogs) {
+    char buf[32] = "not available";
+    if(synced) strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &dt);
+    Serial.printf("NTP: timezone '%s' applied (server %s) -- current local time: %s%s\n",
+      this->posixZone, this->ntpServer, buf,
+      synced ? "" : " (NTP not synced yet, will self-correct automatically)");
+  }
+  return synced;
 }
 IPSettings::IPSettings() {}
 bool IPSettings::begin() {
@@ -531,7 +646,7 @@ bool IPSettings::begin() {
   return true;
 }
 bool IPSettings::fromJSON(JsonObject &obj) {
-  if(obj.containsKey("dhcp")) this->dhcp = obj["dhcp"];
+  jget(obj, "dhcp", this->dhcp);
   this->parseIPAddress(obj, "ip", &this->ip);
   this->parseIPAddress(obj, "gateway", &this->gateway);
   this->parseIPAddress(obj, "subnet", &this->subnet);
@@ -547,9 +662,9 @@ bool IPSettings::toJSON(JsonObject &obj) {
   obj["subnet"] = this->subnet == ipEmpty ? "" : this->subnet.toString();
   obj["dns1"] = this->dns1 == ipEmpty ? "" : this->dns1.toString();
   obj["dns2"] = this->dns2 == ipEmpty ? "" : this->dns2.toString();
-  return true;  
+  return true;
 }
-void IPSettings::toJSON(JsonResponse &json) {
+void IPSettings::toJSON(JsonFormatter &json) {
   IPAddress ipEmpty(0,0,0,0);
   json.addElem("dhcp", this->dhcp);
   json.addElem("ip", this->ip.toString().c_str());
@@ -560,18 +675,22 @@ void IPSettings::toJSON(JsonResponse &json) {
 }
 
 bool IPSettings::save() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("IP");
   pref.clear();
-  pref.putBool("dhcp", this->dhcp);
-  pref.putString("ip", this->ip.toString());
-  pref.putString("gateway", this->gateway.toString());
-  pref.putString("subnet", this->subnet.toString());
-  pref.putString("dns1", this->dns1.toString());
-  pref.putString("dns2", this->dns2.toString());
+  bool ok = true;  // invariant 2, ConfigSettings.h
+  ok &= nvsPutOk(pref.putBool("dhcp", this->dhcp));
+  ok &= nvsPutOk(pref.putString("ip", this->ip.toString()), this->ip.toString());
+  ok &= nvsPutOk(pref.putString("gateway", this->gateway.toString()), this->gateway.toString());
+  ok &= nvsPutOk(pref.putString("subnet", this->subnet.toString()), this->subnet.toString());
+  ok &= nvsPutOk(pref.putString("dns1", this->dns1.toString()), this->dns1.toString());
+  ok &= nvsPutOk(pref.putString("dns2", this->dns2.toString()), this->dns2.toString());
   pref.end();
-  return true;
+  if(!ok) Serial.println("[NVS] IPSettings::save: at least one value was NOT persisted");
+  return ok;
 }
 bool IPSettings::load() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("IP");
   this->dhcp = pref.getBool("dhcp", true);
   char buff[16];
@@ -595,7 +714,7 @@ bool IPSettings::load() {
     pref.getString("dns2", buff, sizeof(buff));
     this->dns2.fromString(buff);
   }
-  Serial.printf("Preference IP Free Entries: %d\n", pref.freeEntries());
+  TRACEF("Preference IP Free Entries: %d\n", pref.freeEntries());
   pref.end();
   return true;
 }
@@ -608,23 +727,18 @@ bool SecuritySettings::fromJSON(JsonObject &obj) {
   this->parseValueString(obj, "username", this->username, sizeof(this->username));
   this->parseSecretString(obj, "password", this->password, sizeof(this->password));
   this->parseSecretString(obj, "pin", this->pin, sizeof(this->pin));
-  if(obj.containsKey("permissions")) this->permissions = obj["permissions"];
+  jget(obj, "permissions", this->permissions);
   return true;
 }
-// The password and the PIN NO LONGER leave here, in any form. That is what was reported:
-// /getSecurity returned them in the clear, and merely protecting the route is not enough -- the
-// secret would still cross the network over unencrypted HTTP every time the settings are opened,
-// for the legitimate UI. Only their PRESENCE is exposed, which is what the UI needs in order to
-// show "set" without ever knowing the value. To clear them, set the type to None.
 bool SecuritySettings::toJSON(JsonObject &obj) {
   obj["type"] = static_cast<uint8_t>(this->type);
   obj["username"] = this->username;
   obj["hasPassword"] = strlen(this->password) > 0;
   obj["hasPin"] = strlen(this->pin) > 0;
   obj["permissions"] = this->permissions;
-  return true;  
+  return true;
 }
-void SecuritySettings::toJSON(JsonResponse &json) {
+void SecuritySettings::toJSON(JsonFormatter &json) {
   json.addElem("type", static_cast<uint8_t>(this->type));
   json.addElem("username", this->username);
   json.addElem("hasPassword", strlen(this->password) > 0);
@@ -633,17 +747,20 @@ void SecuritySettings::toJSON(JsonResponse &json) {
 }
 
 bool SecuritySettings::save() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("SEC");
-  pref.clear();
-  pref.putChar("type", static_cast<uint8_t>(this->type));
-  pref.putString("username", this->username);
-  pref.putString("password", this->password);
-  pref.putString("pin", this->pin);
-  pref.putChar("permissions", this->permissions);
+  bool ok = true;  // invariant 2, ConfigSettings.h
+  ok &= nvsPutOk(pref.putString("username", this->username), this->username);
+  ok &= nvsPutOk(pref.putString("password", this->password), this->password);
+  ok &= nvsPutOk(pref.putString("pin", this->pin), this->pin);
+  ok &= nvsPutOk(pref.putChar("permissions", this->permissions));
+  if(ok) ok &= nvsPutOk(pref.putChar("type", static_cast<uint8_t>(this->type)));
   pref.end();
-  return true;
+  if(!ok) Serial.println("[NVS] SecuritySettings::save: at least one value was NOT persisted");
+  return ok;
 }
 bool SecuritySettings::load() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("SEC");
   this->type = static_cast<security_types>(pref.getChar("type", 0));
   if(pref.isKey("username")) pref.getString("username", this->username, sizeof(this->username));
@@ -677,72 +794,60 @@ bool WifiSettings::begin() {
 }
 bool WifiSettings::fromJSON(JsonObject &obj) {
   this->parseValueString(obj, "ssid", this->ssid, sizeof(this->ssid));
-  // Conservative, for the same reason as MQTT: /setNetwork comes through here with the whole
-  // Connection panel, including an empty passphrase field. Reading it literally would wipe the
-  // WiFi credentials as soon as any other setting on that page is saved.
-  //
-  // An OPEN network stays configurable: /connectwifi does NOT take this path, it assigns ssid and
-  // passphrase directly (SETCHARPROP), so the connection dialog keeps the power to set an empty
-  // passphrase.
   this->parseSecretString(obj, "passphrase", this->passphrase, sizeof(this->passphrase));
-  if(obj.containsKey("roaming")) this->roaming = obj["roaming"];
-  if(obj.containsKey("hidden")) this->hidden = obj["hidden"];
+  // Opening the AP needs its own flag: an empty apPassword means "unchanged", and the client sends
+  // it empty on every save of the connection page, so saving anything else would clear it.
+  if(obj["apPasswordClear"] | false) this->apPassword[0] = '\0';
+  else if(obj.containsKey("apPassword")) {
+    const char *val = obj["apPassword"] | "";
+    size_t len = strlen(val);
+    // Empty = unchanged (the client never receives the existing password). Otherwise WPA2
+    // requires 8-63 chars (63, not sizeof-1, matching /setNetwork); invalid values are ignored.
+    if(len >= 8 && len <= 63) strlcpy(this->apPassword, val, sizeof(this->apPassword));
+  }
+  jget(obj, "roaming", this->roaming);
+  jget(obj, "hidden", this->hidden);
   return true;
 }
-bool WifiSettings::toJSON(JsonObject &obj) {
-  obj["ssid"] = this->ssid;
-  // Same principle as SecuritySettings (see its toJSON): only the presence goes out.
-  obj["hasPassphrase"] = strlen(this->passphrase) > 0;
-  obj["roaming"] = this->roaming;
-  obj["hidden"] = this->hidden;
-  return true;
-}
-void WifiSettings::toJSON(JsonResponse &json) {
+void WifiSettings::toJSON(JsonFormatter &json) {
   json.addElem("ssid", this->ssid);
   json.addElem("hasPassphrase", strlen(this->passphrase) > 0);
+  json.addElem("hasApPassword", strlen(this->apPassword) > 0);
   json.addElem("roaming", this->roaming);
   json.addElem("hidden", this->hidden);
 }
 
 bool WifiSettings::save() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("WIFI");
   pref.clear();
-  pref.putString("ssid", this->ssid);
-  pref.putString("passphrase", this->passphrase);
-  pref.putBool("roaming", this->roaming);
-  pref.putBool("hidden", this->hidden);
+  bool ok = true;  // invariant 2, ConfigSettings.h
+  ok &= nvsPutOk(pref.putString("ssid", this->ssid), this->ssid);
+  ok &= nvsPutOk(pref.putString("passphrase", this->passphrase), this->passphrase);
+  ok &= nvsPutOk(pref.putString("apPassword", this->apPassword), this->apPassword);
+  ok &= nvsPutOk(pref.putBool("roaming", this->roaming));
+  ok &= nvsPutOk(pref.putBool("hidden", this->hidden));
   pref.end();
-  return true;
+  if(!ok) Serial.println("[NVS] WifiSettings::save: at least one value was NOT persisted");
+  return ok;
 }
 bool WifiSettings::load() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("WIFI");
   pref.getString("ssid", this->ssid, sizeof(this->ssid));
   pref.getString("passphrase", this->passphrase, sizeof(this->passphrase));
+  // A missing key leaves the buffer untouched: the default stays empty, i.e. an open AP.
+  pref.getString("apPassword", this->apPassword, sizeof(this->apPassword));
   this->ssid[sizeof(this->ssid) - 1] = '\0';
   this->passphrase[sizeof(this->passphrase) - 1] = '\0';
+  this->apPassword[sizeof(this->apPassword) - 1] = '\0';
   this->roaming = pref.getBool("roaming", false);
   this->hidden = pref.getBool("hidden", false);
   pref.end();
   return true;
 }
-String WifiSettings::mapEncryptionType(int type) {
-  switch(type) {
-    case WIFI_AUTH_OPEN:
-      return "Open";
-    case WIFI_AUTH_WEP:
-      return "WEP";
-    case WIFI_AUTH_WPA_PSK:
-      return "WPA/PSK";
-    case WIFI_AUTH_WPA2_PSK:
-      return "WPA2/PSK";
-    case WIFI_AUTH_WPA_WPA2_PSK:
-      return "WPA/WPA2/PSK";
-    case WIFI_AUTH_WPA2_ENTERPRISE:
-      return "WPA/Enterprise";
-  }
-  return "Unknown";
-}
 void WifiSettings::print() {
+  if(!settings.enableDebugLogs) return;
   Serial.println("WIFI Settings");
   Serial.print(" SSID: [");
   Serial.print(this->ssid);
@@ -753,34 +858,22 @@ void WifiSettings::print() {
   }
   Serial.println("]");
 }
-void WifiSettings::printNetworks() {
-  int n = WiFi.scanNetworks(false, false);
-  Serial.print("Scanned ");
-  Serial.print(n);
-  Serial.println(" Networks...");
-  String network;
-  for(int i = 0; i < n; i++) {
-    if(WiFi.SSID(i).compareTo(this->ssid) == 0) Serial.print("*");
-    else Serial.print(" ");
-    Serial.print(i);
-    Serial.print(": ");
-    Serial.print(WiFi.SSID(i));
-    Serial.print(" (");
-    Serial.print(WiFi.RSSI(i));
-    Serial.print("dBm) CH:");
-    Serial.print(WiFi.channel(i));
-    Serial.print(" MAC:");
-    Serial.print(WiFi.BSSIDstr(i));
-    Serial.println();
-  }
-
-}
+// BLOCKING scan (2 to 6 s) run from handleConnectWifi(), i.e. on async_tcp, like /scanaps. The
+// NetManager scan lock is shared by every scan user: without it, two /connectwifi, or one during a
+// /scanaps, would clobber the Wi-Fi driver's single scan state. Results are freed with
+// scanDelete() while the lock is still held.
 bool WifiSettings::ssidExists(const char *ssid) {
-  int n = WiFi.scanNetworks(false, true);
+  net.lockScan();
+  // See WIFI_SCAN_MS_PER_CHAN_INVENTORY (NetManager.h): every millisecond here freezes HTTP for
+  // all clients.
+  int n = WiFi.scanNetworks(false, true, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY);
+  bool found = false;
   for(int i = 0; i < n; i++) {
-    if(WiFi.SSID(i).compareTo(ssid) == 0) return true;
+    if(WiFi.SSID(i).compareTo(ssid) == 0) { found = true; break; }
   }
-  return false;
+  WiFi.scanDelete();
+  net.unlockScan();
+  return found;
 }
 EthernetSettings::EthernetSettings() {}
 bool EthernetSettings::begin() {
@@ -788,30 +881,30 @@ bool EthernetSettings::begin() {
   return true;
 }
 bool EthernetSettings::fromJSON(JsonObject &obj) {
-  if(obj.containsKey("boardType")) this->boardType = obj["boardType"];
-  if(obj.containsKey("phyAddress")) this->phyAddress = obj["phyAddress"];
-  if(obj.containsKey("CLKMode")) this->CLKMode = static_cast<eth_clock_mode_t>(obj["CLKMode"]);
-  if(obj.containsKey("phyType")) this->phyType = static_cast<eth_phy_type_t>(obj["phyType"]);
-  if(obj.containsKey("PWRPin")) this->PWRPin = obj["PWRPin"];
-  if(obj.containsKey("MDCPin")) this->MDCPin = obj["MDCPin"];
-  if(obj.containsKey("MDIOPin")) this->MDIOPin = obj["MDIOPin"];
+  jget(obj, "boardType", this->boardType);
+  jget(obj, "phyAddress", this->phyAddress);
+  jget(obj, "CLKMode", this->CLKMode);
+  jget(obj, "phyType", this->phyType);
+  jget(obj, "PWRPin", this->PWRPin);
+  jget(obj, "MDCPin", this->MDCPin);
+  jget(obj, "MDIOPin", this->MDIOPin);
   return true;
 }
 bool EthernetSettings::toJSON(JsonObject &obj) {
   obj["boardType"] = this->boardType;
   obj["phyAddress"] = this->phyAddress;
-  obj["CLKMode"] = static_cast<uint8_t>(this->CLKMode);
-  obj["phyType"] = static_cast<uint8_t>(this->phyType);
+  obj["CLKMode"] = this->CLKMode;
+  obj["phyType"] = this->phyType;
   obj["PWRPin"] = this->PWRPin;
   obj["MDCPin"] = this->MDCPin;
   obj["MDIOPin"] = this->MDIOPin;
   return true;
 }
-void EthernetSettings::toJSON(JsonResponse &json) {
+void EthernetSettings::toJSON(JsonFormatter &json) {
   json.addElem("boardType", this->boardType);
   json.addElem("phyAddress", this->phyAddress);
-  json.addElem("CLKMode", static_cast<uint8_t>(this->CLKMode));
-  json.addElem("phyType", static_cast<uint8_t>(this->phyType));
+  json.addElem("CLKMode", this->CLKMode);
+  json.addElem("phyType", this->phyType);
   json.addElem("PWRPin", this->PWRPin);
   json.addElem("MDCPin", this->MDCPin);
   json.addElem("MDIOPin", this->MDIOPin);
@@ -824,26 +917,30 @@ bool EthernetSettings::usesPin(uint8_t pin) {
   else if(this->PWRPin == pin) return true;
   else if(this->MDCPin == pin) return true;
   else if(this->MDIOPin == pin) return true;
-  return false;  
+  return false;
 }
 bool EthernetSettings::save() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("ETH");
   pref.clear();
-  pref.putChar("boardType", this->boardType);
-  pref.putChar("phyAddress", this->phyAddress);
-  pref.putChar("phyType", static_cast<uint8_t>(this->phyType));
-  pref.putChar("CLKMode", static_cast<uint8_t>(this->CLKMode));
-  pref.putChar("PWRPin", this->PWRPin);
-  pref.putChar("MDCPin", this->MDCPin);
-  pref.putChar("MDIOPin", this->MDIOPin);
+  bool ok = true;  // invariant 2, ConfigSettings.h
+  ok &= nvsPutOk(pref.putChar("boardType", this->boardType));
+  ok &= nvsPutOk(pref.putChar("phyAddress", this->phyAddress));
+  ok &= nvsPutOk(pref.putChar("phyType", this->phyType));
+  ok &= nvsPutOk(pref.putChar("CLKMode", this->CLKMode));
+  ok &= nvsPutOk(pref.putChar("PWRPin", this->PWRPin));
+  ok &= nvsPutOk(pref.putChar("MDCPin", this->MDCPin));
+  ok &= nvsPutOk(pref.putChar("MDIOPin", this->MDIOPin));
   pref.end();
-  return true;
+  if(!ok) Serial.println("[NVS] EthernetSettings::save: at least one value was NOT persisted");
+  return ok;
 }
 bool EthernetSettings::load() {
+  Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h
   pref.begin("ETH");
   this->boardType = pref.getChar("boardType", this->boardType);
-  this->phyType = static_cast<eth_phy_type_t>(pref.getChar("phyType", ETH_PHY_LAN8720));
-  this->CLKMode = static_cast<eth_clock_mode_t>(pref.getChar("CLKMode", ETH_CLOCK_GPIO0_IN));
+  this->phyType = pref.getChar("phyType", this->phyType);
+  this->CLKMode = pref.getChar("CLKMode", this->CLKMode);
   this->phyAddress = pref.getChar("phyAddress", this->phyAddress);
   this->PWRPin = pref.getChar("PWRPin", this->PWRPin);
   this->MDCPin = pref.getChar("MDCPin", this->MDCPin);
@@ -856,10 +953,54 @@ void EthernetSettings::print() {
   Serial.printf("Board:%d PHYType:%d CLK:%d ADDR:%d PWR:%d MDC:%d MDIO:%d\n", this->boardType, this->phyType, this->CLKMode, this->phyAddress, this->PWRPin, this->MDCPin, this->MDIOPin);
 }
 void ConfigSettings::printAvailHeap() {
+  if(!settings.enableDebugLogs) return;
   Serial.print("Max Heap: ");
   Serial.println(ESP.getMaxAllocHeap());
   Serial.print("Free Heap: ");
   Serial.println(ESP.getFreeHeap());
   Serial.print("Min Heap: ");
   Serial.println(ESP.getMinFreeHeap());
+  // Never-used margin of the async_tcp stack (CONFIG_ASYNC_TCP_STACK_SIZE, platformio.ini),
+  // needed before shrinking it. xTaskGetHandle() finds the task by name without patching
+  // AsyncTCP; StackType_t is uint8_t on this port, so the value is already in BYTES.
+  TaskHandle_t asyncTcpTask = xTaskGetHandle("async_tcp");
+  if(asyncTcpTask) {
+    Serial.print("AsyncTCP Stack HWM (free, bytes): ");
+    Serial.println(uxTaskGetStackHighWaterMark(asyncTcpTask));
+  }
+}
+void ConfigSettings::reportAsyncTcpStackLow(const char *label) {
+  TaskHandle_t asyncTcpTask = xTaskGetHandle("async_tcp");
+  if(!asyncTcpTask) return;   // no AsyncWebServer::begin() yet
+  // StackType_t is uint8_t on this port (portmacro.h): the value is already in BYTES.
+  UBaseType_t hwm = uxTaskGetStackHighWaterMark(asyncTcpTask);
+  static UBaseType_t lowest = (UBaseType_t)-1;
+  if(hwm >= lowest) return;
+  lowest = hwm;
+  Serial.printf("[ASYNC-STACK] new low after %s: %u bytes free of %u -- peak use %u\n",
+    label, (unsigned)hwm, (unsigned)CONFIG_ASYNC_TCP_STACK_SIZE,
+    (unsigned)(CONFIG_ASYNC_TCP_STACK_SIZE - hwm));
+}
+void ConfigSettings::dumpHeapBlocks(const char *label) {
+  if(!settings.enableDebugLogs) return;
+  multi_heap_info_t info;
+  heap_caps_get_info(&info, MALLOC_CAP_8BIT);
+  // One labelled line, to find and pair two dumps in a long serial log.
+  Serial.printf("[HEAP-DUMP] ==== BEGIN %s ==== largest=%u free_total=%u free_blocks=%u alloc_blocks=%u min_free=%u\n",
+    label, (unsigned)info.largest_free_block, (unsigned)info.total_free_bytes,
+    (unsigned)info.free_blocks, (unsigned)info.allocated_blocks, (unsigned)info.minimum_free_bytes);
+  // Per-region summary (about twenty lines, no long lock hold, safe at runtime): shows which
+  // region really has free space.
+  heap_caps_print_heap_info(MALLOC_CAP_8BIT);
+  // Second reading: printing takes milliseconds while other tasks allocate, so header and body
+  // describe two instants. A large gap means the heap moved during the dump, not an inconsistency.
+  multi_heap_info_t after;
+  heap_caps_get_info(&after, MALLOC_CAP_8BIT);
+  if(after.largest_free_block != info.largest_free_block)
+    Serial.printf("[HEAP-DUMP] (heap moved during the dump: largest %u -> %u)\n",
+      (unsigned)info.largest_free_block, (unsigned)after.largest_free_block);
+  // NO heap_caps_dump(): it holds the heap lock for the whole printout (seconds at 115200
+  // baud), blocking every other task's allocations (async_tcp, Wi-Fi) with no chance to feed the
+  // watchdog -- a reproducible TG1WDT_SYS_RESET. Do not add it back without stopping the network.
+  Serial.printf("[HEAP-DUMP] ==== END %s ====\n", label);
 }

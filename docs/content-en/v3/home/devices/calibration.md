@@ -1,0 +1,184 @@
+---
+fr_source: 2fef37f4d506
+---
+
+# Travel time and slats
+
+To show an **accurate position**, ESPSomfy-RTS needs to know the **duration of a full travel**.
+We **time it together**: you start it, you click when the device reaches its end stop.
+
+These measurements are steps of the [setup](create.md). They can be redone one by one from the
+[Settings](edit.md#setup) tab of the device's page, in a window of their own.
+
+!!! tip "Stand where you can see"
+
+    *Stand where you can see the device clearly from start to finish.*
+
+## Travel time { #travel-time }
+
+The step measures the rise and the descent, or the opening and the closing, the retraction and
+the extension, depending on the type. Two boxes at the top show both times as they come.
+
+1. `Start`.
+
+    ![Travel time: the introduction](v3/img/calibration-course-1){ .on-glb }
+
+2. The device must be **fully closed**: `Down first` brings it there. `Start`, then
+    `The device is open` **as soon as it reaches its end stop**.
+
+    ![Travel time: timing the rise](v3/img/calibration-course-2){ .on-glb }
+
+3. The time is shown, adjustable by ± 0.1 s if the click was too early or too late. `Redo`, or
+    `Measure: descent`.
+
+    ![Travel time: the rise measured](v3/img/calibration-course-3){ .on-glb }
+
+4. The same in the other direction, then `Next`.
+
+    ![Travel time: both directions measured](v3/img/calibration-course-4){ .on-glb }
+
+While timing, `Cancel the measurement` stops the device, and `I know the times: enter them`
+switches to typing them in. A duration under 0.5 s or over 180 s is refused: *Too short for a
+real movement -- measurement ignored, try again.*
+
+If you **already know the times**, `I already know the times`, from the introduction, opens the
+entry: from **0.5 to 180 seconds** per direction. Under the two times, two fine settings are set
+with `Yes` / `No`: **Slat packing** (Shutter type) and **Variable speed** (Shutter, Roller shade,
+Awning). On `Yes`, their fields appear; they are described below. `Confirm` saves.
+
+![Travel time: entering the times, with slat packing and variable speed](v3/img/calibration-course-5){ .on-glb }
+
+Reopened from the device's page, the step shows the saved times, with `Edit the times`,
+`Measure again` and, if the type allows it, `Fine tuning: variable speed`. The same times, and the
+slat packing and halfway point once measured, can also be corrected directly in the
+[Travel time](edit.md#travel-time) tile of the device's page.
+
+### Slat packing { #slat-packing }
+
+For a device of the **Shutter** type, after the measurement, the wizard asks: **Do the slats pack
+together at the end of closing?**
+
+On many devices, at the end of the descent, the motor keeps going for a few seconds once the
+bottom has landed: **the slats pack together** and the gaps between them close. At the start of
+the rise, it is the other way round: **the slats spread apart** first, then the bottom lifts off.
+During that time, the displayed position does not move. *Measuring it lets the device stop at the
+right height when you ask for a position.* If the slats stay apart once at the bottom, there is
+nothing to measure.
+
+![Slat packing: the question](v3/img/calibration-tassement-1){ .on-glb }
+
+* `No, finish`: no slat packing is saved.
+* `Yes, measure it`: each direction is redone, **in two steps**.
+    * For the **rise**: a first click, `The bottom lifts off`, **when the slats have finished
+      spreading apart**, then a second one when it reaches its end stop.
+    * For the **descent**: a first click, `The bottom lands`, **when the slats start packing
+      together**, then a second one, `The motor has stopped`.
+    * `No slat packing in this direction` if the motor stops at the same time as the device
+      lands.
+
+    ![Slat packing: the rise, first mark set](v3/img/calibration-tassement-2){ .on-glb }
+
+* `Confirm the times` saves. The line on the device's page then shows *packing 1.3 s* next to
+  the time concerned.
+
+### Variable speed { #variable-speed }
+
+An apron that winds onto a tube does not move at a constant speed: the motor turns at a fixed
+speed, but **the bigger the roll, the faster the device moves**. It therefore goes down fast at
+first and slows down as it nears the bottom; on the way up, it starts slowly and speeds up. With a
+speed assumed constant, a 50 % target stops it too low.
+
+For a **Shutter**, a **Roller shade** or an **Awning**, the wizard asks one last, **optional**
+question: **Fine tuning: does its speed change along the way?**
+
+![Variable speed: the question](v3/img/calibration-vitesse-1){ .on-glb }
+
+* `No, finish`: the speed stays assumed constant.
+* `Yes, measure it`: the **halfway point** is timed in each direction.
+    * Start from an end stop (**closed** for the rise, **open** for the descent), `Start`, then
+      `Halfway` when the device has covered **half of its travel**. It then carries on to the end
+      stop.
+    * Adjust the mark by ± 0.1 s if needed, `Halfway point: descent`, then `Confirm the times`.
+
+    ![Variable speed: the rise timed up to halfway](v3/img/calibration-vitesse-2){ .on-glb }
+
+A single measurement per direction is enough: ESPSomfy-RTS works out the full curve from it, and
+the displayed position follows the device's real pace over the whole travel.
+
+The setting can be taken up again **at any time** with `Fine tuning: variable speed`: the
+question comes back with the halfway point set (*Halfway point set: 8.1 s / 5.2 s*) and three
+choices: `Measure again`, `Confirm`, or `Go back to a constant speed`. When typing the times in,
+these are the **Halfway up (s)** and **Halfway down (s)** fields, in seconds from the motor
+starting at the end stop. The line on the device's page then shows *variable speed*.
+
+!!! note "Halfway point and slat packing"
+
+    On a shutter that has slat packing, timing the rise always starts when the motor starts: the
+    spreading time is included in the measurement, and ESPSomfy-RTS takes it out itself. The
+    halfway point must fall **after** that time and **before** the end stop, otherwise: *The
+    halfway point must fall during the movement: after the slats have spread apart and before
+    reaching the end stop.*
+
+## Slat tilt { #slat-tilt }
+
+For a **blind** that tilts its slats, the **Slat tilt** step measures the time they take to turn
+completely, in each direction: **Slats opening** and **Slats closing**.
+
+![Slat tilt: measuring the opening](v3/img/calibration-lames-1){ .on-glb }
+
+1. The slats must be **fully closed**: `Close the slats first` brings them there. `Start`, then
+   `Stop` **as soon as the slats are flat**.
+2. Then the other way: `Flatten the slats first`, `Start`, and `Stop` **as soon as the slats are
+   fully closed**.
+
+For a blind with a **single (integrated) motor**, the motor turns the slats **before** moving the
+device: click **as soon as the slats stop moving and the device starts to travel**.
+`I already know the times` lets you type them in.
+
+A **tilt-only** blind has no travel: only this measurement is made.
+
+### Delay before tilting { #tilt-delay }
+
+On some integrated motors, the motor runs for a moment before it drives the slats. ESPSomfy-RTS
+works out the tilt from a timer: without this setting, that time counts as tilting, and a small
+tilt stops before the slats have really moved. With slats that turn in 1.3 s, a 25 % tilt runs
+the motor for 0.3 s: on a motor that takes 0.5 s to drive the slats, nothing moves.
+
+For a blind with a **single (integrated) motor**, the wizard asks after measuring **Slats
+closing**: **Does the motor run for a moment before it drives the slats?** `Yes` shows the
+**Delay before tilting (s)** field, `Confirm` saves. The same choice is in the
+`I already know the times` entry, and the field in the [Travel time](edit.md#travel-time) tile of
+the device page.
+
+![Slat tilt: the delay before tilting](v3/img/calibration-pivotement-1){ .on-glb }
+
+The delay is **included** in the slat times, like slat packing in the travel times: the
+measurement timer starts when the motor starts, and ESPSomfy-RTS takes the delay off by itself. It
+applies at the start of every slat turn, including before or after a movement; during that time,
+the displayed tilt does not change. 0 by default, 5 s at most, and at least half a second shorter
+than the slat times.
+
+To set it, start with closed slats and ask for a small tilt, 10 or 20 %. If the slats do not
+move, raise the delay in 0.1 s steps until they just start to turn.
+
+## Slats / travel order { #slats-travel-order }
+
+On a blind with a **single (integrated) motor**, the wizard needs to know **what moves first**:
+*Some integrated tilt motors tilt the slats before moving the device, others do the opposite
+depending on direction.*
+
+![Slats / travel order: the question](v3/img/calibration-ordre-1){ .on-glb }
+
+1. *Press **Up** and watch what moves **first**.* `■ Stop` stops it.
+2. **What moved first?** `The slats tilted`, or `The device moved`.
+3. *Same in the other direction.*
+
+The line then shows **slats first** or **travel first**, for each direction. Reopened from the
+device's page, the step shows two switches, **Tilt before opening** and **Tilt before closing**,
+with `Test again` and `Save`.
+
+## Related pages { #related }
+
+* [Creating a device](create.md)
+* [Editing a device](edit.md)
+* [The favorite position](options.md#favorite-position): measuring it needs the travel times

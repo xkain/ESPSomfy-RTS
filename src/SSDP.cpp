@@ -1,7 +1,14 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
+// SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+// Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #include <functional>
 #include <AsyncUDP.h>
+#include <WiFi.h>
+#include <ETH.h>
 #include "Utils.h"
 #include "ConfigSettings.h"
+#include "NetManager.h"
 #include "SSDP.h"
 
 
@@ -10,9 +17,8 @@
 #define SSDP_URI_SIZE     2
 #define SSDP_BUFFER_SIZE  64
 #define SSDP_MULTICAST_ADDR 239, 255, 255, 250
-//#define DEBUG_SSDP Serial
-//#define DEBUG_SSDP_PACKET Serial
 extern ConfigSettings settings;
+extern NetManager net;
 
 static const char _ssdp_uuid_template[] PROGMEM = "C2496952-5610-47E6-A968-2FC1%02X%02X%02X%02X";
 static const char _ssdp_serial_number_template[] PROGMEM = "ESP32-%02x%02x%02x";
@@ -39,9 +45,9 @@ static const char _ssdp_packet_template[] PROGMEM =
   "%s" // _ssdp_response_template / _ssdp_notify_template
   "CACHE-CONTROL: max-age=%u\r\n" // _interval
   "SERVER: Arduino/1.0 UPnP/1.1 ESPSomfyRTS/2.0\r\n"
-  "USN: %s\r\n" // _uuid
+  "USN: %s\r\n" // getUSN()
   "%s: %s\r\n"  // "NT" or "ST", _deviceType
-  "LOCATION: http://%u.%u.%u.%u:%u/%s\r\n" // WiFi.localIP(), _port, _schemaURL
+  "LOCATION: http://%u.%u.%u.%u:%u/%s\r\n" // localIP(), _port, _schemaURL
   "BOOTID.UPNP.ORG: %lu\r\n"
   "CONFIGID.UPNP.ORG: %d\r\n"
   "\r\n";
@@ -74,7 +80,7 @@ static const char _ssdp_schema_template[] PROGMEM =
   "<major>1</major>"
   "<minor>0</minor>"
   "</specVersion>"
-  "<URLBase>http://%s:%u/</URLBase>";    // WiFi.localIP(), _port
+  "<URLBase>http://%s:%u/</URLBase>";    // localIP(), _port
 
 
 UPNPDeviceType::UPNPDeviceType() {
@@ -108,7 +114,6 @@ void UPNPDeviceType::setModelNumber(const char *num) { strlcpy(modelNumber, num,
 void UPNPDeviceType::setModelURL(const char *url) { strlcpy(modelURL, url, sizeof(modelURL)); }
 void UPNPDeviceType::setManufacturer(const char *name) { strlcpy(manufacturer, name, sizeof(manufacturer)); }
 void UPNPDeviceType::setManufacturerURL(const char *url) { strlcpy(manufacturerURL, url, sizeof(manufacturerURL)); }
-//char * UPNPDeviceType::getUSN() { return this->getUSN(this->deviceType); }
 char * UPNPDeviceType::getUSN(response_types_t responseType) {
   switch(responseType) {
     case response_types_t::root:
@@ -124,14 +129,6 @@ char * UPNPDeviceType::getUSN(response_types_t responseType) {
   return this->m_usn;
 }
 char * UPNPDeviceType::getUSN(const char *st) { 
-  //#ifdef DEBUG_SSDP
-  //DEBUG_SSDP.print("GETUSN ST: ");
-  //DEBUG_SSDP.println(st);
-  //DEBUG_SSDP.print("GETUSN UUID: ");
-  //DEBUG_SSDP.println(this->uuid);
-  //DEBUG_SSDP.print("sizeof(this->m_usn)");
-  //DEBUG_SSDP.println(sizeof(this->m_usn));
-  //#endif
   if(strncmp("upnp:rootdevice", st, strlen(st)) == 0) {
     snprintf_P(this->m_usn, sizeof(this->m_usn) - 1, _ssdp_usn_root_template, this->uuid); 
   }
@@ -142,10 +139,6 @@ char * UPNPDeviceType::getUSN(const char *st) {
   else {
     snprintf_P(this->m_usn, sizeof(this->m_usn) - 1, _ssdp_usn_uuid_template, this->uuid); 
   }
-  //#ifdef DEBUG_SSDP
-  //DEBUG_SSDP.print("RESUSN UUID: ");
-  //DEBUG_SSDP.println(this->m_usn);
-  //#endif
   return this->m_usn; 
 }
 void UPNPDeviceType::setChipId(uint32_t chipId) {
@@ -162,12 +155,12 @@ void UPNPDeviceType::setChipId(uint32_t chipId) {
 }
 SSDPClass::SSDPClass():sendQueue{false, INADDR_NONE, 0, nullptr, false, 0, "", response_types_t::root} {}
 SSDPClass::~SSDPClass() { end(); this->isStarted = false; }
-bool SSDPClass::begin() { 
+bool SSDPClass::begin() {
   for(int i = 0; i < SSDP_QUEUE_SIZE; i++) {
     this->sendQueue[i].waiting = false;
   }
+  memset(this->_floodTrack, 0x00, sizeof(this->_floodTrack));
   if(this->_server.connected()) this->end();
-  //assert(NULL == _server);
   if(_server.connected()) {
     #ifdef DEBUG_SSDP
     DEBUG_SSDP.println(PSTR("Already connected to SSDP."));
@@ -193,23 +186,23 @@ bool SSDPClass::begin() {
     return false;
   }
   for(uint8_t i = 0; i < this->m_cdeviceTypes; i++) {
-    Serial.printf("SSDP: %s - %s\n", this->deviceTypes[i].deviceType, this->deviceTypes[i].isActive ? "true" : "false");
+    DBG_PRINTF("SSDP: %s - %s\n", this->deviceTypes[i].deviceType, this->deviceTypes[i].isActive ? "true" : "false");
   }
   this->isStarted = true;
   this->_sendByeBye();
   this->_sendNotify();
-  Serial.println("Connected to SSDP..."); 
+  DBG_PRINTLN("Connected to SSDP..."); 
   return true;
 }
 void SSDPClass::end() { 
-  if(!this->_server || !this->_server.connected()) return; // server isn't connected nothing to do
+  if(!this->_server || !this->_server.connected()) return;
   #ifdef DEBUG_SSDP
   DEBUG_SSDP.printf(PSTR("SSDP end ...\n "));
   #endif
   if(this->_server.connected()) {
     this->_sendByeBye();
     this->_server.close();
-    Serial.println("Disconnected from SSDP...");
+    DBG_PRINTLN("Disconnected from SSDP...");
   }
   this->isStarted = false;
   // Clear out the last notified so if the user starts us up again it will notify
@@ -234,7 +227,6 @@ UPNPDeviceType* SSDPClass::findDeviceByUUID(char *uuid) {
 
 bool SSDPClass::_startsWith(const char *sw, const char *str) { return strncmp(sw, str, strlen(sw)) == 0; }
 void SSDPClass::_parsePacket(ssdp_packet_t *pkt, AsyncUDPPacket &p) {
-  //MSEARCH = "M-SEARCH * HTTP/1.1\nHost: 239.255.255.250:1900\nMan: \"ssdp:discover\"\nST: roku:ecp\n";   
   memset(pkt, 0x00, sizeof(ssdp_packet_t));
   pkt->method = NONE; 
   pkt->type = UNKNOWN;
@@ -279,7 +271,6 @@ void SSDPClass::_parsePacket(ssdp_packet_t *pkt, AsyncUDPPacket &p) {
   enum {KEY, HOST, MAN, ST, MX, AGENT, HEAD, SERVER, NTS, LOCATION, USN, NT} keys;
   keys = KEY;
   if(pkt->method == SEARCH) {
-    // Get all the key:value pairs
     pos = 0;
     buffer[0] = '\0';
     while(p.available() > 0) {
@@ -302,11 +293,10 @@ void SSDPClass::_parsePacket(ssdp_packet_t *pkt, AsyncUDPPacket &p) {
           buffer[0] = '\0';
         }
         else if(c == '\r' || c == '\n') {
-          // If we find a key that ends before a : then we need to bugger out.
+          // A line without ':' is skipped.
           keys = KEY;
           pos = 0;
           buffer[0] = '\0';
-          //break;
         }
         else {
           if(pos < SSDP_BUFFER_SIZE - 1) {
@@ -331,9 +321,15 @@ void SSDPClass::_parsePacket(ssdp_packet_t *pkt, AsyncUDPPacket &p) {
             case ST:
               strcpy(pkt->st, buffer);
               break;
-            case MX:
-              pkt->mx = atoi(buffer);
+            case MX: {
+              // Capped at SSDP_MX_CAP (see SSDP.h): a larger MX only delays the response but holds
+              // a sendQueue slot longer. MX 0 (invalid multicast request) is rejected below.
+              int mx = atoi(buffer);
+              if(mx < 0) mx = 0;
+              else if(mx > SSDP_MX_CAP) mx = SSDP_MX_CAP;
+              pkt->mx = (uint8_t)mx;
               break;
+            }
             case AGENT:
               strcpy(pkt->agent, buffer);
               break;
@@ -367,32 +363,26 @@ void SSDPClass::_parsePacket(ssdp_packet_t *pkt, AsyncUDPPacket &p) {
         if(strlen(pkt->host) == 0) pkt->valid = false;
       }
       else if(pkt->type == MULTICAST) {
-        if(pkt->mx == 0 || isnan(pkt->mx)) pkt->valid = false;
+        if(pkt->mx == 0) pkt->valid = false;
       }
     }
     else if(pkt->method == NOTIFY) {
-      // This is somebody else's notify so we should blow it off.
+      // Another device's NOTIFY: ignored.
     }
     else {
       pkt->valid = false;
     }
   }
 }
-IPAddress SSDPClass::localIP()
-{
-    // Make sure we don't get a null IPAddress.
-    tcpip_adapter_ip_info_t ip;
-    if (WiFi.getMode() == WIFI_STA) {
-        if (tcpip_adapter_get_ip_info(TCPIP_ADAPTER_IF_STA, &ip)) {
-            return IPAddress();
-        }
-    } else if (WiFi.getMode() == WIFI_OFF) {
-        if (tcpip_adapter_get_ip_info(TCPIP_ADAPTER_IF_ETH, &ip)) {
-            return IPAddress();
-        }
-    }
-    return IPAddress(ip.ip.addr);
-}    
+// Asks the interface actually in use, not the Wi-Fi mode: deriving it from the mode leaves
+// WIFI_AP and WIFI_AP_STA unhandled. Arduino accessors, not tcpip_adapter (removed in IDF 5).
+IPAddress SSDPClass::localIP() {
+  switch(net.connType) {
+    case conn_types_t::ethernet: return ETH.localIP();
+    case conn_types_t::ap:       return WiFi.softAPIP();
+    default:                     return WiFi.localIP();
+  }
+}
 void SSDPClass::_sendResponse(IPAddress addr, uint16_t port, UPNPDeviceType *d, const char *st, response_types_t responseType) {
   char buffer[1460];
   char stBuff[SSDP_UUID_SIZE + 5];
@@ -441,10 +431,10 @@ void SSDPClass::_sendResponse(IPAddress addr, uint16_t port, const char *buff) {
 void SSDPClass::_sendNotify() {
   for(uint8_t i = 0; i < this->m_cdeviceTypes; i++) {
     UPNPDeviceType *dev = &this->deviceTypes[i];
-    if(i == 0 && (strlen(dev->deviceType) == 0 || !dev->isActive)) Serial.printf("The device type is empty: %s\n", dev->isActive ? "true" : "false");
+    if(i == 0 && (strlen(dev->deviceType) == 0 || !dev->isActive)) DBG_PRINTF("The device type is empty: %s\n", dev->isActive ? "true" : "false");
     if(strlen(dev->deviceType) > 0 && dev->isActive) {
       unsigned long elapsed = (millis() - dev->lastNotified);
-      if(!dev->lastNotified || elapsed > (this->_interval * 200UL)) {
+      if(!dev->lastNotified || elapsed >= (this->_interval * 200UL)) {
         #ifdef DEBUG_SSDP
         DEBUG_SSDP.print(dev->deviceType);
         DEBUG_SSDP.print(" Time since last notified: ");
@@ -456,23 +446,11 @@ void SSDPClass::_sendNotify() {
         this->_sendNotify(dev, i == 0);
       }
       else {
-        /*
-        #ifdef DEBUG_SSDP
-        DEBUG_SSDP.print(dev->deviceType);
-        DEBUG_SSDP.print(" Time since last notified: ");
-        DEBUG_SSDP.print(elapsed/1000);
-        DEBUG_SSDP.print("sec ");
-        DEBUG_SSDP.print(this->_interval);
-        DEBUG_SSDP.println("sec -- SKIPPING");
-        #endif
-        */
       }
     }
   }
 }
 void SSDPClass::_sendNotify(const char *msg) {
-    //_server->append(msg, strlen(msg));
-    //_server->send(IPAddress(SSDP_MULTICAST_ADDR), SSDP_PORT);
     #ifdef DEBUG_SSDP
     DEBUG_SSDP.println("--------------- SEND NOTIFY PACKET ----------------");
     DEBUG_SSDP.println(msg);
@@ -483,16 +461,6 @@ void SSDPClass::_sendNotify(UPNPDeviceType *d) { this->_sendNotify(d, strcmp(d->
 void SSDPClass::_sendNotify(UPNPDeviceType *d, bool root) {
   char buffer[1460];
   IPAddress ip = this->localIP();
-  /*
-  "NOTIFY * HTTP/1.1\r\n"
-  "HOST: 239.255.255.250:1900\r\n"
-  "NTS: ssdp:alive\r\n";
-  "CACHE-CONTROL: max-age=%u\r\n" // _interval
-  "SERVER: Arduino/1.0 UPNP/1.1 %s/%s\r\n" // _modelName, _modelNumber
-  "USN: %s\r\n" // _uuid
-  "%s: %s\r\n"  // "NT" or "ST", _deviceType
-  "LOCATION: http://%s:%u/%s\r\n" // WiFi.localIP(), _port, _schemaURL
-  */
   char *pbuff = (char *)malloc(strlen_P(_ssdp_notify_template)+1);
   if(!pbuff) {
     #ifdef DEBUG_SSDP
@@ -507,7 +475,7 @@ void SSDPClass::_sendNotify(UPNPDeviceType *d, bool root) {
                          _ssdp_packet_template,
                          pbuff,
                          this->_interval,
-                         d->getUSN(response_types_t::root), // USN
+                         d->getUSN(response_types_t::root),
                          "NT", "upnp:rootdevice",
                          ip[0], ip[1], ip[2], ip[3], this->_port, d->schemaURL, this->bootId, this->configId);
      this->_sendNotify(buffer);
@@ -560,24 +528,12 @@ void SSDPClass::_sendByeBye() {
   }
 }
 void SSDPClass::_sendByeBye(const char *msg) {
-    //_server->append(msg, strlen(msg));
-    //_server->send(IPAddress(SSDP_MULTICAST_ADDR), SSDP_PORT);
     _server.writeTo((uint8_t *)msg, strlen(msg), IPAddress(SSDP_MULTICAST_ADDR), SSDP_PORT);
 }
 void SSDPClass::_sendByeBye(UPNPDeviceType *d) { this->_sendByeBye(d, strcmp(d->deviceType, this->deviceTypes[0].deviceType) == 0); }
 void SSDPClass::_sendByeBye(UPNPDeviceType *d, bool root) {
   char buffer[1460];
   IPAddress ip = this->localIP();
-  /*
-  "NOTIFY * HTTP/1.1\r\n"
-  "HOST: 239.255.255.250:1900\r\n"
-  "NTS: ssdp:byebye\r\n";
-  "CACHE-CONTROL: max-age=%u\r\n" // _interval
-  "SERVER: Arduino/1.0 UPNP/1.1 %s/%s\r\n" // _modelName, _modelNumber
-  "USN: %s\r\n" // _uuid
-  "%s: %s\r\n"  // "NT" or "ST", _deviceType
-  "LOCATION: http://%s:%u/%s\r\n" // WiFi.localIP(), _port, _schemaURL
-  */
   if(root) {
     // Send 1 for root
     snprintf_P(buffer, sizeof(buffer)-1,
@@ -599,19 +555,9 @@ void SSDPClass::_sendByeBye(UPNPDeviceType *d, bool root) {
    this->_sendNotify(buffer);
 }
 void SSDPClass::_addToSendQueue(IPAddress addr, uint16_t port, UPNPDeviceType *d, const char *st, response_types_t responseType, uint8_t sec) {
-  /*
-  typedef struct ssdp_response_t {
-    IPAddress address;
-    uint16_t port;
-    UPNPDeviceType *dev;
-    bool sendUUID;
-    unsigned long sendTime;
-    char st[SSDP_DEVICE_TYPE_SIZE];
-  };
-  */
   for(uint8_t i = 0; i < SSDP_QUEUE_SIZE; i++) {
     if(this->sendQueue[i].waiting) {
-      // Check to see if this is a reply to the same place.
+      // A response to the same destination is already queued.
       ssdp_response_t *q = &this->sendQueue[i];
       if(q->address == addr && q->port == port && q->responseType == responseType && strcmp(q->st, st) == 0) {
         #ifdef DEBUG_SSDP
@@ -621,7 +567,6 @@ void SSDPClass::_addToSendQueue(IPAddress addr, uint16_t port, UPNPDeviceType *d
       }
     }
   }
-  // Find an empty queue slot and fill it.
   for(uint8_t i = 0; i < SSDP_QUEUE_SIZE; i++) {
     if(!this->sendQueue[i].waiting) {
         #ifdef DEBUG_SSDP
@@ -630,7 +575,7 @@ void SSDPClass::_addToSendQueue(IPAddress addr, uint16_t port, UPNPDeviceType *d
         #endif
         ssdp_response_t *q = &this->sendQueue[i];
         q->dev = d;
-        q->sendTime = millis() + (random(0, (sec > 5 ? 5 : sec) - 1) * 1000L);
+        q->sendTime = millis() + (random(0, sec - 1) * 1000L);
         q->address = addr;
         q->port = port;
         q->responseType = responseType;
@@ -639,7 +584,7 @@ void SSDPClass::_addToSendQueue(IPAddress addr, uint16_t port, UPNPDeviceType *d
         return;
     }
   }
-  // If we made it here then there were was not space available on the queue.
+  // Queue full: the response is dropped.
   #ifdef DEBUG_SSDP
   DEBUG_SSDP.println("The SSDP response queue was full.  Dropping request");
   #endif
@@ -649,7 +594,6 @@ void SSDPClass::_sendQueuedResponses() {
     if(this->sendQueue[i].waiting) {
       ssdp_response_t *q = &this->sendQueue[i];
       if((int32_t)(millis() - q->sendTime) >= 0) {
-          // Send the response and delete the pointer.
           #ifdef DEBUG_SSDP
             DEBUG_SSDP.print("Sending SSDP queued response ");
             DEBUG_SSDP.println(i);
@@ -685,16 +629,50 @@ void SSDPClass::_printPacket(ssdp_packet_t *pkt) {
   Serial.printf("type: %d\n", pkt->type);
   Serial.printf("valid: %d\n", pkt->valid);
 }
+// True once `addr` exceeds SSDP_FLOOD_BURST requests in its SSDP_FLOOD_WINDOW_MS window. A tracked
+// source keeps its counter until its window expires; a new source takes a free slot, otherwise the
+// oldest one.
+bool SSDPClass::_isFlooding(IPAddress addr) {
+  uint32_t ip = (uint32_t)addr;
+  unsigned long now = millis();
+  int8_t freeSlot = -1;
+  uint8_t oldestSlot = 0;
+  unsigned long oldestAge = 0;
+  for(uint8_t i = 0; i < SSDP_FLOOD_TRACK_SIZE; i++) {
+    ssdp_flood_track_t *t = &this->_floodTrack[i];
+    if(t->address == ip) {
+      if(now - t->windowStart >= SSDP_FLOOD_WINDOW_MS) {
+        t->windowStart = now;
+        t->hits = 1;
+        return false;
+      }
+      t->hits++;
+      return t->hits > SSDP_FLOOD_BURST;
+    }
+    if(t->address == 0 && freeSlot < 0) freeSlot = (int8_t)i;
+    unsigned long age = now - t->windowStart;
+    if(age >= oldestAge) { oldestAge = age; oldestSlot = i; }
+  }
+  uint8_t slot = (freeSlot >= 0) ? (uint8_t)freeSlot : oldestSlot;
+  this->_floodTrack[slot].address = ip;
+  this->_floodTrack[slot].windowStart = now;
+  this->_floodTrack[slot].hits = 1;
+  return false;
+}
 void SSDPClass::_processRequest(AsyncUDPPacket &p) {
-  // This pending BS should probably be for unicast request only but we will play along for now.
   if(!this->_server.connected()) return;
   if(p.length() == 0) {
-    //this->_sendQueuedResponses();
     return;
   }
   ssdp_packet_t pkt;
   this->_parsePacket(&pkt, p);
   if(pkt.valid && pkt.method == SEARCH) {
+    if(this->_isFlooding(p.remoteIP())) {
+      #ifdef DEBUG_SSDP
+      DEBUG_SSDP.println("SSDP: M-SEARCH burst from this source, request ignored");
+      #endif
+      return;
+    }
     IPAddress addr = p.remoteIP();
     uint16_t port = p.remotePort();
     uint8_t wait = (pkt.type == MULTICAST) ? pkt.mx : 0;
@@ -739,7 +717,6 @@ void SSDPClass::_processRequest(AsyncUDPPacket &p) {
 }
 void SSDPClass::loop() {
   this->_sendQueuedResponses();
-  // We need to send the notify if required.
   this->_sendNotify();
 }
 void SSDPClass::schema(Print &client) {
@@ -769,13 +746,12 @@ void SSDPClass::schema(Print &client) {
         r->manufacturerURL,
         settings.fwVersion.name,
         r->uuid );
-  char *devList = strstr(buff, "</device>") - strlen("</deviceList>");
-  devList[0] = '\0';
+  char *devEnd = strstr(buff, "</device>");
+  if(devEnd) (devEnd - strlen("</deviceList>"))[0] = '\0';
   client.print(buff);
   for(uint8_t i = 1; i < this->m_cdeviceTypes; i++) {
     UPNPDeviceType *dev = &this->deviceTypes[i];
     if(strlen(dev->deviceType) > 0) {
-        //Serial.print(devList);
         client.printf(device_template,
           dev->deviceType,
           dev->friendlyName,
@@ -795,19 +771,6 @@ void SSDPClass::schema(Print &client) {
   DEBUG_SSDP.println("Sending upnp.xml");
   #endif
 }
-/*
-void SSDPClass::setDeviceType(uint8_t ndx, UPNPDeviceType *dt) {
-  this->setDeviceType(ndx, dt->deviceType);
-  this->setName(ndx, dt->friendlyName);
-  this->setURL(ndx, dt->presentationURL);
-  this->setSerialNumber(ndx, dt->serialNumber);
-  this->setUUID(ndx, dt->uuid);
-  this->setModelName(ndx, dt->modelName);
-  this->setModelNumber(ndx, dt->modelNumber);
-  this->setManufacturer(ndx, dt->manufacturer);
-  this->setManufacturerURL(ndx, dt->manufacturerURL);
-}
-*/
 void SSDPClass::setTTL(const uint8_t ttl) { _ttl = ttl; }
 void SSDPClass::setHTTPPort(uint16_t port) { _port = port; }
 void SSDPClass::setInterval(uint32_t interval) { _interval = interval; }
@@ -826,7 +789,6 @@ void SSDPClass::setUUID(uint8_t ndx, const char *prefix, uint32_t id) {
 void SSDPClass::setName(uint8_t ndx, const char *name) { this->deviceTypes[ndx].setName(name); }
 void SSDPClass::setURL(uint8_t ndx, const char *url) { this->deviceTypes[ndx].setURL(url); }
 void SSDPClass::setSerialNumber(uint8_t ndx, const char *serialNumber) { this->deviceTypes[ndx].setSerialNumber(serialNumber); }
-//void SSDPClass::setSerialNumber(uint8_t ndx, const uint32_t serialNumber) { this->deviceTypes[ndx].setSerialNumber(serialNumber); }
 void SSDPClass::setModelName(uint8_t ndx, const char *name) { this->deviceTypes[ndx].setModelName(name); }
 void SSDPClass::setModelNumber(uint8_t ndx, const char *num) { this->deviceTypes[ndx].setModelNumber(num); }
 void SSDPClass::setModelURL(uint8_t ndx, const char *url) { this->deviceTypes[ndx].setModelURL(url); }

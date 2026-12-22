@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
+// SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+// Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
 #ifndef SSDP_h
 #define SSDP_h
 #include <Arduino.h>
@@ -20,10 +24,21 @@
 #define SSDP_MULTICAST_TTL          2
 #define SSDP_HTTP_PORT              80
 #define SSDP_CHILD_DEVICES          0
+// Sized for several clients (phone, home automation integration, browser) each probing several
+// STs: _addToSendQueue silently drops the response when the queue is full.
 #define SSDP_QUEUE_SIZE             10
+// UPnP Device Architecture caps MX at 5 s. A larger MX (up to 255) would hold a queue slot that
+// long in _addToSendQueue: a few such requests could fill the queue for minutes and starve
+// legitimate ones.
+#define SSDP_MX_CAP                 5
+// Per-source burst guard (see _isFlooding): one ~100-byte M-SEARCH costs up to 3 ~300-byte
+// responses and the UDP source address can be spoofed, so one source could make us amplify
+// traffic. Short window and small fixed table (no allocation): caps the cost per source, the
+// count is not exact.
+#define SSDP_FLOOD_TRACK_SIZE       6
+#define SSDP_FLOOD_WINDOW_MS        2000
+#define SSDP_FLOOD_BURST            4
 
-//#define DEBUG_SSDP Serial
-//#define DEBUG_SSDP_PACKET Serial
 
 typedef enum {
   NONE,
@@ -93,7 +108,6 @@ class UPNPDeviceType {
     void setModelURL(const char *url);
     void setManufacturer(const char *name);
     void setManufacturerURL(const char *url);
-    //char *getUSN();
     char *getUSN(const char *st);
     char *getUSN(response_types_t responseType);
     void setChipId(uint32_t chipId);
@@ -108,13 +122,18 @@ struct ssdp_response_t {
   char st[SSDP_DEVICE_TYPE_SIZE];
   response_types_t responseType;
 };
+// One entry per recently seen source (see SSDPClass::_isFlooding): address == 0 marks a free
+// slot (a real LAN request never comes from 0.0.0.0).
+struct ssdp_flood_track_t {
+  uint32_t address;
+  unsigned long windowStart;
+  uint8_t hits;
+};
 class SSDPClass {
   uint8_t m_cdeviceTypes = SSDP_CHILD_DEVICES + 1;
   protected:
     ssdp_response_t sendQueue[SSDP_QUEUE_SIZE];
-    //ssdp_response_t sendQueue[SSDP_QUEUE_SIZE];
-    //void _send(ssdp_method_t method, UPNPDeviceType *dev, bool useUUID);
-    //void _sendAll(ssdp_method_t method, bool useUUID);
+    ssdp_flood_track_t _floodTrack[SSDP_FLOOD_TRACK_SIZE];
     void _startTimer();
     void _stopTimer();
     void _sendNotify();
@@ -137,6 +156,7 @@ class SSDPClass {
     void _parsePacket(ssdp_packet_t *pkt, AsyncUDPPacket &p);
     void _printPacket(ssdp_packet_t *pkt);
     bool _startsWith(const char* pre, const char* str);
+    bool _isFlooding(IPAddress addr);
     void _addToSendQueue(IPAddress addr, uint16_t port, UPNPDeviceType *d, const char *st, response_types_t responseType, uint8_t sec);
    
   public:

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="1670 88 308 502" role="img" aria-label="ESPSomfy-RTS">
+<metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description dc:creator="xkain" dc:rights="Copyright © 2026 xkain"/></rdf:RDF></metadata>
+<defs>
+  <clipPath id="coins"><rect width="2000" height="667" rx="30"/></clipPath>
+  <linearGradient id="logo-s" gradientUnits="userSpaceOnUse" x1="15.5" x2="35.2"><stop offset="0" stop-color="#3a9cf0"/><stop offset="1" stop-color="#36b4ff"/></linearGradient>
+  <linearGradient id="voile" x1="0" x2="1"><stop offset="0" stop-color="#040b1c" stop-opacity=".55"/><stop offset=".42" stop-color="#040b1c" stop-opacity=".15"/><stop offset=".6" stop-color="#040b1c" stop-opacity="0"/></linearGradient>
+  <linearGradient id="tuile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4386" stop-opacity=".45"/><stop offset="1" stop-color="#0a1c44" stop-opacity=".5"/></linearGradient>
+  <linearGradient id="bordTuile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe7ff" stop-opacity=".75"/><stop offset=".45" stop-color="#5a9cf0" stop-opacity=".32"/><stop offset="1" stop-color="#1c4c9c" stop-opacity=".18"/></linearGradient>
+  <linearGradient id="bordPanneau" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#8ccfff" stop-opacity=".18"/><stop offset=".6" stop-color="#5aaeff" stop-opacity=".28"/><stop offset="1" stop-color="#7fe0ff" stop-opacity=".75"/></linearGradient>
+  <filter id="flou" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="trait" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="ombrePanneau" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter>
+  <linearGradient id="reflet" x1="0" y1="0" x2=".6" y2=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="panneau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2550" stop-opacity=".22"/><stop offset="1" stop-color="#081a3c" stop-opacity=".38"/></linearGradient>
+  <filter id="ombreTuile" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".25"/></filter>
+  <filter id="ombreLogo" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+  <filter id="ombreTexte" x="-10%" y="-30%" width="120%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000" flood-opacity=".55"/></filter>
+</defs>
+<g>
+  
+  
+  
+  <clipPath id="verre"><rect x="1684" y="102" width="280" height="474" rx="30"/></clipPath><rect x="1685" y="103" width="278" height="472" rx="29" fill="none" stroke="url(#bordPanneau)" stroke-width="2"/><path d="M1724 575H1924" stroke="#7fe0ff" stroke-width="2.5" stroke-linecap="round" opacity=".75" filter="url(#trait)"/><path d="M1685 162V516" stroke="#4fa8ff" stroke-width="2" stroke-linecap="round" opacity=".7" filter="url(#trait)"/>
+<g transform="translate(1714 122) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="48" height="8" rx="4"/><path d="M12 16v26h40V16"/><path d="M10 42h44"/><path d="M46 42v8"/><circle cx="46" cy="52" r="2"/></g>
+</g>
+<g transform="translate(1836 122) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="44" height="10" rx="3"/><rect x="13" y="18" width="38" height="38" rx="2"/><path d="M13 26h38M13 33h38M13 40h38"/><path d="M28 47h8"/></g>
+</g>
+<g transform="translate(1714 234) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="48" height="7" rx="2"/><path d="M12 22l40 3M12 30l40 3M12 38l40 3M12 46l40 3"/><path d="M22 15v38M42 15v38" stroke-width="1.6"/></g>
+</g>
+<g transform="translate(1836 234) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14h48"/><path d="M10 14l-4 22h52l-4-22"/><path d="M6 36q4.3 6 8.7 0q4.3 6 8.7 0q4.3 6 8.7 0q4.3 6 8.7 0q4.3 6 8.7 0q4.3 6 8.5 0"/><path d="M19 14l-3 22M32 14v22M45 14l3 22"/></g>
+</g>
+<g transform="translate(1714 346) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h52"/><path d="M10 10c1 15 5 30 1 46h12c-5-14-3-32 1-46"/><path d="M54 10c-1 15-5 30-1 46H41c5-14 3-32-1-46"/><path d="M14 32h8M42 32h8" stroke-width="1.6"/></g>
+</g>
+<g transform="translate(1836 346) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26L32 8l26 18v30H6z"/><rect x="15" y="31" width="34" height="25" rx="1"/><path d="M15 38h34M15 44h34M15 50h34"/></g>
+</g>
+<g transform="translate(1714 458) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="7" height="42" rx="1.5"/><rect x="51" y="14" width="7" height="42" rx="1.5"/><path d="M13 22q19 -8 38 0M13 52h38M19 20v32M25 18.5v33.5M32 18v34M39 18.5v33.5M45 20v32"/></g>
+</g>
+<g transform="translate(1836 458) scale(0.9423)">
+  <rect width="104" height="104" rx="22" fill="url(#tuile)" filter="url(#ombreTuile)"/>
+  <rect x="1" y="1" width="102" height="102" rx="21" fill="none" stroke="url(#bordTuile)" stroke-width="2"/>
+  <rect x="3" y="3" width="98" height="98" rx="19" fill="none" stroke="#9fd2ff" stroke-opacity=".10" stroke-width="1"/>
+  <g transform="translate(22 22) scale(.9375)" fill="none" stroke="#d4e4f6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="8" width="36" height="48" rx="7"/><rect x="22" y="17" width="20" height="30" rx="4"/><path d="M32 23v8"/><path d="M27 27a7 7 0 1 0 10 0"/></g>
+</g>
+</g>
+</svg>

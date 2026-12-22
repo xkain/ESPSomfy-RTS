@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+     Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS -->
+<!--
+  Web installer (GitHub Pages, HTTPS), built on ESP Web Tools. Flashing over USB from the browser
+  needs Web Serial, which only works in a secure context (HTTPS): the device UI, served over local
+  HTTP, cannot host it.
+
+  gen-hero layout: identity column on the left, a wizard on the right, driven by js/installer.js:
+
+    step1 Connect -> step2 Hardware -> step3 Version -> step4 Install -> step5 Done
+
+  One tile is shown at a time (hidden attribute); the .pips rail above shows the current step.
+  Steps stay in the normal flow of the scrolling column: no fixed height, no inner scroll.
+
+  Two overlays can open over any step:
+  - #manualOverlay, manual upload of a full image;
+  - #logsOverlay, serial console (Web Serial only, no esp-web-tools).
+
+  Banner and footer are injected by js/layout.js. data-footer-key on <body> picks the installer's
+  footer text.
+
+  Every svg-* icon has HTML width/height on top of the CSS: an <svg> without them is 300x150px
+  until the stylesheet loads.
+
+  The ?v=... of the css/js links is rewritten by version_docs.py (content hash): do not edit it.
+-->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../css/style.css?v=ed65d91e">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title data-i18n="installer_page_title">ESPSomfy-RTS - Installateur</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <!-- Blocking script in <head>: the light/dark theme must be set on <html> before the first
+       paint, or the page shows light then switches. -->
+  <script src="../js/layout.js?v=b72b3324"></script>
+</head>
+<body data-footer-key="installer_footer_text">
+
+  <div class="gen-hero">
+
+    <aside class="hero" data-i18n-label="installer_title" aria-label="Installateur web">
+      <div class="hero-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+      <div>
+        <h1 data-i18n="installer_title">Installateur web</h1>
+        <p class="hero-desc" data-i18n="installer_description">
+          Installez ESPSomfy-RTS en quelques clics, téléversez un fichier .bin ou consultez les journaux série directement depuis votre navigateur.
+        </p>
+      </div>
+      <div class="hero-chips">
+        <span class="chip" data-i18n="installer_chip_1">Chrome · Edge · Opera</span>
+        <span class="chip" data-i18n="installer_chip_2">Aucun logiciel à installer</span>
+        <span class="chip" data-i18n="installer_chip_3">HTTPS</span>
+      </div>
+      <img class="hero-vign" src="../img/flasher-card.webp" alt="">
+    </aside>
+
+    <main class="mainc">
+
+      <!-- Step rail: installer.js sets .on / .done from the current step. -->
+      <nav class="pips" id="stepsRail" data-i18n-label="installer_steps_label" aria-label="Étapes">
+        <span class="pip on" data-step="1"><i>1</i><span class="pip-label" data-i18n="installer_step_1">Connexion</span></span>
+        <span class="pip" data-step="2"><i>2</i><span class="pip-label" data-i18n="installer_step_2">Matériel</span></span>
+        <span class="pip" data-step="3"><i>3</i><span class="pip-label" data-i18n="installer_step_3">Version</span></span>
+        <span class="pip" data-step="4"><i>4</i><span class="pip-label" data-i18n="installer_step_4">Installation</span></span>
+      </nav>
+
+      <!-- STEP 1: connect. setConnected() in installer.js switches the title and text data-i18n
+           keys and swaps the button groups. -->
+      <section class="tile step" id="step1">
+        <div class="tile-head">
+          <span class="tl" data-i18n="installer_step_1">Connexion</span>
+          <span class="conn-badge" id="connBadge" hidden>
+            <svg width="14" height="14"><use href="#svg-success"/></svg>
+            <span data-i18n="installer_badge_connected">Connecté</span>
+          </span>
+        </div>
+        <h2 class="step-title" id="cardTitle" data-i18n="installer_connect_title">Connectez votre appareil</h2>
+        <p class="tsl" id="cardBody" data-i18n="installer_connect_body">
+          Reliez votre ESP32 à un port USB de cet ordinateur, puis choisissez-le dans la fenêtre
+          que votre navigateur va ouvrir. Tout se déroule ici : aucune donnée ne quitte votre
+          ordinateur, et le firmware part de cette page vers l'appareil sans passer par un serveur.
+        </p>
+
+        <!-- Browser without Web Serial, or no port in the native picker: the browser says nothing
+             in either case, hence these hints. -->
+        <div id="compatWarning" class="info-block" hidden>
+          <div class="info-block-header">
+            <svg class="info-block-icon" width="18" height="18"><use href="#svg-warning"/></svg>
+            <b data-i18n="installer_notice_title">Important</b>
+          </div>
+          <span data-i18n="installer_compat_warning">
+            L'installation par navigateur nécessite un navigateur compatible Web Serial (Chrome,
+            Edge ou Opera) sur ordinateur, avec cette page chargée en HTTPS.
+          </span>
+        </div>
+
+        <div id="noPortHint" class="info-block" hidden>
+          <div class="info-block-header">
+            <svg class="info-block-icon" width="18" height="18"><use href="#svg-warning"/></svg>
+            <b data-i18n="installer_noport_title">Aucun port dans la liste ?</b>
+          </div>
+          <span data-i18n="installer_noport_body">
+            Trois causes, dans l'ordre de fréquence : un câble USB de charge, sans fil de
+            données ; le pilote du convertisseur USB-série absent (CP2102 ou CH340 selon la
+            carte) ; ou l'appareil branché après l'ouverture de la fenêtre. Changez de câble,
+            installez le pilote, puis réessayez.
+          </span>
+        </div>
+
+        <div class="acts">
+          <button type="button" id="btnConnect" class="btn">
+            <svg class="btn-glyph" width="18" height="18"><use href="#svg-plug"/></svg>
+            <span data-i18n="installer_btn_connect">Connecter</span>
+          </button>
+          <span class="acts-group" id="mainActions" hidden>
+            <button type="button" id="btnToHardware" class="btn">
+              <span data-i18n="installer_btn_continue">Continuer</span>
+            </button>
+            <button type="button" id="btnManual" class="btn btn-secondary">
+              <svg class="btn-glyph" width="18" height="18"><use href="#svg-upload"/></svg>
+              <span data-i18n="installer_btn_manual">Téléverser</span>
+            </button>
+          </span>
+          <span class="acts-group" id="toolsSecondary" hidden>
+            <button type="button" id="logsBtn" class="btn btn-secondary is-icon" data-i18n-label="installer_btn_logs" aria-label="Journaux">
+              <svg width="18" height="18"><use href="#svg-terminal"/></svg>
+            </button>
+            <button type="button" id="btnDisconnect" class="btn btn-secondary is-icon" data-i18n-label="installer_btn_disconnect" aria-label="Déconnecter">
+              <svg width="18" height="18"><use href="#svg-unplug"/></svg>
+            </button>
+          </span>
+        </div>
+      </section>
+
+      <!-- STEP 2: hardware. Grids filled by renderHardware() in installer.js; .tab-scope bounds the
+           tab/panel lookup (shared with the manual upload window). -->
+      <section class="tile step tab-scope" id="step2" hidden>
+        <div class="tile-head">
+          <span class="tl" data-i18n="installer_step_2">Matériel</span>
+          <span class="conn-badge">
+            <svg width="14" height="14"><use href="#svg-success"/></svg>
+            <span data-i18n="installer_badge_connected">Connecté</span>
+          </span>
+        </div>
+        <h2 class="step-title" data-i18n="installer_hw_title">Quel matériel installez-vous ?</h2>
+
+        <div class="tabs" role="tablist" data-i18n-label="installer_hw_tabs_label" aria-label="Type de matériel">
+          <button type="button" class="tab-btn active" id="tabDiy" data-panel="diyPanel">
+            <span data-i18n="installer_tab_diy">Cartes ESP32</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabBox" data-panel="boxPanel">
+            <span data-i18n="installer_tab_box">Boîtier officiel</span>
+          </button>
+        </div>
+
+        <!-- Above mobile width both panels share one grid cell (.hw-panels in style.css): switching
+             tabs does not move the footer. -->
+        <div class="hw-panels">
+          <div id="diyPanel" class="hw-panel is-active">
+            <div id="diyGrid" class="hw-grid"></div>
+
+            <!-- The score is computed by coreReliability() in installer.js, which explains the
+                 formula. -->
+            <details class="hw-rating-info">
+              <summary class="hw-rating-trigger">
+                <span class="hw-rating-trigger-label">
+                  <svg class="help-svg" width="16" height="16"><use href="#svg-question"/></svg>
+                  <span data-i18n="installer_hw_rating_link">Comprendre la note</span>
+                </span>
+                <svg class="accordion-arrow" width="18" height="18"><use href="#svg-arrowDown"/></svg>
+              </summary>
+              <div class="hw-rating-body">
+                <p class="hw-rating-intro" data-i18n="installer_hw_rating_intro">
+                  La note combine quatre caractéristiques matérielles : le nombre de cœurs et la
+                  mémoire vive interne (stabilité de la connexion réseau), l'USB natif
+                  (installation sans pilote externe) et la présence de PSRAM (le Wi-Fi et les gros
+                  blocs y sont placés, ce qui libère de la mémoire interne).
+                </p>
+                <div class="hw-rating-zones">
+                  <div class="hw-rating-zone tier-good">
+                    <div class="hw-rating-zone-header">
+                      <span class="hw-rating-badge">
+                        <svg class="inline-icon" width="14" height="14"><use href="#svg-success"/></svg>
+                        <span data-i18n="installer_hw_rating_tier_good">Recommandé</span>
+                      </span>
+                    </div>
+                    <p class="hw-rating-zone-desc" data-i18n="installer_hw_rating_tier_good_desc">
+                      Double cœur, mémoire vive complète et un atout de plus (USB natif ou PSRAM) :
+                      la pile réseau tourne sur son propre cœur, avec la meilleure marge.
+                    </p>
+                    <span class="hw-rating-sample" aria-hidden="true">
+                      <svg width="12" height="12"><use href="#svg-star"/></svg><svg width="12" height="12"><use href="#svg-star"/></svg><svg width="12" height="12"><use href="#svg-star"/></svg><svg width="12" height="12"><use href="#svg-star"/></svg><svg width="12" height="12"><use href="#svg-star"/></svg>
+                    </span>
+                  </div>
+
+                  <div class="hw-rating-zone tier-mid">
+                    <div class="hw-rating-zone-header">
+                      <span class="hw-rating-badge">
+                        <svg class="inline-icon" width="14" height="14"><use href="#svg-warning"/></svg>
+                        <span data-i18n="installer_hw_rating_tier_mid">Fonctionnel</span>
+                      </span>
+                    </div>
+                    <p class="hw-rating-zone-desc" data-i18n="installer_hw_rating_tier_mid_desc">
+                      Un compromis : double cœur et mémoire vive complète sans atout de plus, ou
+                      cœur unique compensé par une mémoire vive complète et un USB natif. Marge
+                      correcte, sans être optimale.
+                    </p>
+                    <span class="hw-rating-sample" aria-hidden="true">
+                      <svg width="12" height="12"><use href="#svg-star"/></svg><svg width="12" height="12"><use href="#svg-star"/></svg><svg width="12" height="12"><use href="#svg-star"/></svg><svg width="12" height="12"><use href="#svg-star"/></svg><svg class="is-empty" width="12" height="12"><use href="#svg-star"/></svg>
+                    </span>
+                  </div>
+
+                  <div class="hw-rating-zone tier-low">
+                    <div class="hw-rating-zone-header">
+                      <span class="hw-rating-badge">
+                        <svg class="inline-icon" width="14" height="14"><use href="#svg-error"/></svg>
+                        <span data-i18n="installer_hw_rating_tier_low">Limité</span>
+                      </span>
+                    </div>
+                    <p class="hw-rating-zone-desc" data-i18n="installer_hw_rating_tier_low_desc">
+                      Cœur unique avec peu ou pas de compensation : la pile réseau partage le
+                      cœur applicatif de l'appareil, avec la marge la plus faible du catalogue.
+                    </p>
+                    <span class="hw-rating-sample" aria-hidden="true">
+                      <svg width="12" height="12"><use href="#svg-star"/></svg><svg class="is-empty" width="12" height="12"><use href="#svg-star"/></svg><svg class="is-empty" width="12" height="12"><use href="#svg-star"/></svg><svg class="is-empty" width="12" height="12"><use href="#svg-star"/></svg><svg class="is-empty" width="12" height="12"><use href="#svg-star"/></svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div id="boxPanel" class="hw-panel">
+            <div class="info-block is-info box-only-notice">
+              <span data-i18n="installer_box_only_notice">
+                Uniquement pour les boîtiers ESPSomfy-RTS que je vends tout montés. Vous avez
+                assemblé votre propre carte ? Choisissez-la dans l'onglet « Cartes ESP32 ».
+              </span>
+            </div>
+            <div id="boxGrid" class="box-grid"></div>
+          </div>
+        </div>
+
+        <!-- Wi-Fi & Ethernet box only (push button to enter flash mode): shown by selectHardware(). -->
+        <div id="boxEthBootNotice" class="info-block" hidden>
+          <div class="info-block-header">
+            <svg class="info-block-icon" width="18" height="18"><use href="#svg-warning"/></svg>
+            <b data-i18n="installer_notice_title">Important</b>
+          </div>
+          <span data-i18n="installer_box_eth_boot_notice">
+            Pour ce modèle : maintenez le bouton poussoir situé sous le boîtier enfoncé avant
+            de cliquer sur « Installer ». Relâchez-le une fois l'effacement terminé et
+            l'écriture du firmware commencée. Une fois l'installation terminée, il quitte le
+            mode flash en redémarrant de lui-même.
+          </span>
+        </div>
+
+        <div class="tfoot">
+          <button type="button" id="btnBackHw" class="btn btn-secondary" data-i18n="installer_btn_back">Retour</button>
+          <button type="button" id="btnToVersion" class="btn" disabled data-i18n="installer_btn_continue">Continuer</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: version and language. buildVersionSelect() fills the list once a board is
+           selected; the language list only shows for versions that publish a language
+           descriptor. -->
+      <section class="tile step" id="step3" hidden>
+        <div class="tile-head">
+          <span class="tl" data-i18n="installer_version_title">Version et langue</span>
+          <span class="conn-badge">
+            <svg width="14" height="14"><use href="#svg-success"/></svg>
+            <span data-i18n="installer_badge_connected">Connecté</span>
+          </span>
+        </div>
+
+        <div id="preReleaseNotice" class="info-block" hidden>
+          <div class="info-block-header">
+            <svg class="info-block-icon" width="18" height="18"><use href="#svg-warning"/></svg>
+            <b data-i18n="installer_notice_title">Important</b>
+          </div>
+          <span data-i18n="installer_prerelease_notice">
+            Cette version est une pré-version : elle est publiée pour être essayée, pas pour un
+            usage quotidien. Elle peut contenir des défauts déjà corrigés ailleurs. Préférez la
+            dernière version stable, sauf si vous cherchez précisément à éprouver celle-ci.
+          </span>
+        </div>
+
+        <div class="frow">
+          <div class="f">
+            <label for="fwVersion" data-i18n="installer_version_label">Version à installer :</label>
+            <div class="ub">
+              <select id="fwVersion" class="ui" disabled>
+                <option disabled selected data-i18n="installer_version_pick_hw">Choisissez d'abord votre matériel</option>
+              </select>
+            </div>
+          </div>
+          <div class="f" id="langField" hidden>
+            <label for="fsLang" data-i18n="installer_lang_label">Langue de l'appareil :</label>
+            <div class="ub">
+              <select id="fsLang" class="ui"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-block is-info">
+          <svg class="info-block-icon" width="18" height="18"><use href="#svg-info"/></svg>
+          <span data-i18n="installer_erase_notice">
+            L'installation efface complètement l'appareil, puis écrit le firmware et son
+            interface. Comptez environ deux minutes.
+          </span>
+        </div>
+
+        <div class="tfoot">
+          <button type="button" id="btnBackVer" class="btn btn-secondary" data-i18n="installer_btn_back">Retour</button>
+          <button type="button" id="startFlashBtn" class="btn" disabled>
+            <svg class="btn-glyph" width="18" height="18"><use href="#svg-chip"/></svg>
+            <span data-i18n="installer_btn_install">Installer</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4: flash progress, driven by installer.js through esp-web-tools' flash.js. -->
+      <section class="tile step" id="step4" hidden>
+        <span class="tl" data-i18n="installer_step_4">Installation</span>
+        <div id="flashDialog" class="flash-stage">
+          <div id="flashDialogIcon" class="flash-stage-icon"></div>
+          <h3 id="flashDialogTitle" class="flash-stage-title"></h3>
+          <p id="flashDialogMessage" class="ts"></p>
+          <div id="flashProgress" class="flash-progress" hidden>
+            <div id="flashProgressBar" class="flash-progress-bar"></div>
+          </div>
+          <p class="ts flash-keep" data-i18n="installer_flash_keep_open">
+            Ne débranchez pas l'appareil et laissez cet onglet ouvert.
+          </p>
+
+          <!-- Collapsible log of every raw flash.js event, downloadable as .txt. -->
+          <button type="button" id="flashLogToggle" class="lnk" data-i18n="installer_flash_show_logs">Voir les journaux</button>
+          <div id="flashLog" class="flash-log" hidden>
+            <div class="flash-log-header">
+              <span data-i18n="installer_flash_log_title">Journal</span>
+              <button type="button" id="flashLogDownload" class="flash-log-download" data-i18n="installer_flash_download_logs">Télécharger</button>
+            </div>
+            <pre id="flashLogContent"></pre>
+          </div>
+
+          <div id="flashDialogActions" class="tfoot" hidden>
+            <button type="button" id="flashDialogClose" class="btn" data-i18n="installer_flash_btn_close">Fermer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: done. -->
+      <section class="tile step" id="step5" hidden>
+        <span class="tl" data-i18n="installer_done_label">Terminé</span>
+        <div class="okrow">
+          <span class="okb">
+            <svg width="14" height="14"><use href="#svg-success"/></svg>
+            <span data-i18n="installer_done_badge">Installation terminée</span>
+          </span>
+        </div>
+        <p class="tsl" data-i18n="installer_done_body">
+          L'appareil redémarre. S'il n'a jamais été configuré, il crée son propre point d'accès
+          Wi-Fi « ESPSomfyRTS » : connectez-vous-y pour le mettre en service.
+        </p>
+        <div class="acts">
+          <button type="button" id="btnDoneLogs" class="btn">
+            <svg class="btn-glyph" width="18" height="18"><use href="#svg-terminal"/></svg>
+            <span data-i18n="installer_btn_serial">Console série</span>
+          </button>
+          <button type="button" id="btnRestart" class="btn btn-secondary" data-i18n="installer_btn_restart">Recommencer</button>
+        </div>
+      </section>
+
+      <p class="links">
+        <span data-i18n="installer_fallback_hint">Ça ne fonctionne pas ?</span>
+        <a href="https://web.esphome.io/" target="_blank" rel="noopener noreferrer" data-i18n="installer_fallback_link">Essayez l'installateur alternatif web.esphome.io</a>
+      </p>
+      <!-- Third-party components bundled in js/vendor/esp-flash.js. The link opens the license file
+           that .github/workflows/pages.yml builds at deployment, which meets section 4(a) of
+           Apache-2.0. -->
+      <p class="links">
+        <span data-i18n="installer_thirdparty">Flashage assuré par ESP Web Tools et esptool-js, sous licence Apache-2.0.</span>
+        <a href="../js/vendor/esp-flash.LICENSES.txt" target="_blank" rel="noopener noreferrer" data-i18n="installer_thirdparty_link">Texte des licences</a>
+      </p>
+
+    </main>
+  </div>
+
+  <!-- Manual upload. Full images ONLY (bootloader, partition table, application, filesystem):
+       written at address 0, they bring their own table. A partial install would need the offsets
+       of the table ALREADY ON the chip, which differ between generations; reading them would need
+       ESPLoader, which the bundle does not export. -->
+  <div id="manualOverlay" class="inst-overlay" hidden>
+    <div class="inst-content tab-scope" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+      <div class="inst-header">
+        <h3 id="manualTitle" class="inst-title" data-i18n="installer_manual_title">Installer un fichier</h3>
+        <button type="button" id="manualClose" class="logs-close" data-i18n-label="installer_logs_close" aria-label="Fermer">
+          <svg width="18" height="18"><use href="#svg-close"/></svg>
+        </button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabV3" data-panel="v3Panel">
+          <span data-i18n="installer_tab_v3">Images v3.x</span>
+        </button>
+        <button type="button" class="tab-btn" id="tabV2" data-panel="v2Panel">
+          <span data-i18n="installer_tab_v2">Images v2.x</span>
+        </button>
+      </div>
+
+      <div class="inst-body">
+        <!-- The tabs filter NOTHING: they document the file naming convention; the chip family is
+             read from the file name whatever the tab. -->
+        <div class="hw-panels">
+          <div id="v3Panel" class="hw-panel is-active">
+            <p class="ts" data-i18n="installer_manual_v3_intro">
+              Seules les images complètes conviennent (amorceur, table de partitions, firmware et
+              interface) : ces fichiers portent le terme « factory ». L'archive .zip se donne telle
+              quelle, inutile de l'extraire.
+            </p>
+
+            <div class="fname-map">
+              <span class="fname-lit">ESPSomfyRTS_</span>
+              <span class="fname-tok"><span class="tok-num">1</span><code data-i18n="installer_tok_version">[vX.X.X]</code></span>
+              <span class="fname-lit">_factory_</span>
+              <span class="fname-tok"><span class="tok-num">2</span><code data-i18n="installer_tok_board">[carte]</code></span>
+              <span class="fname-lit">_</span>
+              <span class="fname-tok"><span class="tok-num">3</span><code data-i18n="installer_tok_box">[boîtier]</code></span>
+              <span class="fname-lit">.zip</span>
+            </div>
+
+            <ol class="fname-legend">
+              <li><span class="tok-num">1</span><span data-i18n="installer_manual_v3_leg1">La version de l'image, par exemple v3.0.0.</span></li>
+              <li><span class="tok-num">2</span><span data-i18n="installer_manual_v3_leg2">Le modèle de carte : esp32, esp32psram, esp32c3, esp32c5, esp32c6 ou esp32s3.</span></li>
+              <li><span class="tok-num">3</span><span data-i18n="installer_manual_v3_leg3">BOX_wifi ou BOX_eth : réservé aux possesseurs d'un de mes boîtiers (FR). Cette partie est absente des images pour cartes génériques.</span></li>
+            </ol>
+
+            <p class="fname-example">
+              <span data-i18n="installer_manual_example">Exemple :</span>
+              <code>ESPSomfyRTS_v3.0.0_factory_esp32.zip</code>
+            </p>
+          </div>
+
+          <div id="v2Panel" class="hw-panel">
+            <p class="ts" data-i18n="installer_manual_v2_intro">
+              Seules les images complètes conviennent (amorceur, table de partitions, firmware et
+              interface) : ces fichiers portent le terme « onboard ». L'archive .zip se donne telle
+              quelle, inutile de l'extraire.
+            </p>
+
+            <div class="fname-map">
+              <span class="fname-lit">SomfyController.onboard.</span>
+              <span class="fname-tok"><span class="tok-num">1</span><code data-i18n="installer_tok_board">[carte]</code></span>
+              <span class="fname-lit">_</span>
+              <span class="fname-tok"><span class="tok-num">2</span><code data-i18n="installer_tok_mem">[mémoire]</code></span>
+              <span class="fname-lit">.bin.zip</span>
+            </div>
+
+            <ol class="fname-legend">
+              <li><span class="tok-num">1</span><span data-i18n="installer_manual_v2_leg1">Le modèle de carte : esp32, esp32wrover, esp32c3, esp32s2 ou esp32s3.</span></li>
+              <li><span class="tok-num">2</span><span data-i18n="installer_manual_v2_leg2">La taille de la mémoire flash, 4mb ou 8mb. Présente sur les seules images ESP32-S3, absente partout ailleurs.</span></li>
+            </ol>
+
+            <p class="fname-example">
+              <span data-i18n="installer_manual_example">Exemple :</span>
+              <code>SomfyController.onboard.esp32s3_4mb.bin.zip</code>
+            </p>
+          </div>
+        </div>
+
+        <!-- Label over a hidden input: the native control ignores the theme and shows "No file
+             chosen" in the browser's language, not the site's. -->
+        <input type="file" id="manualFile" accept=".zip,.bin" hidden>
+        <label for="manualFile" class="custom-file-upload">
+          <span id="manualFileName" class="file-name-display" data-i18n="installer_manual_choose">Choisir un fichier (.zip ou .bin)</span>
+          <span class="file-icon-btn"><svg width="20" height="20"><use href="#svg-upload"/></svg></span>
+        </label>
+
+        <div class="field-error" id="manualError" hidden></div>
+      </div>
+
+      <div class="inst-footer">
+        <span class="manual-status" id="manualStatus"></span>
+        <button type="button" id="manualFlashBtn" class="btn" disabled>
+          <svg class="btn-glyph" width="18" height="18"><use href="#svg-chip"/></svg>
+          <span data-i18n="installer_btn_install">Installer</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Serial console, separate from the flash: Web Serial opens the port at 115200 and shows what
+       the device writes. The blinking dot in the footer means reading is on. -->
+  <div id="logsOverlay" class="flash-overlay" hidden>
+    <div class="logs-dialog" role="dialog" aria-modal="true" aria-labelledby="logsTitle">
+      <div class="logs-header">
+        <h3 id="logsTitle" class="logs-title" data-i18n="installer_logs_title">Appareil ESP — Journaux</h3>
+        <button type="button" id="logsClose" class="logs-close" data-i18n-label="installer_logs_close" aria-label="Fermer">
+          <svg width="18" height="18"><use href="#svg-close"/></svg>
+        </button>
+      </div>
+
+      <pre id="logsContent" class="logs-body">En attente du port série...</pre>
+
+      <div class="logs-footer">
+        <span id="logsDot" class="logs-dot" aria-hidden="true"></span>
+        <div class="logs-actions">
+          <button type="button" id="logsReset" class="logs-action" data-i18n="installer_logs_reset">Réinitialiser l'appareil</button>
+          <button type="button" id="logsDownload" class="logs-action" data-i18n="installer_logs_download">Télécharger</button>
+          <button type="button" id="logsClear" class="logs-action" data-i18n="installer_logs_clear">Effacer</button>
+          <button type="button" id="logsStop" class="logs-action" data-i18n="installer_logs_stop">Arrêter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/installer.js?v=e4862636"></script>
+
+
+  <!-- Symbol library: the host <svg> is display: none; each symbol is drawn with
+       <svg><use href="#..."/></svg>. <use> inherits the CSS of where it is used, colour
+       variables included, so the icons follow the theme. The logo, navigation icons and footer
+       padlock come from js/layout.js. -->
+  <svg style="display: none;" aria-hidden="true">
+    <symbol id="svg-warning" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+    </symbol>
+    <symbol id="svg-error" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+    </symbol>
+    <symbol id="svg-info" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/>
+    </symbol>
+    <symbol id="svg-success" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8l-9 9z"/>
+    </symbol>
+    <symbol id="svg-plug" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M16 10h1v2h-4V6h2l-3-4l-3 4h2v8H7v-2.277c.596-.347 1-.985 1-1.723a2 2 0 0 0-4 0c0 .738.404 1.376 1 1.723V14c0 1.103.897 2 2 2h4v2.277A1.99 1.99 0 0 0 10 20a2 2 0 0 0 4 0c0-.738-.404-1.376-1-1.723V14h4c1.103 0 2-.897 2-2v-2h1V6h-4z" />
+    </symbol>
+    <symbol id="svg-unplug" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M3.3 2 2 3.3 7.6 8.9A5 5 0 0 0 7 11v1a5 5 0 0 0 4 4.9V22h2v-5.1a5 5 0 0 0 2.3-1l5.4 5.4 1.3-1.3L3.3 2zM15 8V2h-2v4.2l2 2V8zM11 2H9v1.2l2 2V2z"/>
+    </symbol>
+    <symbol id="svg-chip" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M9 2v2H7a3 3 0 0 0-3 3v2H2v2h2v2H2v2h2v2a3 3 0 0 0 3 3h2v2h2v-2h2v2h2v-2h2a3 3 0 0 0 3-3v-2h2v-2h-2v-2h2V9h-2V7a3 3 0 0 0-3-3h-2V2h-2v2h-2V2H9zm-1 6h8v8H8V8z"/>
+    </symbol>
+    <symbol id="svg-terminal" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M3 4h18v16H3V4zm2 3v11h14V7H5zm2 2 3 3-3 3 1.2 1.2L12.4 12 8.2 7.8 7 9zm6 6h5v1.6h-5V15z"/>
+    </symbol>
+    <symbol id="svg-upload" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20zm5-12.15L9.125 9.725q-.3.3-.712.288T7.7 9.7q-.275-.3-.288-.7t.288-.7l3.6-3.6q.15-.15.325-.212T12 4.425t.375.063t.325.212l3.6 3.6q.3.3.288.7t-.288.7q-.3.3-.712.313t-.713-.288L13 7.85V15q0 .425-.288.713T12 16t-.712-.288T11 15z"/>
+    </symbol>
+    <symbol id="svg-close" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4z"/>
+    </symbol>
+    <!-- svg-question and svg-arrowDown: the .hw-rating-info accordion. svg-arrowDown is the same
+         path as in data-dev/index.html. -->
+    <symbol id="svg-question" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16m0-11.25c-.69 0-1.25.56-1.25 1.25v.1a.75.75 0 1 1-1.5 0V10A2.75 2.75 0 0 1 12 7.25h.1a2.6 2.6 0 0 1 1.7 4.6l-.8.7a.9.9 0 0 0-.3.7v.5a.75.75 0 0 1-1.5 0v-.5c0-.7.3-1.4.8-1.8l.8-.7a1.1 1.1 0 0 0-.7-2zM13 16a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
+    </symbol>
+    <symbol id="svg-arrowDown" viewBox="0 0 24 24">
+      <path d="m5 9 7 6 7-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="svg-star" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+    </symbol>
+  </svg>
+</body>
+</html>

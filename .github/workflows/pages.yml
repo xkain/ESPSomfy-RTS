@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+# Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
+name: GitHub Pages
+
+# Publishes online/ and the docs/ documentation (under /guide/) to GitHub Pages, together with the
+# factory images and the OTA catalogue of the latest releases. Release assets cannot be fetched by
+# the browser (no Access-Control-Allow-Origin on release-assets.githubusercontent.com), so they are
+# downloaded server side and served from the Pages origin (see tools/pages/mirror_releases.py).
+#
+# Every deployment recomputes the whole set: a push touching only online/ also republishes the
+# latest firmware. Only the archive cache survives between deployments, to save downloads.
+# After a build, build.yaml dispatches this workflow on the ref it built: workflow_run would only
+# ever run from the default branch.
+on:
+  push:
+    branches: [main]
+    # tools/pages/ and this file are listed so that a change to the publishing chain redeploys.
+    paths:
+      - 'online/**'
+      - 'docs/**'
+      - 'locales/**'
+      - 'remotes/**'
+      - 'tools/pages/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  # write, not read: the API lists the dev draft only to a token with push access.
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Start from the static site
+        run: |
+          python3 tools/version_docs.py
+          mkdir -p site/firmware site/manifests
+          cp -r online/. site/
+          # Read by the interface and the integration whatever the branch (see PAGES_ROOT).
+          mkdir -p site/locales site/remotes
+          cp locales/*.json site/locales/
+          cp remotes/*.json site/remotes/
+
+      # Bundles esp-web-tools flash.js into one self-contained ESM file for online/js/installer.js.
+      # On-the-fly CDN conversion (unpkg?module, esm.sh) breaks on the atob-lite dependency; a real
+      # npm install + esbuild resolves it.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build vendored flash.js bundle
+        working-directory: tools/esp-flash-bundle
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../../site/js/vendor
+          cp dist/esp-flash.js ../../site/js/vendor/esp-flash.js
+
+      # Apache-2.0 section 4(a): esp-web-tools and esptool-js must ship with their licence text, and
+      # esbuild only keeps /*! */ comments (pako's banner). The texts come from node_modules, so
+      # they match the bundled versions. The list follows the real graph of dist/flash.js:
+      # @material/web, lit and improv-wifi-serial-sdk only serve <esp-web-install-button>, which is
+      # not bundled; tslib is 0BSD (no notice required). A missing licence file stops the deployment.
+      - name: Collect third-party licences
+        working-directory: tools/esp-flash-bundle
+        run: |
+          out=../../site/js/vendor/esp-flash.LICENSES.txt
+          printf '%s\n' \
+            "js/vendor/esp-flash.js is an ESM bundle built by esbuild from esp-web-tools" \
+            "(dist/flash.js) and its dependencies. The third-party code it contains is unmodified:" \
+            "it was only bundled and minified." \
+            "" \
+            "The full licence text of each component follows." > "$out"
+          for p in esp-web-tools esptool-js atob-lite pako; do
+            f=$(ls "node_modules/$p/LICENSE" "node_modules/$p/LICENSE.md" "node_modules/$p/LICENSE.txt" 2>/dev/null | head -1)
+            if [ -z "$f" ]; then
+              echo "::error::No licence file found for $p -- deployment stopped."
+              exit 1
+            fi
+            v=$(node -p "require('./node_modules/$p/package.json').version")
+            printf '\n\n==============================================================\n%s %s\n==============================================================\n\n' "$p" "$v" >> "$out"
+            cat "$f" >> "$out"
+          done
+
+      # The latest tag is only the CACHE KEY; the scripts below choose the releases. A new release
+      # changes the key, `restore-keys` brings back the previous cache, and only the new release
+      # is downloaded.
+      - name: Locate latest release
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -z "$tag" ]; then
+            echo "::warning::No published release yet -- site deployed without the web installer."
+          fi
+
+      # Without this cache every push to online/ downloads all the archives again (~34 MB).
+      - name: Restore mirrored firmware archives
+        if: steps.rel.outputs.tag != ''
+        uses: actions/cache@v4
+        with:
+          path: .fwcache
+          # mirror_releases.py keys its cache folders by tag AND publication date, so a release
+          # republished under the same tag is downloaded again without bumping this key.
+          key: fw-zips-v2-${{ steps.rel.outputs.tag }}
+          restore-keys: fw-zips-v2-
+
+      # Factory archives under site/firmware/, and site/manifests/index.json for the version
+      # selector of online/js/installer.js (see the header of tools/pages/mirror_releases.py).
+      - name: Mirror release images onto the site
+        if: steps.rel.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/pages/mirror_releases.py \
+            --repo "$GITHUB_REPOSITORY" --site site --cache .fwcache/releases --count 5
+
+      # Update catalogue (ota/index.json, application images, release notes), read by the device's
+      # Firmware page and the Home Assistant integration (see tools/pages/mirror_ota.py).
+      - name: Mirror update images onto the site
+        if: steps.rel.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # OTA_SOURCE_REPO (repository variable, optional): a test repository can serve the
+          # releases of another one, for the devices it already shipped. Its dev channel then goes.
+          python3 tools/pages/mirror_ota.py \
+            --repo "${{ vars.OTA_SOURCE_REPO || github.repository }}" --site site --cache .fwcache/ota --count 5
+
+      # Minifies the deployed copy only, never online/. Deliberately separate from the firmware's
+      # minifier (build_data_image.py).
+      - name: Minify the assembled site
+        run: |
+          python3 tools/pages/minify_site.py site \
+            --esbuild tools/esp-flash-bundle/node_modules/.bin/esbuild
+
+      # Under /guide/, as its site_url says. Built AFTER minification: Zensical ships minified
+      # assets already. No --strict: a dead anchor in the docs must not block publishing firmware;
+      # the strict check stays local.
+      - name: Build the documentation
+        run: |
+          python3 -m venv .docsenv
+          .docsenv/bin/pip install --quiet -r docs/requirements.txt
+          .docsenv/bin/pip install --quiet docs/tools/rts_images
+          .docsenv/bin/zensical build -f docs/mkdocs.yml
+          python3 docs/tools/assemble_en.py
+          .docsenv/bin/zensical build -f docs/mkdocs.en.yml
+          mkdir -p site/guide/en
+          cp -r docs/site/. site/guide/
+          cp -r docs/site-en/. site/guide/en/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,43 @@
+ESPSomfy-RTS was created by Robert Strouse (rstrouse) and released into the
+public domain under the Unlicense. That original work remains public domain and
+its author retains full credit for it. Its terms are kept in LICENSE.Unlicense.
+
+This fork -- including the complete rewrite of the web interface and, as of
+v3.0.0, the substantial rework of the firmware core -- is
+Copyright (C) 2026 xkain, and is licensed under AGPL-3.0-or-later (see LICENSE),
+with additional terms under section 7(b) (see LICENSE.ADDITIONAL-TERMS).
+
+Versions up to and including v2.5.7 were published under the Unlicense and
+remain available under those terms. The change of licence is not retroactive.
+
+  LICENSE                   GNU AGPL v3, verbatim. Applies to this fork.
+  LICENSE.ADDITIONAL-TERMS  Attribution terms under AGPL section 7(b).
+  LICENSE.Unlicense         The original terms of rstrouse's work.
+  AUTHORS                   The attribution chain, in order.
+  REUSE.toml                Licensing of files that carry no header.
+
+Per-file copyright and licensing are declared by SPDX headers in the files
+themselves, and by REUSE.toml for those that cannot carry one.
+
+
+Third-party code redistributed by this project
+----------------------------------------------
+
+The GitHub Pages site publishes js/vendor/esp-flash.js, an ESM bundle built by
+esbuild from esp-web-tools and its dependencies, so that the web installer can
+drive the low-level flashing engine without resolving it from a CDN at page
+load. The third-party code in that bundle is unmodified: it is only assembled
+and minified. Nothing else in this repository redistributes third-party code.
+
+  esp-web-tools  10.4.0  Apache-2.0        https://github.com/esphome/esp-web-tools
+  esptool-js     0.6.1   Apache-2.0        https://github.com/espressif/esptool-js
+  atob-lite      2.0.0   MIT               https://github.com/hughsk/atob-lite
+  pako           2.2.0   MIT AND Zlib      https://github.com/nodeca/pako
+
+Their full licence texts are published alongside the bundle, as
+js/vendor/esp-flash.LICENSES.txt. That file is assembled at deploy time from
+the exact versions bundled, so it can never describe versions other than the
+ones actually shipped (see .github/workflows/pages.yml).
+
+tslib is also pulled in by that dependency chain. It is under 0BSD, which
+requires no notice to be retained, so it is not listed above.

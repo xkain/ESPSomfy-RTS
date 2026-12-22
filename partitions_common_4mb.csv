@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+# Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
+# WARNING: any change to this table must come with a new FW_PARTITION_LAYOUT
+# (src/ConfigSettings.h). That number feeds the marker every firmware carries and that
+# /updateFirmware requires on received images: without it, two binaries expecting different
+# offsets would carry the same marker. The build fails until both agree
+# (check_partition_layout.py).
+#
+# ONE table for every chip (C6 included, 4 MB as well as 8 or 16 MB). A single app slot: the
+# firmware never writes itself; the rescue firmware (factory partition) receives the image and
+# writes it to app0. An interrupted upload or an image that crashes before validation brings the
+# bootloader back to install, never to an empty device.
+#   spiffs (256 KB): downloaded language packs and /controller.backup;
+#   cfg    (128 KB): shades.cfg and schedules.cfg, kept apart so that no language pack can fill
+#                    the space commit() needs.
+# cfg BEFORE spiffs: espressif32@6.8.1 sizes littlefs.bin from the LAST filesystem partition of
+# the table (fetch_fs_size). The same platform takes the FIRST app partition as the maximum
+# firmware size, here install: hence board_build.app_partition_name = app0.
+# Name,   Type, SubType, Offset,   Size
+nvs,      data, nvs,     0x9000,   0x5000
+otadata,  data, ota,     0xe000,   0x2000
+install,  app,  factory, 0x10000,  0x130000
+app0,     app,  ota_0,   0x140000, 0x250000
+cfg,      data, spiffs,  0x390000, 0x20000
+spiffs,   data, spiffs,  0x3B0000, 0x40000
+coredump, data, coredump,0x3F0000, 0x10000

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+- name: 💬 Question / help with setup
+  url: https://github.com/xkain/ESPSomfy-RTS/discussions
+  about: Pairing a remote, wiring, Home Assistant set-up… ask here.
+- name: 📖 Documentation
+  url: https://xkain.github.io/ESPSomfy-RTS/guide/
+  about: Guides for every page of the interface.

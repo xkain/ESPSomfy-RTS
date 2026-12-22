@@ -1,0 +1,834 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
+// SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+// Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
+#include <Arduino.h>
+#include "Somfy.h"
+#include "StatusLed.h"
+
+// Positioning engine: position/tilt tracking during a movement (checkMovement(), every loop pass)
+// and the targets sent to the radio, for SomfyShade and SomfyGroup.
+//
+// RTS returns no state: currentPos/currentTiltPos are only estimated from elapsed time against
+// upTime/downTime/tiltTimeUp/tiltTimeDown. checkMovement() runs on loopTask while commands arrive
+// from other tasks (async_tcp), without a lock, so the ORDER of assignments matters (see the
+// "after the call" comments below). Test any change on real devices.
+
+extern SomfyShadeController somfy;
+extern ConfigSettings settings;
+
+// Rolled curtain travel: constant motor speed but a varying roll radius, hence an exponential
+// speed. f(tau) = fraction of travel at relative time tau; k > 0 slows down (descent), k < 0
+// speeds up (ascent), k = 0 is linear.
+static float curveFrac(float tau, float k) { return k == 0.0f ? tau : (1.0f - expf(-k * tau)) / (1.0f - expf(-k)); }
+static float curveTau(float frac, float k) { return k == 0.0f ? frac : -logf(1.0f - frac * (1.0f - expf(-k))) / k; }
+// k such that mid-travel falls at midMs. Bisection rather than Newton: from a fixed start point,
+// Newton leaves the domain once the high/low speed ratio exceeds ~5.
+static float curveFor(uint32_t midMs, int32_t useful) {
+  if(midMs == 0 || (int32_t)midMs >= useful) return 0.0f;
+  const float r = (float)midMs / (float)useful;
+  if(fabsf(r - 0.5f) < 0.005f) return 0.0f;
+  float lo = -30.0f, hi = 30.0f;
+  for(uint8_t i = 0; i < 32; i++) {
+    const float m = (lo + hi) / 2.0f;
+    if(curveFrac(r, m) < 0.5f) lo = m; else hi = m;
+  }
+  return (lo + hi) / 2.0f;
+}
+
+void SomfyShade::checkMovement() {
+  if(this->txHold) return;
+  const uint32_t curTime = millis();
+  const bool sunFlag = this->flags & static_cast<uint8_t>(somfy_flags_t::SunFlag);
+  const bool isSunny = this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny);
+  const bool isWindy = this->flags & static_cast<uint8_t>(somfy_flags_t::Windy);
+  int32_t downTime = (int32_t)this->downTime;
+  int32_t upTime = (int32_t)this->upTime;
+  // tiltTimeUp: slats -> flat (tiltDirection < 0, opening). tiltTimeDown: slats -> closed
+  // (tiltDirection > 0, closing). Not symmetric on every motor, hence calibrated separately.
+  int32_t tiltTimeUp = (int32_t)this->tiltTimeUp;
+  int32_t tiltTimeDown = (int32_t)this->tiltTimeDown;
+  const int32_t tiltDead = this->tiltType == tilt_types::integrated ? (int32_t)this->tiltDeadTime : 0;
+  // Lift slack (see Somfy.h): upTime/downTime stay the full MOTOR travel; the USEFUL travel is
+  // derived from them and is what maps to 0-100 %.
+  int32_t slackUp = (int32_t)this->slackUp;
+  int32_t slackDown = (int32_t)this->slackDown;
+  if(this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2) {
+    downTime = upTime = tiltTimeUp = tiltTimeDown = 1;
+    // A dry contact has no travel: zero its slack too, or the subtraction below would make the
+    // useful travel zero.
+    slackUp = slackDown = 0;
+    // Pulse mode: the contact closes normally (everything follows `currentPos`, from setGPIOs()
+    // to MQTT/HA) and is reopened here after pulseTime. In GPIO the pin really drops; in RTS the
+    // ESTIMATED state drops, which is what this setting declares.
+    // The timer starts on the observed closing, not on the command: a command refused by the
+    // dispatcher must not schedule a reopening. No somfy.isDirty: the rest position is 0, and
+    // marking the file dirty on every pulse would wear the flash.
+    if(this->outputMode == switch_output_t::pulse && this->currentPos >= 50.0f) {
+      if(this->pulseExpires == 0) this->pulseExpires = curTime + this->pulseTime;
+      else if((int32_t)(curTime - this->pulseExpires) >= 0) {
+        this->pulseExpires = 0;
+        this->p_target(0.0f);
+        this->p_currentPos(0.0f);
+        this->emitState();
+      }
+    }
+    else this->pulseExpires = 0;
+  }
+  // 1 ms floor: slack >= travel time must not divide by zero below. The `downTime == 0` /
+  // `upTime == 0` guards mean "no travel time configured" and stay on the raw values.
+  const int32_t usefulDown = max((int32_t)1, downTime - slackDown);
+  const int32_t usefulUp = max((int32_t)1, upTime - slackUp);
+  const int32_t usefulTiltUp = max((int32_t)1, tiltTimeUp - tiltDead);
+  const int32_t usefulTiltDown = max((int32_t)1, tiltTimeDown - tiltDead);
+  // Ascent mid-travel is timed from the bottom stop, so the leading slack is subtracted.
+  const int32_t midUp = this->upMidTime > (uint32_t)slackUp ? (int32_t)this->upMidTime - slackUp : 0;
+  const uint32_t sig = (uint32_t)midUp * 2654435761u ^ this->downMidTime * 40503u ^ (uint32_t)usefulUp * 97u ^ (uint32_t)usefulDown;
+  if(sig != this->curveSig) {
+    this->curveSig = sig;
+    this->curveUp = curveFor(midUp, usefulUp);
+    this->curveDown = curveFor(this->downMidTime, usefulDown);
+  }
+
+
+  // Integrated tilt tilts in the direction of travel first, then moves (tilt_first).
+  // tiltFirstOnOpen/tiltFirstOnClose make this per direction: some motors move first and tilt only
+  // at the stop. When false, the !tilt_first branch below already moves then tilts once the
+  // position is reached (stop + moveToTiltTarget).
+  // Known gap, left on purpose: an 80-bit integrated motor opening from a mid position does not
+  // tilt at all, while tilt_first fires whenever currentTiltPos != 0. It only affects the
+  // displayed position of an interrupted movement, never the full open/close alignment.
+  int8_t currDir = this->direction;
+  int8_t currTiltDir = this->tiltDirection;
+  this->p_direction(this->currentPos == this->target ? 0 : this->currentPos > this->target ? -1 : 1);
+  bool tilt_first = this->tiltType == tilt_types::integrated &&
+    ((this->direction == -1 && this->tiltFirstOnOpen && this->currentTiltPos != 0.0f) ||
+     (this->direction == 1 && this->tiltFirstOnClose && this->currentTiltPos != 100.0f));
+
+  this->p_tiltDirection(this->currentTiltPos == this->tiltTarget ? 0 : this->currentTiltPos > this->tiltTarget ? -1 : 1);
+  if(tilt_first) this->p_tiltDirection(this->direction);
+  else if(this->direction != 0) this->p_tiltDirection(0);
+  uint8_t currPos = floor(this->currentPos);
+  uint8_t currTiltPos = floor(this->currentTiltPos);
+  if(this->direction != 0) this->lastMovement = this->direction;
+  if (sunFlag) {
+    if (isSunny && !isWindy) {  // It is sunny and there is no wind so we should be extended
+      if (this->noWindDone
+          && !this->sunDone
+          && this->sunStart
+          && (curTime - this->sunStart) >= SOMFY_SUN_TIMEOUT)
+      {
+        if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(this->myTiltPos >= 0 ? this->myTiltPos : 100.0f);
+        else this->p_target(this->myPos >= 0 ? this->myPos : 100.0f);
+        this->sunDone = true;
+        DBG_PRINTF("[%u] Sun -> done\r\n", this->shadeId);
+      }
+      if (!this->noWindDone
+          && this->noWindStart
+          && (curTime - this->noWindStart) >= SOMFY_NO_WIND_TIMEOUT)
+      {
+        if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(this->myTiltPos >= 0 ? this->myTiltPos : 100.0f);
+        else this->p_target(this->myPos >= 0 ? this->myPos : 100.0f);
+        this->noWindDone = true;
+        DBG_PRINTF("[%u] No Wind -> done\r\n", this->shadeId);
+      }
+    }
+    if (!isSunny
+        && !this->noSunDone
+        && this->noSunStart
+        && (curTime - this->noSunStart) >= SOMFY_NO_SUN_TIMEOUT)
+    {
+      if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(0.0f);
+      this->p_target(0.0f);
+      this->noSunDone = true;
+      DBG_PRINTF("[%u] No Sun -> done\r\n", this->shadeId);
+    }
+  }
+
+  if (isWindy
+      && !this->windDone
+      && this->windStart
+      && (curTime - this->windStart) >= SOMFY_WIND_TIMEOUT)
+  {
+    if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(0.0f);
+    this->p_target(0.0f);
+    this->windDone = true;
+    DBG_PRINTF("[%u] Wind -> done\r\n", this->shadeId);
+  }
+
+  if(!tilt_first && this->direction > 0) {
+    if(downTime == 0) {
+      this->p_currentPos(100.0);
+    }
+    else {
+      // usefulDown, not downTime: the descent slack is at the END of travel, outside 0-100 %.
+      // A 100 % target sends no My (see below), so the motor runs to its own stop.
+      int32_t msFrom0 = (int32_t)floor(curveTau(this->startPos/100, this->curveDown) * usefulDown);
+
+      msFrom0 += (curTime - this->moveStart);
+      msFrom0 = min(usefulDown, msFrom0);
+      if(msFrom0 >= usefulDown) {
+        this->p_currentPos(100.0f);
+      }
+      else {
+
+        this->p_currentPos((min(max((float)0.0, curveFrac((float)msFrom0 / (float)usefulDown, this->curveDown)), (float)1.0)) * 100);
+        if(this->currentPos >= 100) {
+          this->p_currentPos(100.0);
+        }
+      }
+    }
+    if(this->currentPos >= this->target) {
+      this->p_currentPos(this->target);
+      // Stop the shade before clearing direction, otherwise the My function kicks in.
+      if(this->settingPos) {
+        if(!isAtTarget()) {
+          DBG_PRINTF("We are not at our tilt target: %.2f\n", this->tiltTarget);
+          if(this->target != 100.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+          delay(100);
+          // We now need to move the tilt to the position we requested.
+          this->moveToTiltTarget(this->tiltTarget);
+        }
+        else
+          if(this->target != 100.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+      }
+      // Target reached: without this reset the next internal movement (web step, group) would send
+      // a My on arrival, which a stopped motor takes as "go to favorite". Only remote frames reset
+      // it otherwise (processFrame).
+      this->settingPos = false;
+      this->p_direction(0);
+      this->tiltStart = millis();
+      this->startTiltPos = this->currentTiltPos;
+      if(this->isAtTarget()) this->commitShadePosition();
+    }
+  }
+  else if(!tilt_first && this->direction < 0) {
+    if(upTime == 0) {
+      this->p_currentPos(0);
+    }
+    else {
+      int32_t elapsed = (int32_t)(curTime - this->moveStart);
+      // Ascent slack is at the START of travel, inside 0-100 %, so the timer start is shifted
+      // instead. It only exists from the bottom stop (exactly 100 %, where both branches clamp):
+      // from any mid position the curtain is taut and moves at once.
+      if(this->startPos >= 100.0f) elapsed = max((int32_t)0, elapsed - slackUp);
+      // Without a curve, the linear expression (identical to the millisecond).
+      int32_t msFrom100 = this->curveUp == 0.0f ? usefulUp - (int32_t)floor((this->startPos/100) * usefulUp)
+                                                : (int32_t)floor(curveTau(1.0f - this->startPos/100, this->curveUp) * usefulUp);
+      msFrom100 += elapsed;
+      msFrom100 = min(usefulUp, msFrom100);
+      if(msFrom100 >= usefulUp) {
+        this->p_currentPos(0.0f);
+      }
+      else {
+        float fpos = ((float)1.0 - min(max((float)0.0, curveFrac((float)msFrom100 / (float)usefulUp, this->curveUp)), (float)1.0)) * 100;
+        if(fpos <= 0.0) {
+          this->p_currentPos(0.0f);
+        }
+        else
+          this->p_currentPos(fpos);
+      }
+    }
+    if(this->currentPos <= this->target) {
+      this->p_currentPos(this->target);
+
+      // Stop the shade before clearing direction, otherwise the My function kicks in.
+      if(this->settingPos) {
+        if(!isAtTarget()) {
+          DBG_PRINTF("We are not at our tilt target: %.2f\n", this->tiltTarget);
+          if(this->target != 0.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+          delay(100);
+          // We now need to move the tilt to the position we requested.
+          this->moveToTiltTarget(this->tiltTarget);
+        }
+        else
+          if(this->target != 0.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+      }
+      // Target reached: without this reset the next internal movement (web step, group) would send
+      // a My on arrival, which a stopped motor takes as "go to favorite". Only remote frames reset
+      // it otherwise (processFrame).
+      this->settingPos = false;
+      this->p_direction(0);
+      this->tiltStart = millis();
+      this->startTiltPos = this->currentTiltPos;
+      if(this->isAtTarget()) this->commitShadePosition();
+    }
+  }
+  if(this->tiltDirection > 0) {
+    if(tilt_first) this->moveStart = curTime;
+    int32_t msFrom0 = (int32_t)floor((this->startTiltPos/100) * usefulTiltDown);
+    msFrom0 += max((int32_t)0, (int32_t)(curTime - this->tiltStart) - tiltDead);
+    msFrom0 = min(usefulTiltDown, msFrom0);
+    if(msFrom0 >= usefulTiltDown) {
+      this->p_currentTiltPos(100.0f);
+    }
+    else {
+      float fpos = (min(max((float)0.0, (float)msFrom0 / (float)usefulTiltDown), (float)1.0)) * 100;
+
+      if(fpos > 100.0f) {
+        this->p_currentTiltPos(100.0f);
+      }
+      else this->p_currentTiltPos(fpos);
+    }
+    if(tilt_first) {
+      if(this->currentTiltPos >= 100.0f) {
+        this->p_currentTiltPos(100.0f);
+        this->moveStart = curTime;
+        this->startPos = this->currentPos;
+      }
+    }
+    else if(this->currentTiltPos >= this->tiltTarget) {
+      this->p_currentTiltPos(this->tiltTarget);
+      // Stop the shade before clearing direction, otherwise the My function kicks in.
+      if(this->settingTiltPos) {
+        if(this->tiltType == tilt_types::integrated) {
+          // Integrated tilt: let it finish at the end stop, otherwise stop it.
+          if(this->tiltTarget != 100.0f || this->currentPos != 100.0f) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+        }
+        else {
+          // This is a tilt motor so let it complete if it is going to 100.
+          if(this->tiltTarget != 100.0f) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+        }
+      }
+      this->p_tiltDirection(0);
+      this->settingTiltPos = false;
+      if(this->isAtTarget()) this->commitShadePosition();
+    }
+  }
+  else if(this->tiltDirection < 0) {
+    if(tilt_first) this->moveStart = curTime;
+    if(tiltTimeUp == 0) {
+      this->p_tiltDirection(0);
+      this->p_currentTiltPos(0.0f);
+    }
+    else {
+      int32_t msFrom100 = usefulTiltUp - (int32_t)floor((this->startTiltPos/100) * usefulTiltUp);
+      msFrom100 += max((int32_t)0, (int32_t)(curTime - this->tiltStart) - tiltDead);
+      msFrom100 = min(usefulTiltUp, msFrom100);
+      float fpos = ((float)1.0 - min(max((float)0.0, (float)msFrom100 / (float)usefulTiltUp), (float)1.0)) * 100;
+      if(fpos <= 0.0f) {
+        this->p_currentTiltPos(0.0f);
+      }
+      else this->p_currentTiltPos(fpos);
+    }
+    if(tilt_first) {
+      if(this->currentTiltPos <= 0.0f) {
+        this->p_currentTiltPos(0.0f);
+        this->moveStart = curTime;
+        this->startPos = this->currentPos;
+      }
+    }
+    else if(this->currentTiltPos <= this->tiltTarget) {
+      this->p_currentTiltPos(this->tiltTarget);
+      // Stop the shade before clearing direction, otherwise the My function kicks in.
+      if(this->settingTiltPos) {
+        if(this->tiltType == tilt_types::integrated) {
+          // Integrated tilt: let it finish at the end stop, otherwise stop it.
+          if(this->tiltTarget != 0.0 || this->currentPos != 0.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+        }
+        else {
+          // This is a tilt motor so let it complete if it is going to 0.
+          if(this->tiltTarget != 0.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+        }
+      }
+      this->p_tiltDirection(0);
+      this->settingTiltPos = false;
+      DBG_PRINTLN("Stopping at tilt position");
+      if(this->isAtTarget()) this->commitShadePosition();
+    }
+  }
+  if(this->settingMyPos && this->isAtTarget()) {
+    delay(200);
+    // Set this position before sending the command.  If you don't the processFrame function
+    // will send the shade back to its original My position.
+    if(this->tiltType != tilt_types::none) {
+      if(this->myTiltPos == this->currentTiltPos && this->myPos == this->currentPos) { this->p_myPos(-1); this->p_myTiltPos(-1); }
+      else {
+        this->p_myPos(this->currentPos);
+        this->p_myTiltPos(this->currentTiltPos);
+      }
+    }
+    else {
+      this->p_myTiltPos(-1);
+      if(this->myPos == this->currentPos) this->p_myPos(-1);
+      else this->p_myPos(this->currentPos);
+    }
+    SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
+    this->settingMyPos = false;
+    this->commitMyPosition();
+    this->emitState();
+  }
+  else if(currDir != this->direction || currPos != floor(this->currentPos) || currTiltDir != this->tiltDirection || currTiltPos != floor(this->currentTiltPos)) {
+    this->emitState();
+  }
+}
+void SomfyShade::setTiltMovement(int8_t dir) {
+  int8_t currDir = this->tiltDirection;
+  if(dir == 0) {
+    this->startTiltPos = this->currentTiltPos;
+    this->tiltStart = 0;
+    this->p_tiltDirection(dir);
+    if(currDir != dir) {
+      this->commitTiltPosition();
+    }
+  }
+  else if(this->tiltDirection != dir) {
+    this->tiltStart = millis();
+    this->startTiltPos = this->currentTiltPos;
+    this->p_tiltDirection(dir);
+  }
+  if(this->tiltDirection != currDir) {
+    this->emitState();
+  }
+}
+void SomfyShade::setMovement(int8_t dir) {
+  int8_t currDir = this->direction;
+  int8_t currTiltDir = this->tiltDirection;
+  if(dir == 0) {
+    if(currDir != dir || currTiltDir != dir) this->commitShadePosition();
+  }
+  else {
+    this->tiltStart = this->moveStart = millis();
+    this->startPos = this->currentPos;
+    this->startTiltPos = this->currentTiltPos;
+  }
+  if(this->direction != currDir || currTiltDir != this->tiltDirection) {
+    this->emitState();
+  }
+}
+void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
+  if(!this->supportsMyPosition()) return;
+  if(!this->isIdle()) return; // Don't do this if it is moving.
+  // simMy: no motor memory to respect, My is just a percentage kept for moveToTarget(), so it is
+  // stored at once instead of the native "move there, then commit on arrival in checkMovement()".
+  if(this->simMy()) {
+    if(this->tiltType == tilt_types::tiltonly) {
+      this->p_myPos(-1.0f);
+      if(tilt == floor(this->myTiltPos)) this->p_myTiltPos(-1.0f); // already stored: toggle off
+      else this->p_myTiltPos(tilt);
+    }
+    else if(this->tiltType != tilt_types::none) {
+      if(tilt < 0) tilt = 0;
+      if(pos == floor(this->myPos) && tilt == floor(this->myTiltPos)) {
+        this->p_myPos(-1.0f);
+        this->p_myTiltPos(-1.0f);
+      }
+      else {
+        this->p_myPos(pos);
+        this->p_myTiltPos(tilt);
+      }
+    }
+    else {
+      if(pos == floor(this->myPos)) this->p_myPos(-1.0f);
+      else this->p_myPos(pos);
+      this->p_myTiltPos(-1.0f);
+    }
+    this->commitMyPosition();
+    this->emitState();
+    return;
+  }
+  if(this->tiltType == tilt_types::tiltonly) {
+    this->p_myPos(-1.0f);
+    if(tilt != floor(this->currentTiltPos)) {
+      // settingMyPos set AFTER the call: checkMovement() runs on another task (loopTask vs the
+      // HTTP handler). Set before, it could see settingMyPos true with the old tiltTarget, which
+      // equals currentTiltPos on an idle device, and commit myTiltPos on the START position.
+      if(tilt == floor(this->myTiltPos))
+        this->moveToMyPosition();
+      else
+        this->moveToTarget(100, tilt);
+      this->settingMyPos = true;
+    }
+    else if(tilt == floor(this->myTiltPos)) {
+      // Clearing My: these motors are finicky, so first make sure we are at the My position
+      // with a My command, then send the clear command.
+      if(this->currentTiltPos != this->myTiltPos) {
+        this->moveToMyPosition();
+        this->settingMyPos = true;
+      }
+      else {
+        SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+        this->settingPos = false;
+        this->settingMyPos = true;
+      }
+    }
+    else {
+      SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
+      this->p_myTiltPos(this->currentTiltPos);
+    }
+    this->commitMyPosition();
+    this->emitState();
+  }
+  else if(this->tiltType != tilt_types::none) {
+      if(tilt < 0) tilt = 0;
+      if(pos != floor(this->currentPos) || tilt != floor(this->currentTiltPos)) {
+        // settingMyPos AFTER the call: same race with checkMovement() as in the tiltonly branch.
+        if(pos == floor(this->myPos) && tilt == floor(this->myTiltPos))
+          this->moveToMyPosition();
+        else
+          this->moveToTarget(pos, tilt);
+        this->settingMyPos = true;
+      }
+      else if(pos == floor(this->myPos) && tilt == floor(this->myTiltPos)) {
+        // Clearing My: same sequence as in the tiltonly branch.
+        if(this->currentPos != this->myPos || this->currentTiltPos != this->myTiltPos) {
+          this->moveToMyPosition();
+          this->settingMyPos = true;
+        }
+        else {
+          SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+          this->settingPos = false;
+          this->settingMyPos = true;
+        }
+      }
+      else {
+        SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
+        this->p_myPos(this->currentPos);
+        this->p_myTiltPos(this->currentTiltPos);
+      }
+      this->commitMyPosition();
+      this->emitState();
+  }
+  else {
+    if(pos != floor(this->currentPos)) {
+      // settingMyPos AFTER the call: same race with checkMovement() as in the tiltonly branch.
+      if(pos == floor(this->myPos))
+        this->moveToMyPosition();
+      else
+        this->moveToTarget(pos);
+      this->settingMyPos = true;
+    }
+    else if(pos == floor(this->myPos)) {
+      // Clearing My: same sequence as in the tiltonly branch.
+      if(this->myPos != this->currentPos) {
+        this->moveToMyPosition();
+        this->settingMyPos = true;
+      }
+      else {
+        SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+        this->settingPos = false;
+        this->settingMyPos = true;
+      }
+    }
+    else {
+      SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
+      this->p_myPos(currentPos);
+      this->p_myTiltPos(-1);
+      this->commitMyPosition();
+      this->emitState();
+    }
+  }
+}
+// Learns the My position of a motor that ALREADY has one, without transmitting: a long My press
+// there (setMyPosition path) would erase it. The device is physically stopped there, hence the
+// current position is reset too.
+bool SomfyShade::learnMyPosition(int8_t pos, int8_t tilt) {
+  if(!this->supportsMyPosition() || this->simMy() || this->tiltType == tilt_types::tiltonly) return false;
+  if(pos < 0 || pos > 100 || !this->isIdle()) return false;
+  this->p_myPos(pos);
+  this->p_currentPos(pos);
+  this->p_target(pos);
+  if(this->tiltType != tilt_types::none && tilt >= 0 && tilt <= 100) {
+    this->p_myTiltPos(tilt);
+    this->p_currentTiltPos(tilt);
+    this->p_tiltTarget(tilt);
+    this->commitTiltPosition();
+  }
+  this->commitMyPosition();
+  this->commitShadePosition();
+  this->emitState();
+  return true;
+}
+void SomfyShade::moveToMyPosition() {
+  if(!this->isIdle()) return;
+  DBG_PRINTLN("Moving to My Position");
+  if(this->tiltType == tilt_types::tiltonly) {
+    this->p_currentPos(100.0f);
+    this->p_myPos(-1.0f);
+  }
+  if(this->currentPos == this->myPos) {
+    if(this->tiltType != tilt_types::none) {
+      if(this->currentTiltPos == this->myTiltPos) return;
+    }
+    else
+      return;
+  }
+  if(this->myPos == -1 && (this->tiltType == tilt_types::none || this->myTiltPos == -1)) return;
+  this->settingPos = false;
+  if(this->simMy()) {
+    DBG_PRINT("Moving to simulated favorite\n");
+    // Do NOT set target here: moveToTarget() sets it together with moveStart/startPos. A new
+    // target with a stale moveStart makes checkMovement() jump straight to the My position.
+    this->moveToTarget(this->myPos, this->myTiltPos);
+  }
+  else {
+    if(this->tiltType != tilt_types::tiltonly && this->myPos >= 0.0f && this->myPos <= 100.0f) this->p_target(this->myPos);
+    if(this->myTiltPos >= 0.0f && this->myTiltPos <= 100.0f) this->p_tiltTarget(this->myTiltPos);
+    SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+  }
+}
+void SomfyShade::sendCommand(somfy_commands cmd) { this->sendCommand(cmd, this->repeats); }
+void SomfyShade::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSize) {
+  // External entry point; SomfyRemote::sendCommand is the internal one.
+  if(this->bitLength == 0) this->bitLength = somfy.transceiver.config.type;
+  // Status LED blink here, at the external entry point, not per repeat. A group does not
+  // retransmit to its members, so one blink per group command.
+  if(this->ledFeedback) statusLed.blink();
+  // Web header indicator: showRadioActivity is global, its guard is inside emitRadioActivity().
+  emitRadioActivity();
+  if(cmd == somfy_commands::Up) {
+    if(this->tiltType == tilt_types::euromode) {
+      // Euromode needs a 2 s long press.
+      SomfyRemote::sendCommand(cmd, TILT_REPEATS);
+      this->p_target(0.0f);
+    }
+    else {
+      SomfyRemote::sendCommand(cmd, repeat);
+      if(this->tiltType == tilt_types::tiltonly) {
+        this->p_target(100.0f);
+        this->p_tiltTarget(0.0f);
+        this->p_currentPos(100.0f);
+      }
+      else this->p_target(0.0f);
+      if(this->tiltType == tilt_types::integrated) this->p_tiltTarget(0.0f);
+    }
+  }
+  else if(cmd == somfy_commands::Down) {
+    if(this->tiltType == tilt_types::euromode) {
+      // Euromode needs a 2 s long press.
+      SomfyRemote::sendCommand(cmd, TILT_REPEATS);
+      this->p_target(100.0f);
+    }
+    else {
+      SomfyRemote::sendCommand(cmd, repeat);
+      if(this->tiltType == tilt_types::tiltonly) {
+        this->p_target(100.0f);
+        this->p_tiltTarget(100.0f);
+        this->p_currentPos(100.0f);
+      }
+      else this->p_target(100.0f);
+      if(this->tiltType == tilt_types::integrated) this->p_tiltTarget(100.0f);
+    }
+  }
+  else if(cmd == somfy_commands::My) {
+    if(this->isToggle() || this->shadeType == shade_types::drycontact)
+      SomfyRemote::sendCommand(cmd, repeat);
+    else if(this->shadeType == shade_types::drycontact2) return;
+    else if(this->isIdle()) {
+      if(!this->simMy() && this->myPos < 0.0f && (this->tiltType == tilt_types::none || this->myTiltPos < 0.0f))
+        SomfyRemote::sendCommand(cmd, repeat);
+      else
+        this->moveToMyPosition();
+      return;
+    }
+    else {
+      SomfyRemote::sendCommand(cmd, repeat);
+      if(this->tiltType != tilt_types::tiltonly) this->p_target(this->currentPos);
+      this->p_tiltTarget(this->currentTiltPos);
+    }
+  }
+  else if(cmd == somfy_commands::Toggle) {
+    if(this->bitLength != 80) SomfyRemote::sendCommand(somfy_commands::My, repeat, stepSize);
+    else SomfyRemote::sendCommand(somfy_commands::Toggle, repeat);
+  }
+  else if(this->isToggle() && cmd == somfy_commands::Prog) {
+    SomfyRemote::sendCommand(somfy_commands::Toggle, repeat, stepSize);
+  }
+  else {
+    SomfyRemote::sendCommand(cmd, repeat, stepSize);
+  }
+}
+void SomfyGroup::sendCommand(somfy_commands cmd) { this->sendCommand(cmd, this->repeats); }
+void SomfyGroup::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSize) {
+  // External entry point; SomfyRemote::sendCommand is the internal one.
+  if(this->bitLength == 0) this->bitLength = somfy.transceiver.config.type;
+  // Status LED blink here, at the external entry point, not per repeat. A group does not
+  // retransmit to its members, so one blink per group command.
+  if(this->ledFeedback) statusLed.blink();
+  // Web header indicator: showRadioActivity is global, its guard is inside emitRadioActivity().
+  emitRadioActivity();
+  SomfyRemote::sendCommand(cmd, repeat, stepSize);
+
+  switch(cmd) {
+    case somfy_commands::My:
+      this->p_direction(0);
+      break;
+    case somfy_commands::Up:
+      this->p_direction(-1);
+      break;
+    case somfy_commands::Down:
+      this->p_direction(1);
+      break;
+    default:
+      break;
+  }
+
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) {
+    if(this->linkedShades[i] != 0) {
+      SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
+      if(shade) {
+        if(shade->proto == radio_proto::GP_Remote && (cmd == somfy_commands::Up || cmd == somfy_commands::Down || cmd == somfy_commands::My)) {
+          somfy_frame_t frame;
+          frame.cmd = shade->transformCommand(cmd);
+          frame.repeats = repeat;
+          shade->triggerGPIOs(frame);
+        }
+        shade->markSent(cmd);
+        shade->processInternalCommand(cmd, repeat);
+        shade->emitCommand(cmd, "group", this->getRemoteAddress());
+      }
+    }
+  }
+  this->updateFlags();
+  this->emitState();
+
+}
+void SomfyGroup::moveToTarget(float pos, float tilt) {
+  // Unlike sendCommand (one frame on the group channel), each member may need a different
+  // direction to reach the same percentage, so each one goes through SomfyShade::moveToTarget().
+  // tilt is passed only to members with tilt: a member without tilt already at the target could
+  // otherwise read a leftover tilt comparison as a movement request.
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) {
+    if(this->linkedShades[i] != 0) {
+      SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
+      if(shade) shade->moveToTarget(pos, (shade->tiltType != tilt_types::none) ? tilt : -1.0f);
+    }
+  }
+  this->updateFlags();
+  this->emitState();
+}
+// Tilt only: each member gets its CURRENT position as `pos`, which SomfyShade::moveToTarget()
+// reads as "lift unchanged, tilt only". Members without tilt are skipped.
+void SomfyGroup::moveTiltOnly(float tilt) {
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) {
+    if(this->linkedShades[i] != 0) {
+      SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
+      if(shade && shade->tiltType != tilt_types::none) shade->moveToTarget(shade->currentPos, tilt);
+    }
+  }
+  this->updateFlags();
+  this->emitState();
+}
+void SomfyShade::sendTiltCommand(somfy_commands cmd) {
+  if(cmd == somfy_commands::Up) {
+    SomfyRemote::sendCommand(cmd, this->tiltType == tilt_types::tiltmotor ? TILT_REPEATS : this->repeats);
+    this->p_tiltTarget(0.0f);
+  }
+  else if(cmd == somfy_commands::Down) {
+    SomfyRemote::sendCommand(cmd, this->tiltType == tilt_types::tiltmotor ? TILT_REPEATS : this->repeats);
+    this->p_tiltTarget(100.0f);
+  }
+  else if(cmd == somfy_commands::My) {
+    SomfyRemote::sendCommand(cmd, this->tiltType == tilt_types::tiltmotor ? TILT_REPEATS : this->repeats);
+    this->p_tiltTarget(this->currentTiltPos);
+  }
+}
+void SomfyShade::moveToTiltTarget(float target) {
+  somfy_commands cmd = somfy_commands::My;
+  if(target < this->currentTiltPos)
+    cmd = somfy_commands::Up;
+  else if(target > this->currentTiltPos)
+    cmd = somfy_commands::Down;
+  if(target >= 0.0f && target <= 100.0f) {
+    // Rearm tiltStart/startTiltPos with the target, as in moveToTarget(): otherwise
+    // checkMovement() sees the tilt travel as already elapsed and jumps.
+    if(cmd != somfy_commands::My) this->setTiltMovement(cmd == somfy_commands::Up ? -1 : 1);
+    // Only send a command if the lift is not moving.
+    if(this->currentPos == this->target || this->tiltType == tilt_types::tiltmotor) {
+      if(cmd != somfy_commands::My) {
+        DBG_PRINT("Moving Tilt to ");
+        DBG_PRINT(target);
+        DBG_PRINT("% from ");
+        DBG_PRINT(this->currentTiltPos);
+        DBG_PRINT("% using ");
+        DBG_PRINTLN(translateSomfyCommand(cmd));
+        this->txHold = true;
+        SomfyRemote::sendCommand(cmd, this->tiltType == tilt_types::tiltmotor ? TILT_REPEATS : this->repeats);
+        this->txHold = false;
+      }
+      // If the blind is currently moving then the command to stop it
+      // will occur on its own when the tilt target is set.
+    }
+    this->p_tiltTarget(target);
+    // Inside the guard: outside [0,100] nothing was set and the flag would send an unwanted My.
+    if(cmd != somfy_commands::My) this->settingTiltPos = true;
+  }
+}
+void SomfyShade::moveToTarget(float pos, float tilt) {
+  somfy_commands cmd = somfy_commands::My;
+  // Dry contact: no mid position, any target maps to on/off. SomfyDispatch ignores Up and Down for
+  // a drycontact, so the generic code below would only toggle when nothing should happen.
+  // Handled here so group members, the dashboard slider, REST, MQTT and schedules are all covered.
+  // Goes through SomfyShade::sendCommand(), which has the per-type handling.
+  if(this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2) {
+    bool wantOn = pos >= 50.0f;
+    if(this->shadeType == shade_types::drycontact2) {
+      // Two distinct commands: reasserting the state when already right corrects estimate drift.
+      this->sendCommand(wantOn ? somfy_commands::Down : somfy_commands::Up);
+    }
+    else if((this->currentPos >= 50.0f) != wantOn) {
+      // A single toggling command: send it only when the state differs, or "off at 23:00" would
+      // turn on something already off.
+      this->sendCommand(somfy_commands::My);
+    }
+    return;
+  }
+  if(this->isToggle()) {
+    if(this->isIdle() && (this->currentPos >= 50.0f) != (pos >= 50.0f)) this->sendCommand(somfy_commands::My);
+    return;
+  }
+  if(this->tiltType == tilt_types::tiltonly) {
+    this->p_target(100.0f);
+    this->p_myPos(-1.0f);
+    this->p_currentPos(100.0f);
+    pos = 100;
+    if(tilt < this->currentTiltPos) cmd = somfy_commands::Up;
+    else if(tilt > this->currentTiltPos) cmd = somfy_commands::Down;
+  }
+  else {
+    if(pos < this->currentPos)
+      cmd = somfy_commands::Up;
+    else if(pos > this->currentPos)
+      cmd = somfy_commands::Down;
+    else if(tilt >= 0 && tilt < this->currentTiltPos)
+      cmd = somfy_commands::Up;
+    else if(tilt >= 0 && tilt > this->currentTiltPos)
+      cmd = somfy_commands::Down;
+    // End stop requested while the estimate is already there: send anyway to correct drift (the
+    // motor ignores a stop it is at). Not with a tilt request nor on integrated/Euro motors, where
+    // Down at the stop tilts the slats.
+    else if(tilt < 0 && (this->tiltType == tilt_types::none || this->tiltType == tilt_types::tiltmotor) && (pos == 0.0f || pos == 100.0f))
+      cmd = pos == 0.0f ? somfy_commands::Up : somfy_commands::Down;
+  }
+  if(cmd != somfy_commands::My) {
+    DBG_PRINT("Moving to ");
+    DBG_PRINT(pos);
+    DBG_PRINT("% from ");
+    DBG_PRINT(this->currentPos);
+    if(tilt >= 0) {
+      DBG_PRINT(" tilt ");
+      DBG_PRINT(tilt);
+      DBG_PRINT("% from ");
+      DBG_PRINT(this->currentTiltPos);
+    }
+    DBG_PRINT("% using ");
+    DBG_PRINTLN(translateSomfyCommand(cmd));
+    // target/tiltTarget MUST be set BEFORE SomfyRemote::sendCommand(): it runs
+    // processFrame(frame, true), which resets moveStart/startPos while the HTTP handlers run on
+    // another task than loopTask. Set after, checkMovement() could see the OLD target (equal to the
+    // idle position), conclude isAtTarget() and commit on the START position.
+    // The dead-reckoning timer (moveStart/startPos) MUST be rearmed here together with target:
+    // otherwise it is only rearmed when processWaitingFrame() handles the frame, and a new target
+    // with a stale timer makes checkMovement() jump instead of animating.
+    this->setMovement(cmd == somfy_commands::Up ? -1 : 1);
+    this->settingPos = true;
+    this->p_target(pos);
+    if(tilt >= 0) {
+      this->p_tiltTarget(tilt);
+      this->settingTiltPos = true;
+    }
+    this->txHold = true;
+    SomfyRemote::sendCommand(cmd, this->tiltType == tilt_types::euromode ? TILT_REPEATS : this->repeats);
+    this->txHold = false;
+  }
+}

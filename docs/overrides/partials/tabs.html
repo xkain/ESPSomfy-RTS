@@ -1,0 +1,48 @@
+{#- Copy of the theme partial (zensical/templates/partials/tabs.html): the extra.docselect
+    sections share one menu tab, but stay apart in the nav so each keeps its own sidebar. -#}
+{% import "partials/tabs-item.html" as item with context %}
+{% set ds = config.extra.docselect %}
+{% set ds_titles = ds.items | map(attribute="section") | list if ds else [] %}
+{% macro section_url(nav_item) -%}
+  {%- set _ = namespace(url = none) -%}
+  {%- for c in nav_item.children if _.url is none -%}
+    {%- if c.is_index -%}{%- set _.url = c.url -%}{%- endif -%}
+  {%- endfor -%}
+  {{- (_.url or (nav_item.children | first).url) | url -}}
+{%- endmacro %}
+<nav class="md-tabs" aria-label="{{ lang.t('tabs') }}" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      {% set st = namespace(done = false) %}
+      {% for nav_item in nav.items %}
+        {% if nav_item.title in ds_titles %}
+          {% if not st.done %}
+            {% set st.done = true %}
+            {% set grp = namespace(active = false) %}
+            {% for n in nav.items if n.title in ds_titles and n.active %}{% set grp.active = true %}{% endfor %}
+            <li class="md-tabs__item rts-docsel{% if grp.active %} md-tabs__item--active{% endif %}">
+              <button type="button" class="md-tabs__link rts-docsel__btn" aria-expanded="false" aria-haspopup="true">
+                {{ ds.label }}
+                <svg class="rts-docsel__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.58 12 13.17l4.59-4.59L18 10l-6 6-6-6z"/></svg>
+              </button>
+              <ul class="rts-docsel__menu" hidden>
+                {% for it in ds.items %}
+                  {% for n in nav.items if n.title == it.section %}
+                    <li>
+                      <a href="{{ section_url(n) }}" class="rts-docsel__link{% if n.active %} rts-docsel__link--current{% endif %}"{% if n.active %} aria-current="true"{% endif %}>
+                        <span class="rts-docsel__ver">{{ it.label }}</span>
+                        <span class="rts-docsel__note">{{ it.note }}</span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                {% endfor %}
+              </ul>
+            </li>
+          {% endif %}
+        {% else %}
+          {{ item.render(nav_item) }}
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</nav>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+     Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS -->
+<!--
+  Home page of the GitHub Pages site: project overview, links to the documentation (guide/) and
+  the online tools. The ?v=... of css/js links is rewritten by tools/version_docs.py.
+-->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="css/style.css?v=ed65d91e">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title data-i18n="index_page_title">ESPSomfy-RTS — Pilotez vos équipements Somfy RTS</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script src="js/layout.js?v=b72b3324"></script>
+  <script src="js/home.js?v=b5855acb" defer></script>
+</head>
+<body data-nav="home" class="home">
+
+  <section class="home-hero">
+    <div class="home-wrap home-hero-grid">
+      <div>
+        <span class="home-chip" id="homeVersion" hidden><span class="home-chip-dot"></span><span id="homeVersionText"></span></span>
+        <h1 class="home-title" data-i18n="home_title">Vos équipements <b>Somfy RTS</b>, pilotés depuis votre réseau.</h1>
+        <p class="home-lead" data-i18n="home_lead">Un ESP32, un module radio CC1101, et une interface web personnalisable pour vos volets, stores, portes de garage et portails — avec Home Assistant si vous le souhaitez.</p>
+        <div class="home-cta">
+          <a class="home-btn home-btn-primary" href="installer/">
+            <svg class="home-i"><use href="#h-chip"/></svg><span data-i18n="home_cta_install">Installer le firmware</span>
+          </a>
+          <a class="home-btn home-btn-ghost" href="guide/v3/">
+            <svg class="home-i"><use href="#h-book"/></svg><span data-i18n="home_cta_doc">Lire la documentation</span>
+          </a>
+        </div>
+        <ul class="home-meta">
+          <li><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_meta_browser">Depuis le navigateur, sans logiciel</span></li>
+          <li><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_meta_free">Libre (AGPL-3.0)</span></li>
+          <li><a href="#langues" title="" data-i18n-label="home_meta_langs_list"><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_meta_langs">14 langues</span></a></li>
+        </ul>
+      </div>
+
+      <div class="home-shot">
+        <div class="home-frame">
+          <div class="home-frame-top"><span></span><span></span><span></span><em>espsomfy.local</em></div>
+          <div class="home-car" id="homeCar" tabindex="0" aria-roledescription="carousel" data-i18n-label="home_car_label">
+            <figure class="home-slide is-on" data-c="board">
+              <img class="only-light" src="img/accueil/dash-clair.webp" alt="">
+              <img class="only-dark" src="img/accueil/dash-sombre.webp" alt="">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-dash-clair.webp" alt=""><img class="only-dark" src="img/accueil/m-dash-sombre.webp" alt=""></span>
+              <figcaption hidden><b data-i18n="home_s_dash_t">Cartes détaillées</b><span data-i18n="home_s_dash_d">Chaque équipement dessiné dans son état réel.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="board">
+              <img class="only-light" src="img/accueil/compact-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/compact-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-compact-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-compact-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_compact_t">Cartes compactes</b><span data-i18n="home_s_compact_d">Nom, état et boutons seulement : plus d'équipements à l'écran.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="board">
+              <img class="only-light" src="img/accueil/cote-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/cote-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/mobile-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/mobile-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_side_t">Côte à côte</b><span data-i18n="home_s_side_d">Groupes et équipements en deux colonnes qui défilent chacune.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="board">
+              <img class="only-light" src="img/accueil/cote-compact-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/cote-compact-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-compact-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-compact-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_first_t">Équipements en premier</b><span data-i18n="home_s_first_d">Compact, côte à côte, les équipements à gauche.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="device">
+              <img class="only-light" src="img/accueil/creation-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/creation-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-creation-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-creation-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_new_t">Ajouter un équipement</b><span data-i18n="home_s_new_d">Choisissez le type, puis l'assistant vous guide pour l'appairage et les réglages.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="device">
+              <img class="only-light" src="img/accueil/mise-en-service-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/mise-en-service-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-mise-en-service-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-mise-en-service-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_setup_t">Mise en service guidée</b><span data-i18n="home_s_setup_d">Appairage, sens de rotation, temps de course et orientation des lames, pas à pas.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="device">
+              <img class="only-light" src="img/accueil/fiche-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/fiche-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-fiche-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-fiche-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_card_t">Fiche d'un équipement</b><span data-i18n="home_s_card_d">Identité, récapitulatif et commandes d'un store vénitien.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="config">
+              <img class="only-light" src="img/accueil/liste-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/liste-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-liste-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-liste-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_list_t">Habitation</b><span data-i18n="home_s_list_d">Pièces, groupes et équipements dans une seule liste, avec recherche et filtres.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="config">
+              <img class="only-light" src="img/accueil/plannings-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/plannings-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-plannings-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-plannings-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_sched_t">Plannings</b><span data-i18n="home_s_sched_d">Plusieurs horaires par jour, à heure fixe ou au soleil.</span></figcaption>
+            </figure>
+            <figure class="home-slide" data-c="config">
+              <img class="only-light" src="img/accueil/onboarding-clair.webp" alt="" loading="lazy">
+              <img class="only-dark" src="img/accueil/onboarding-sombre.webp" alt="" loading="lazy">
+              <span class="home-tel"><img class="only-light" src="img/accueil/m-onboarding-clair.webp" alt="" loading="lazy"><img class="only-dark" src="img/accueil/m-onboarding-sombre.webp" alt="" loading="lazy"></span>
+              <figcaption hidden><b data-i18n="home_s_onb_t">Premier démarrage</b><span data-i18n="home_s_onb_d">Un assistant vous guide pour relier l'appareil à votre réseau : Wi-Fi, Ethernet ou les deux.</span></figcaption>
+            </figure>
+            <button type="button" class="home-car-nav is-prev" title="" data-i18n-label="home_car_prev"><svg><use href="#h-arrow"/></svg></button>
+            <button type="button" class="home-car-nav is-next" title="" data-i18n-label="home_car_next"><svg><use href="#h-arrow"/></svg></button>
+          </div>
+        </div>
+        <div class="home-car-cap">
+          <div class="home-car-cats" id="homeCarCats">
+            <button type="button" data-c="board" data-i18n="home_cat_board">Tableau de bord</button>
+            <button type="button" data-c="device" data-i18n="home_cat_device">Équipement</button>
+            <button type="button" data-c="config" data-i18n="home_cat_config">Configuration</button>
+          </div>
+          <div class="home-car-line">
+            <div class="home-car-dots" id="homeCarDots"></div>
+            <p aria-live="polite"><b id="homeCarT"></b> <span id="homeCarD"></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-blk">
+    <div class="home-wrap">
+      <div class="home-eyebrow" data-i18n="home_start_eyebrow">Démarrer</div>
+      <h2 class="home-h2" data-i18n="home_start_title">Du matériel au premier équipement, en 4 étapes</h2>
+      <p class="home-sub" data-i18n="home_start_sub">Chaque étape renvoie vers sa page de documentation.</p>
+      <div class="home-steps">
+        <a class="home-tile" href="guide/hardware/components/"><h3 data-i18n="home_step1_t">Réunir le matériel</h3><p data-i18n="home_step1_d">Un ESP32, un CC1101 et 8 câbles Dupont. Aucune soudure.</p><span class="home-go"><span data-i18n="home_step1_go">Composants</span><svg><use href="#h-arrow"/></svg></span></a>
+        <a class="home-tile" href="guide/tools/web-installer/"><h3 data-i18n="home_step2_t">Flasher le firmware</h3><p data-i18n="home_step2_d">Par le câble USB, depuis l'installateur web.</p><span class="home-go"><span data-i18n="home_step2_go">Installateur</span><svg><use href="#h-arrow"/></svg></span></a>
+        <a class="home-tile" href="guide/v3/controller/network/connection-wizard/"><h3 data-i18n="home_step3_t">Se connecter au réseau</h3><p data-i18n="home_step3_d">Un assistant guide la connexion Wi-Fi ou Ethernet.</p><span class="home-go"><span data-i18n="home_step3_go">Assistant</span><svg><use href="#h-arrow"/></svg></span></a>
+        <a class="home-tile" href="guide/v3/home/devices/"><h3 data-i18n="home_step4_t">Ajouter vos équipements</h3><p data-i18n="home_step4_d">Appairage, télécommandes, plannings.</p><span class="home-go"><span data-i18n="home_step4_go">Équipements</span><svg><use href="#h-arrow"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-blk is-tight">
+    <div class="home-wrap">
+      <div class="home-eyebrow" data-i18n="home_feat_eyebrow">Ce que fait la v3</div>
+      <h2 class="home-h2" data-i18n="home_feat_title">Tout se règle depuis l'interface</h2>
+      <p class="home-sub" data-i18n="home_feat_sub">Pas de fichier de configuration à écrire : l'appareil se pilote et se configure depuis n'importe quel navigateur du réseau.</p>
+      <div class="home-feat">
+        <div class="home-tile"><span class="home-ico"><svg><use href="#h-grid"/></svg></span><h3 data-i18n="home_f1_t">Tableau de bord à votre goût</h3><p data-i18n="home_f1_d">Ordre des pièces, cartes détaillées ou compactes, couleur d'accent, thème clair ou sombre.</p></div>
+        <div class="home-tile"><span class="home-ico"><svg><use href="#h-cal"/></svg></span><h3 data-i18n="home_f2_t">Plannings</h3><p data-i18n="home_f2_d">Plusieurs horaires par jour, au lever ou au coucher du soleil.</p></div>
+        <div class="home-tile"><span class="home-ico"><svg><use href="#h-remote"/></svg></span><h3 data-i18n="home_f3_t">Télécommandes</h3><p data-i18n="home_f3_d">Liez vos télécommandes physiques, l'interface suit leurs ordres.</p></div>
+        <div class="home-tile" style="--hue:var(--c-ha)"><span class="home-ico"><svg><use href="#h-ha"/></svg></span><h3 data-i18n="home_f4_t">Home Assistant</h3><p data-i18n="home_f4_d">Une intégration dédiée, ou MQTT si vous préférez.</p></div>
+        <div class="home-tile"><span class="home-ico"><svg><use href="#h-update"/></svg></span><h3 data-i18n="home_f5_t">Mises à jour</h3><p data-i18n="home_f5_d">Depuis l'interface, avec retour automatique en cas d'échec.</p></div>
+        <div class="home-tile"><span class="home-ico"><svg><use href="#h-swap"/></svg></span><h3 data-i18n="home_f6_t">Contact sec</h3><p data-i18n="home_f6_d">Pilotez aussi les moteurs filaires par relais.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-blk is-tight" id="langues">
+    <div class="home-wrap">
+      <div class="home-eyebrow" data-i18n="home_lang_eyebrow">Langues</div>
+      <h2 class="home-h2" data-i18n="home_lang_title">Parle votre langue</h2>
+      <p class="home-sub" data-i18n="home_lang_sub">L'interface d'ESPSomfy-RTS existe en quatorze langues. Choisissez la vôtre : cette page se traduit aussitôt.</p>
+      <div class="home-langs" id="homeLangs">
+        <button type="button" class="home-lang" data-lang="fr" lang="fr"><span class="home-flag"><svg><use href="#f-fr"/></svg></span><span><b>Bonjour</b><small>Français</small></span></button>
+        <button type="button" class="home-lang" data-lang="en" lang="en"><span class="home-flag"><svg><use href="#f-en"/></svg></span><span><b>Hello</b><small>English</small></span></button>
+        <button type="button" class="home-lang" data-lang="de" lang="de"><span class="home-flag"><svg><use href="#f-de"/></svg></span><span><b>Hallo</b><small>Deutsch</small></span></button>
+        <button type="button" class="home-lang" data-lang="es" lang="es"><span class="home-flag"><svg><use href="#f-es"/></svg></span><span><b>¡Hola!</b><small>Español</small></span></button>
+        <button type="button" class="home-lang" data-lang="it" lang="it"><span class="home-flag"><svg><use href="#f-it"/></svg></span><span><b>Ciao</b><small>Italiano</small></span></button>
+        <button type="button" class="home-lang" data-lang="nl" lang="nl"><span class="home-flag"><svg><use href="#f-nl"/></svg></span><span><b>Hallo</b><small>Nederlands</small></span></button>
+        <button type="button" class="home-lang" data-lang="pl" lang="pl"><span class="home-flag"><svg><use href="#f-pl"/></svg></span><span><b>Cześć</b><small>Polski</small></span></button>
+        <button type="button" class="home-lang" data-lang="pt" lang="pt"><span class="home-flag"><svg><use href="#f-pt"/></svg></span><span><b>Olá</b><small>Português</small></span></button>
+        <button type="button" class="home-lang" data-lang="cs" lang="cs"><span class="home-flag"><svg><use href="#f-cs"/></svg></span><span><b>Ahoj</b><small>Čeština</small></span></button>
+        <button type="button" class="home-lang" data-lang="da" lang="da"><span class="home-flag"><svg><use href="#f-da"/></svg></span><span><b>Hej</b><small>Dansk</small></span></button>
+        <button type="button" class="home-lang" data-lang="hu" lang="hu"><span class="home-flag"><svg><use href="#f-hu"/></svg></span><span><b>Szia</b><small>Magyar</small></span></button>
+        <button type="button" class="home-lang" data-lang="sv" lang="sv"><span class="home-flag"><svg><use href="#f-sv"/></svg></span><span><b>Hej</b><small>Svenska</small></span></button>
+        <button type="button" class="home-lang" data-lang="tr" lang="tr"><span class="home-flag"><svg><use href="#f-tr"/></svg></span><span><b>Merhaba</b><small>Türkçe</small></span></button>
+        <button type="button" class="home-lang" data-lang="uk" lang="uk"><span class="home-flag"><svg><use href="#f-uk"/></svg></span><span><b>Привіт</b><small>Українська</small></span></button>
+      </div>
+      <p class="home-lang-note" data-i18n="home_lang_note">Une traduction à corriger ? Signalez-la sur <a href="https://github.com/xkain/ESPSomfy-RTS/discussions" target="_blank" rel="noopener noreferrer">GitHub</a>. Votre langue manque ? Créez votre pack de langue, testez-le sur votre appareil et proposez-le au projet : <a href="guide/v3/controller/preferences/languages/#import">la documentation explique comment</a>.</p>
+    </div>
+  </section>
+
+  <section class="home-blk is-tight">
+    <div class="home-wrap">
+      <div class="home-docs">
+        <div>
+          <div class="home-eyebrow" data-i18n="home_doc_eyebrow">Documentation</div>
+          <h2 class="home-h2" data-i18n="home_doc_title">Une réponse pour chaque écran</h2>
+          <p class="home-sub" data-i18n="home_doc_sub">Chaque page de l'interface a sa page de documentation, captures claires et sombres à l'appui.</p>
+          <a class="home-btn home-btn-ghost" href="guide/"><svg class="home-i"><use href="#h-book"/></svg><span data-i18n="home_doc_open">Ouvrir la documentation</span></a>
+          <div class="home-pop">
+            <a href="guide/v3/home/devices/pairing/" data-i18n="home_pop_pair">Appairer un équipement</a>
+            <a href="guide/v3/home/devices/calibration/" data-i18n="home_pop_calib">Calibrer la course</a>
+            <a href="guide/faq/device-not-responding/" data-i18n="home_pop_noreply">Mon équipement ne répond pas</a>
+            <a href="guide/v3/migration/" data-i18n="home_pop_migrate">Passer de la v2 à la v3</a>
+          </div>
+        </div>
+        <div class="home-docgrid">
+          <a class="home-tile" href="guide/v3/" style="--hue:var(--c-docs)"><span class="home-ico"><svg><use href="#h-book"/></svg></span><h3 data-i18n="home_d1_t">Guide v3.x</h3><p data-i18n="home_d1_d">Tableau de bord, habitation, domotique, appareil.</p></a>
+          <a class="home-tile" href="guide/home-assistant/" style="--hue:var(--c-ha)"><span class="home-ico"><svg><use href="#h-ha"/></svg></span><h3 data-i18n="home_d2_t">Home Assistant</h3><p data-i18n="home_d2_d">Installation, entités, services, panneau.</p></a>
+          <a class="home-tile" href="guide/hardware/" style="--hue:var(--c-hw)"><span class="home-ico"><svg><use href="#h-box"/></svg></span><h3 data-i18n="home_d3_t">Matériel</h3><p data-i18n="home_d3_d">Composants, câblage, boîtiers officiels.</p></a>
+          <a class="home-tile" href="guide/faq/" style="--hue:var(--warn)"><span class="home-ico"><svg><use href="#h-help"/></svg></span><h3 data-i18n="home_d4_t">FAQ et dépannage</h3><p data-i18n="home_d4_d">Les questions qui reviennent le plus.</p></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-blk is-tight">
+    <div class="home-wrap home-ha">
+      <div class="home-frame">
+        <img class="only-light" src="img/accueil/ha-clair.webp" alt="" loading="lazy">
+        <img class="only-dark" src="img/accueil/ha-sombre.webp" alt="" loading="lazy">
+      </div>
+      <div>
+        <div class="home-eyebrow" style="color:var(--c-ha)" data-i18n="home_ha_eyebrow">Home Assistant</div>
+        <h2 class="home-h2" data-i18n="home_ha_title">Vos équipements, natifs dans Home Assistant</h2>
+        <ul class="home-checks">
+          <li><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_ha_1">Découverte automatique de l'appareil sur le réseau</span></li>
+          <li><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_ha_2">Plannings et sauvegardes depuis un panneau dédié</span></li>
+          <li><svg class="home-i"><use href="#h-check"/></svg><span data-i18n="home_ha_3">Installation par le Marketplace</span></li>
+        </ul>
+        <div class="home-ha-cta">
+          <a class="home-ha-badge" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=xkain&amp;repository=ESPSomfy-RTS-enhanced" target="_blank" rel="noopener noreferrer" title="" data-i18n-label="home_ha_badge">
+            <img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="" height="40">
+          </a>
+          <a class="home-ha-guide" href="guide/home-assistant/installation/#marketplace"><span data-i18n="home_ha_cta">Guide d'installation</span><svg class="home-i"><use href="#h-arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-blk is-tight">
+    <div class="home-wrap">
+      <div class="home-eyebrow" data-i18n="home_tools_eyebrow">Outils en ligne</div>
+      <h2 class="home-h2" data-i18n="home_tools_title">Tout se passe dans votre navigateur</h2>
+      <p class="home-sub" data-i18n="home_tools_sub">Aucun fichier n'est envoyé : ces outils tournent entièrement sur votre ordinateur.</p>
+      <div class="home-tools">
+        <a class="home-tile home-tool" href="installer/" style="--hue:var(--c-tool)"><div class="home-tool-pic" style="background-image:url('img/flasher-card.webp')"></div><div class="home-tool-body"><h3 data-i18n="index_installer_title">Installateur web</h3><p data-i18n="home_t1_d">Flashez un ESP32 par USB, boîtier officiel ou carte générique.</p><span class="home-go"><span data-i18n="home_open">Ouvrir</span><svg><use href="#h-arrow"/></svg></span></div></a>
+        <a class="home-tile home-tool" href="geolocalisation/" style="--hue:var(--c-tool)"><div class="home-tool-pic" style="background-image:url('img/geo-card.webp')"></div><div class="home-tool-body"><h3 data-i18n="index_geo_title">Géolocalisation</h3><p data-i18n="home_t2_d">Les coordonnées de votre domicile, pour les heures de lever et de coucher du soleil.</p><span class="home-go"><span data-i18n="home_open">Ouvrir</span><svg><use href="#h-arrow"/></svg></span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-blk is-tight" id="contributeurs">
+    <div class="home-wrap">
+      <div class="home-eyebrow" data-i18n="home_team_eyebrow">Communauté</div>
+      <h2 class="home-h2" data-i18n="home_team_title">Merci aux contributeurs</h2>
+      <p class="home-sub" data-i18n="home_team_sub">Un projet libre avance grâce à ceux qui codent, traduisent, testent et signalent. Merci à eux.</p>
+      <div class="home-team">
+        <a class="home-person" href="https://github.com/y-streibel-uiris" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/y-streibel-uiris.png?size=112" alt="" loading="lazy"><div><h3>y-streibel-uiris</h3><p data-i18n="home_c_ystreibel">Le WebSocket sécurisé (HTTPS) entre l'interface et l'appareil.</p><div class="home-tags"><span class="t-code" data-i18n="home_tag_code">Code</span></div></div></a>
+        <a class="home-person" href="https://github.com/glich34" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/glich34.png?size=112" alt="" loading="lazy"><div><h3>glich34</h3><p data-i18n="home_c_glich34">La traduction espagnole de l'interface, et des tests de stabilité sur les redémarrages intempestifs.</p><div class="home-tags"><span class="t-trad" data-i18n="home_tag_trad">Traduction</span><span class="t-test" data-i18n="home_tag_tests">Tests</span></div></div></a>
+        <a class="home-person" href="https://github.com/dirstel" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/dirstel.png?size=112" alt="" loading="lazy"><div><h3>dirstel</h3><p data-i18n="home_c_dirstel">Des rapports précis : binaire ESP32-S3 4 Mo, identifiants en clair dans les journaux, réglages radio non restaurés, découverte MQTT sous Home Assistant 2026.9…</p><div class="home-tags"><span class="t-bug" data-i18n="home_tag_reports">Rapports</span><span class="t-trad" data-i18n="home_tag_fixes_ende">Corrections EN/DE</span></div></div></a>
+        <a class="home-person" href="https://github.com/Peethiplatsch" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/Peethiplatsch.png?size=112" alt="" loading="lazy"><div><h3>Peethiplatsch</h3><p data-i18n="home_c_peethiplatsch">Le besoin d'une inclinaison des lames différente selon le sens de marche, et les essais sur son matériel.</p><div class="home-tags"><span class="t-idea" data-i18n="home_tag_idea">Idée</span><span class="t-test" data-i18n="home_tag_tests">Tests</span></div></div></a>
+        <a class="home-person" href="https://github.com/jcrespoc" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/jcrespoc.png?size=112" alt="" loading="lazy"><div><h3>jcrespoc</h3><p data-i18n="home_c_jcrespoc">Deux correctifs intégrés : les critères de recherche du point d'accès et la désambiguïsation de la découverte MQTT ; un troisième sur le temps système repris dans la v2.6.2.</p><div class="home-tags"><span class="t-code" data-i18n="home_tag_code">Code</span></div></div></a>
+        <a class="home-person" href="https://github.com/sledwina" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/sledwina.png?size=112" alt="" loading="lazy"><div><h3>sledwina</h3><p data-i18n="home_c_sledwina">Les mesures sur un store vénitien 80 bits qui ont permis de corriger le pas à pas sans répétition.</p><div class="home-tags"><span class="t-bug" data-i18n="home_tag_report">Rapport</span><span class="t-test" data-i18n="home_tag_measures">Mesures</span></div></div></a>
+        <a class="home-person" href="https://github.com/olliemaller" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/olliemaller.png?size=112" alt="" loading="lazy"><div><h3>olliemaller</h3><p data-i18n="home_c_olliemaller">Le nettoyage MQTT à la reconnexion réduit aux seuls équipements supprimés, le diagnostic des redémarrages dus aux recherches SSDP et un correctif de l'intégration Home Assistant.</p><div class="home-tags"><span class="t-code" data-i18n="home_tag_code">Code</span><span class="t-bug" data-i18n="home_tag_report">Rapport</span></div></div></a>
+        <a class="home-person" href="https://github.com/schnidrig" target="_blank" rel="noopener noreferrer"><img class="home-av" src="https://github.com/schnidrig.png?size=112" alt="" loading="lazy"><div><h3>schnidrig</h3><p data-i18n="home_c_schnidrig">Le correctif de l'inclinaison après un mouvement : le chrono part désormais après l'envoi de la commande, et les lames s'ouvrent à nouveau entièrement.</p><div class="home-tags"><span class="t-code" data-i18n="home_tag_code">Code</span><span class="t-test" data-i18n="home_tag_tests">Tests</span></div></div></a>
+      </div>
+      <div class="home-join">
+        <div><h3 data-i18n="home_join_t">Envie de contribuer ?</h3><p data-i18n="home_join_d">Une traduction, un test sur votre matériel, un bug bien décrit : tout compte.</p></div>
+        <div class="home-join-btns">
+          <a class="home-btn home-btn-ghost" href="https://github.com/xkain/ESPSomfy-RTS/discussions" target="_blank" rel="noopener noreferrer"><svg class="home-i"><use href="#h-git"/></svg><span data-i18n="home_join_disc">Discussions</span></a>
+          <a class="home-btn home-btn-primary" href="https://github.com/xkain/ESPSomfy-RTS/issues/new/choose" target="_blank" rel="noopener noreferrer"><span data-i18n="home_join_bug">Signaler un problème</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-foot">
+    <div class="home-wrap home-foot-row">
+      <p data-i18n="home_foot_attr">Firmware d'origine de <a href="https://github.com/rstrouse" target="_blank" rel="noopener noreferrer">Robert Strouse</a> (2023) · Version actuelle par <a href="https://github.com/xkain" target="_blank" rel="noopener noreferrer">xkain</a> · Logiciel libre sous AGPL-3.0</p>
+      <nav>
+        <a href="https://github.com/xkain/ESPSomfy-RTS" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/xkain/ESPSomfy-RTS/releases" target="_blank" rel="noopener noreferrer" data-i18n="home_foot_releases">Versions</a>
+        <a href="guide/v2/" data-i18n="home_foot_v2">Documentation v2.x</a>
+      </nav>
+    </div>
+  </div>
+
+  <svg style="display: none;" aria-hidden="true">
+    <symbol id="h-arrow" viewBox="0 0 24 24"><path fill="currentColor" d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+    <symbol id="h-book" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2M6 4h5v8l-2.5-1.5L6 12z"/></symbol>
+    <symbol id="h-chip" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3zm-2 4h10v10H7z"/></symbol>
+    <symbol id="h-swap" viewBox="0 0 24 24"><path fill="currentColor" d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99zM21 9l-3.99-4v3H10v2h7.01v3z"/></symbol>
+    <symbol id="h-ha" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 12h3v8h14v-8h3zm0 4.2 5 4.5V18h-3.5v-4h-3v4H7v-6.3z"/></symbol>
+    <symbol id="h-box" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44a1 1 0 0 1-1.14 0l-7.9-4.44A1 1 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44a1 1 0 0 1 1.14 0l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35z"/></symbol>
+    <symbol id="h-help" viewBox="0 0 24 24"><path fill="currentColor" d="M11 18h2v-2h-2zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4"/></symbol>
+    <symbol id="h-check" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+    <symbol id="h-git" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2"/></symbol>
+    <symbol id="h-cal" viewBox="0 0 24 24"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14zM7 12h5v5H7z"/></symbol>
+    <symbol id="h-remote" viewBox="0 0 24 24"><path fill="currentColor" d="M15 9H9a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1m-3 6a2 2 0 1 1 0-4 2 2 0 0 1 0 4M7.05 6.05l1.41 1.41a5 5 0 0 1 7.08 0l1.41-1.41a7 7 0 0 0-9.9 0M12 1C8.96 1 6.21 2.23 4.22 4.22l1.41 1.41a9 9 0 0 1 12.74 0l1.41-1.41A10.96 10.96 0 0 0 12 1"/></symbol>
+    <symbol id="h-update" viewBox="0 0 24 24"><path fill="currentColor" d="M21 10.12h-6.78l2.74-2.82a7.05 7.05 0 0 0-9.88-.1 6.88 6.88 0 0 0 0 9.8 7.05 7.05 0 0 0 9.88 0 6.5 6.5 0 0 0 2.04-4.88H21a9.3 9.3 0 0 1-2.64 6.29c-3.51 3.48-9.21 3.48-12.72 0a8.8 8.8 0 0 1 0-12.53 8.95 8.95 0 0 1 12.6 0L21 3zM12.5 8v4.25l3.5 2.08-.72 1.21L11 13V8z"/></symbol>
+    <symbol id="h-grid" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h8v8h-8zm2 2v4h4v-4z"/></symbol>
+    <symbol id="f-fr" viewBox="0 0 3 3"><path fill="#0055a4" d="M0 0h1v3H0z"/><path fill="#fff" d="M1 0h1v3H1z"/><path fill="#ef4135" d="M2 0h1v3H2z"/></symbol>
+    <symbol id="f-de" viewBox="0 0 3 3"><path fill="#000" d="M0 0h3v1H0z"/><path fill="#d00" d="M0 1h3v1H0z"/><path fill="#ffce00" d="M0 2h3v1H0z"/></symbol>
+    <symbol id="f-en" viewBox="0 0 60 60"><path fill="#012169" d="M0 0h60v60H0z"/><path stroke="#fff" stroke-width="12" d="M0 0l60 60M60 0L0 60"/><path stroke="#c8102e" stroke-width="5" d="M0 0l60 60M60 0L0 60"/><path stroke="#fff" stroke-width="18" d="M30 0v60M0 30h60"/><path stroke="#c8102e" stroke-width="10" d="M30 0v60M0 30h60"/></symbol>
+    <symbol id="f-es" viewBox="0 0 4 4"><path fill="#aa151b" d="M0 0h4v4H0z"/><path fill="#f1bf00" d="M0 1h4v2H0z"/></symbol>
+    <symbol id="f-it" viewBox="0 0 3 3"><path fill="#009246" d="M0 0h1v3H0z"/><path fill="#fff" d="M1 0h1v3H1z"/><path fill="#ce2b37" d="M2 0h1v3H2z"/></symbol>
+    <symbol id="f-nl" viewBox="0 0 3 3"><path fill="#ae1c28" d="M0 0h3v1H0z"/><path fill="#fff" d="M0 1h3v1H0z"/><path fill="#21468b" d="M0 2h3v1H0z"/></symbol>
+    <symbol id="f-pl" viewBox="0 0 2 2"><path fill="#fff" d="M0 0h2v1H0z"/><path fill="#dc143c" d="M0 1h2v1H0z"/></symbol>
+    <symbol id="f-pt" viewBox="0 0 50 50"><path fill="#da291c" d="M0 0h50v50H0z"/><path fill="#046a38" d="M0 0h20v50H0z"/><circle cx="20" cy="25" r="9" fill="#ffe900"/><circle cx="20" cy="25" r="5.5" fill="#da291c"/></symbol>
+    <symbol id="f-cs" viewBox="0 0 4 4"><path fill="#fff" d="M0 0h4v2H0z"/><path fill="#d7141a" d="M0 2h4v2H0z"/><path fill="#11457e" d="M0 0l2 2-2 2z"/></symbol>
+    <symbol id="f-da" viewBox="0 0 28 28"><path fill="#c8102e" d="M0 0h28v28H0z"/><path fill="#fff" d="M8 0h4v28H8zM0 12h28v4H0z"/></symbol>
+    <symbol id="f-hu" viewBox="0 0 3 3"><path fill="#ce2939" d="M0 0h3v1H0z"/><path fill="#fff" d="M0 1h3v1H0z"/><path fill="#477050" d="M0 2h3v1H0z"/></symbol>
+    <symbol id="f-sv" viewBox="0 0 28 28"><path fill="#006aa7" d="M0 0h28v28H0z"/><path fill="#fecc00" d="M8 0h4v28H8zM0 12h28v4H0z"/></symbol>
+    <symbol id="f-tr" viewBox="0 0 50 50"><path fill="#e30a17" d="M0 0h50v50H0z"/><circle cx="20" cy="25" r="10" fill="#fff"/><circle cx="22.5" cy="25" r="8" fill="#e30a17"/><polygon fill="#fff" points="26.00,25.00 29.45,23.88 29.45,20.24 31.59,23.18 35.05,22.06 32.91,25.00 35.05,27.94 31.59,26.82 29.45,29.76 29.45,26.12"/></symbol>
+    <symbol id="f-uk" viewBox="0 0 2 2"><path fill="#0057b7" d="M0 0h2v1H0z"/><path fill="#ffd700" d="M0 1h2v1H0z"/></symbol>
+  </svg>
+</body>
+</html>

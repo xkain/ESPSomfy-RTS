@@ -1,0 +1,105 @@
+{
+  "contract": 1,
+  "remotes": {
+    "centralis-uno-rts": {
+      "name": "Centralis Uno RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          56,
+          80
+        ],
+        "group": true
+      },
+      "size": 2713
+    },
+    "keygo-rts": {
+      "name": "Keygo RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          56,
+          80
+        ],
+        "types": [
+          5,
+          6,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "group": false
+      },
+      "size": 1757
+    },
+    "situo-1-rts": {
+      "name": "Situo 1 RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          56,
+          80
+        ],
+        "group": true
+      },
+      "size": 1967
+    },
+    "situo-1-variation-rts": {
+      "name": "Situo 1 Variation RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          80
+        ],
+        "group": true
+      },
+      "size": 2924
+    },
+    "smoove-origin-rts": {
+      "name": "Smoove Origin RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          56,
+          80
+        ],
+        "group": true
+      },
+      "size": 1975
+    },
+    "telis-1-rts": {
+      "name": "Telis 1 RTS",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          56,
+          80
+        ],
+        "group": true
+      },
+      "size": 2996
+    },
+    "telis-4-modulis": {
+      "name": "Telis 4 Modulis",
+      "author": "ESPSomfy-RTS",
+      "version": "1.0.0",
+      "fits": {
+        "bits": [
+          80
+        ],
+        "group": true
+      },
+      "size": 2502
+    }
+  }
+}

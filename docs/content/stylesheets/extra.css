@@ -1,0 +1,766 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+ * Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
+ */
+/* --- Palette ---------------------------------------------------------------
+   Brand blue #1a5fb4, as in online/css/style.css. The theme sets the palette on <body>, so a
+   :root rule loses to it: the same selector as the theme's wins by loading later. */
+
+[data-md-color-primary="indigo"] {
+  --md-primary-fg-color: #1a5fb4;
+  --md-primary-fg-color--light: #2563eb;
+  --md-primary-fg-color--dark: #123e7c;
+}
+
+[data-md-color-accent="indigo"] {
+  --md-accent-fg-color: #1a5fb4;
+  --md-accent-fg-color--transparent: rgba(26, 95, 180, 0.1);
+}
+
+/* The brand blue is too dark on the dark scheme. */
+[data-md-color-scheme="slate"] {
+  --md-accent-fg-color: #62a0ea;
+  --md-accent-fg-color--transparent: rgba(98, 160, 234, 0.1);
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-fg-color--lightest: #d1d2d4;
+}
+
+/* End of the hero gradient: teal, between the brand blue and the accent green. */
+:root {
+  --rts-hero-gradient-end: #0d9488;
+}
+
+[data-md-color-scheme="slate"] {
+  --rts-hero-gradient-end: #0f766e;
+}
+
+/* --- Announcement bar (overrides/main.html) ------------------------------- */
+
+.mdx-announce {
+  padding: 0.6rem 0.8rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.mdx-announce a {
+  color: var(--md-accent-fg-color);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* --- Home page hero (overrides/home.html) -----------------------------------
+   The theme sets no per-page class on <body>: the home page is targeted through the hero. */
+
+body:has(.mdx-container) .md-header {
+  position: initial;           /* the header does not float over the hero */
+}
+
+body:has(.mdx-container) .md-main__inner {
+  margin-top: 0;
+}
+
+/* The theme adds a second title when index.md has none; it is the only one without a toc id. */
+body:has(.mdx-container) .md-content__inner > h1:not([id]) {
+  display: none;
+}
+
+/* No toc or nav sidebar on the home page. */
+@media screen and (min-width: 60em) {
+  body:has(.mdx-container) .md-sidebar--secondary {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 76.25em) {
+  body:has(.mdx-container) .md-sidebar--primary {
+    display: none;
+  }
+}
+
+.mdx-container {
+  position: relative;
+  padding: 1.25rem 0 2.5rem;
+  /* The dark veil keeps the text readable; the gradient shows until the image loads. */
+  background:
+    linear-gradient(to right, rgba(2, 28, 72, 0.55), rgba(2, 28, 72, 0) 50%),
+    url("../assets/banniere-accueil.webp") right 30% / cover no-repeat,
+    linear-gradient(
+      to bottom,
+      var(--md-primary-fg-color),
+      var(--rts-hero-gradient-end)
+    );
+}
+
+.mdx-panel {
+  position: absolute;
+  top: 10%;
+  right: max(1.8vw, 1rem);
+  height: 80%;
+  aspect-ratio: 308 / 502;
+}
+
+.mdx-panel::before {
+  position: absolute;
+  inset: 2.8% 4.5%;
+  border-radius: 9% / 5.5%;
+  background: linear-gradient(rgba(12, 37, 80, 0.22), rgba(8, 26, 60, 0.38));
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  content: "";
+}
+
+.mdx-panel img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mdx-hero {
+  position: relative;          /* above the wave */
+  z-index: 1;
+  margin: 0 1rem;
+  color: var(--md-primary-bg-color);
+}
+
+.mdx-hero h1 {
+  margin-bottom: 1.25rem;
+  font-weight: 700;
+  color: currentcolor;
+}
+
+.mdx-hero__content {
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-radius: 0.5rem;
+  background: rgba(3, 30, 78, 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.mdx-hero__content p {
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+@media screen and (min-width: 60em) {
+  .mdx-hero__content {
+    max-width: 26rem;
+    margin: 4.375rem 0;
+  }
+}
+
+.mdx-hero .md-button {
+  margin-top: 0.625rem;
+  margin-right: 0.625rem;
+  color: var(--md-primary-bg-color);
+}
+
+.mdx-hero .md-button:is(:focus, :hover) {
+  color: var(--md-accent-bg-color);
+  background-color: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+}
+
+.mdx-hero .md-button--primary {
+  color: var(--md-primary-fg-color);
+  background-color: var(--md-primary-bg-color);
+  border-color: var(--md-primary-bg-color);
+}
+
+/* Under 60em the card hid the banner: the banner becomes a strip above the text. */
+@media screen and (max-width: 59.9375em) {
+  .mdx-container {
+    --rts-band: clamp(8.25rem, 33vw, 13rem);
+    padding: 0;
+    background: #001e4d;
+  }
+
+  .mdx-container::before {
+    display: block;
+    height: var(--rts-band);
+    background: url("../assets/banniere-accueil.webp") 100% 50% / cover no-repeat, #002c6c;
+    content: "";
+  }
+
+  /* Panel on the left, over the empty part of the image: on the right it hid the CC1101. */
+  .mdx-panel {
+    top: calc(var(--rts-band) * 0.1);
+    right: auto;
+    left: max(1.8vw, 1rem);
+    height: calc(var(--rts-band) * 0.8);
+  }
+
+  .mdx-hero {
+    margin: 0;
+  }
+
+  .mdx-hero__content {
+    padding: 1rem 1.2rem 1.2rem;
+    border-radius: 0;
+    background: linear-gradient(#002c6c, #001e4d);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media screen and (max-width: 29.9375em) {
+  .mdx-hero__content {
+    padding: 0.8rem 0.8rem 1rem;
+  }
+
+  .mdx-hero h1 {
+    margin-bottom: 0.3rem;
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+
+  .mdx-hero__content p {
+    margin: 0 0 0.7rem;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    opacity: 0.92;
+  }
+
+  .mdx-hero .md-button {
+    margin-top: 0;
+    padding: 0.45rem 1rem;
+    font-size: 0.65rem;
+  }
+}
+
+.md-typeset .grid.cards > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.8rem;
+}
+
+.md-typeset .grid.cards > ul > li {
+  position: relative;
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid #c3c9d2;
+  border-radius: 0.9rem;
+  background: #f5f7fa;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, 0.06), 0 0.2rem 0.6rem rgba(23, 24, 28, 0.04);
+  transition: transform 150ms, box-shadow 150ms, border-color 150ms;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #23262e;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.md-typeset .grid.cards > ul > li:has(> p:first-child a):hover {
+  transform: translateY(-2px);
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 0.6rem 1.4rem rgba(23, 24, 28, 0.12);
+}
+
+.md-typeset .grid.cards > ul > li > hr {
+  display: none;
+}
+
+.md-typeset .grid.cards > ul > li > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.55rem;
+}
+
+.md-typeset .grid.cards .twemoji.lg {
+  --hc: #1a5fb4;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0.7rem;
+  color: var(--hc);
+  background: color-mix(in srgb, var(--hc) 12%, #ffffff);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards .twemoji.lg {
+  color: color-mix(in srgb, var(--hc) 45%, #ffffff);
+  background: color-mix(in srgb, var(--hc) 35%, #12161c);
+}
+
+.md-typeset .grid.cards .twemoji.lg.rts-cat-groupe { --hc: #6d28d9; }
+.md-typeset .grid.cards .twemoji.lg.rts-cat-piece { --hc: #0f766e; }
+.md-typeset .grid.cards .twemoji.lg.rts-cat-planning { --hc: #63452c; }
+.md-typeset .grid.cards .twemoji.lg.rts-cat-scene { --hc: #be185d; }
+.md-typeset .grid.cards .twemoji.lg.rts-cat-integ { --hc: #0277bd; }
+.md-typeset .grid.cards .twemoji.lg.rts-cat-systeme { --hc: #475569; }
+
+.md-typeset .grid.cards .twemoji.lg svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  max-height: none;
+}
+
+.md-typeset .grid.cards > ul > li > p:first-child a {
+  font-size: 0.82rem;
+  color: var(--md-default-fg-color);
+  text-decoration: none;
+}
+
+.md-typeset .grid.cards > ul > li > p:first-child a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.md-typeset .grid.cards > ul > li:hover > p:first-child a {
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset .grid.cards > ul > li > p:not(:first-child) {
+  margin: 0 0 0.4rem;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .grid.cards > ul > li > :last-child {
+  margin-bottom: 0;
+}
+
+.md-typeset .grid.cards > ul > li > :not(:first-child) a {
+  position: relative;
+  z-index: 1;
+}
+
+.md-typeset .rts-edition {
+  background: #f5f5f5;
+  border-radius: 0.6rem;
+}
+
+/* A card with no link yet: dashed and flat, so it never reads as clickable. */
+.md-typeset .grid.cards > ul > li:has(.rts-soon) {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.md-typeset .grid.cards > ul > li:has(.rts-soon) .twemoji.lg {
+  --hc: #64748b;
+}
+
+.md-typeset .rts-soon {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.6rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #475569;
+  background: #e2e8f0;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rts-soon {
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Tint set on the icon (attr_list), not the grid: two grids would stack the cards. */
+.md-typeset .rts-blue {
+  color: var(--md-primary-fg-color);
+}
+
+.md-typeset .rts-green {
+  color: var(--md-accent-fg-color);
+}
+
+/* The brand blue lacks contrast on the dark scheme. */
+[data-md-color-scheme="slate"] .md-typeset .rts-blue {
+  color: var(--md-primary-fg-color--light);
+}
+
+/* --- Admonitions -----------------------------------------------------------
+   The theme makes "important" a green alias of "tip": it would look like a plain tip. */
+
+:root {
+  --md-admonition-icon--important: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2m1 15h-2v-2h2Zm0-4h-2V7h2Z'/></svg>");
+}
+
+.md-typeset .admonition.important,
+.md-typeset details.important {
+  border-color: #8957e5;
+}
+
+.md-typeset .important > .admonition-title,
+.md-typeset .important > summary {
+  background-color: rgba(137, 87, 229, 0.1);
+}
+
+.md-typeset .important > .admonition-title::before,
+.md-typeset .important > summary::before {
+  background-color: #8957e5;
+  -webkit-mask-image: var(--md-admonition-icon--important);
+  mask-image: var(--md-admonition-icon--important);
+}
+
+/* --- Content: tables, cards, buttons ------------------------------------------ */
+/* The theme gives each header 5rem: the 7-column pinout tables overflowed by 14 px. */
+.md-typeset table:not([class]):has(th:nth-child(7)) th { min-width: 4rem; }
+/* Link in a card, dark scheme: 4.37:1 on the card, under the 4.5 threshold. */
+[data-md-color-scheme="slate"] .md-typeset .grid.cards { --md-typeset-a-color: #6496ee; }
+/* Secondary button: the theme's 55 % grey gives 4.28:1 on the light background. */
+.md-typeset .md-button:not(.md-button--primary, :hover, :focus) { color: var(--md-default-fg-color); }
+
+/* --- Images ----------------------------------------------------------------
+   Some captures from the old wiki still carry width="1600", wider than the text column. */
+
+.md-typeset img,
+.md-typeset svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.md-typeset > p > img:only-child {
+  border-radius: 0.2rem;
+}
+
+/* --- Header logo -------------------------------------------------------------
+   A theme icon (overrides/.icons/espsomfy/logo.svg), inlined, so it follows currentcolor. */
+
+.md-header__button.md-logo {
+  padding: 0;
+  margin: 0;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 48px;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rts-edition {
+  background: #0f0f0f;
+}
+
+/* --- Language selector (overrides/partials/alternate.html) -------------------- */
+/* The theme's .8rem is larger than the text and the documentation menu. */
+.md-header .md-select__list { font-size: .7rem; }
+
+/* --- Home page (content/index.md) -------------------------------------------- */
+
+/* Pre-assembled boxes note, under the getting-started steps. */
+.rts-aside {
+  margin-top: 0.8rem;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Firmware line tiles. The light/dark hiding is repeated: display:block would override it. */
+.rts-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.md-typeset a.rts-line {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #c3c9d2;
+  border-radius: 0.9rem;
+  background: #f5f7fa;
+  box-shadow: 0 1px 2px rgba(23, 24, 28, 0.06), 0 0.2rem 0.6rem rgba(23, 24, 28, 0.04);
+  color: var(--md-default-fg-color);
+  text-decoration: none;
+  transition: transform 150ms, box-shadow 150ms, border-color 150ms;
+}
+
+[data-md-color-scheme="slate"] .md-typeset a.rts-line {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #23262e;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.md-typeset a.rts-line:hover {
+  transform: translateY(-3px);
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 0.6rem 1.4rem rgba(23, 24, 28, 0.12);
+}
+
+.rts-line__pic {
+  display: block;
+  height: 6.5rem;
+  overflow: hidden;
+  border-bottom: 1px solid #c3c9d2;
+}
+
+[data-md-color-scheme="slate"] .rts-line__pic {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.md-typeset .rts-line__pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: center top;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .rts-line__pic img[src$="#only-light"],
+[data-md-color-scheme="default"] .md-typeset .rts-line__pic img[src$="#only-dark"] {
+  display: none;
+}
+
+.rts-line__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.rts-line__eyebrow {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--md-accent-fg-color);
+}
+
+.rts-line__body strong {
+  font-size: 0.85rem;
+}
+
+.rts-line__desc {
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--md-default-fg-color--light);
+}
+
+.rts-line__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--md-accent-fg-color);
+}
+
+.rts-line__go svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 150ms;
+}
+
+.md-typeset a.rts-line:hover .rts-line__go svg {
+  transform: translateX(4px);
+}
+
+/* The two editions side by side, each as a card. */
+.rts-editions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+/* Stays on two columns on pages with a toc; stacks on phones only. */
+@media (min-width: 30em) {
+  .rts-editions.rts-editions--row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rts-editions--row .rts-photo__thumbs > p {
+  gap: 0.2rem;
+}
+
+.rts-editions--row .rts-photo__thumbs a {
+  width: 1.7rem;
+}
+
+.rts-editions--row .rts-photo__thumbs img {
+  height: 1.3rem;
+  border-width: 0.08rem;
+  border-radius: 0.2rem;
+}
+
+.md-typeset .rts-edition {
+  padding: 0.8rem 1rem;
+  border: 0.05rem solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+}
+
+.rts-edition > h3 {
+  margin-top: 0;
+}
+
+/* Edition photo (boitiers/index.md): the inside, not clickable, with clickable thumbnails on it. */
+.rts-photo {
+  position: relative;
+  margin: 0.6rem 0;
+}
+
+.rts-photo > p {
+  margin: 0;
+}
+
+.rts-photo > p > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
+
+.rts-photo__thumbs {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem 0.5rem;
+}
+
+.rts-photo__thumbs > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.rts-photo__thumbs a {
+  display: block;
+  flex: 0 0 auto;
+  width: 3.4rem;
+}
+
+.rts-photo__thumbs img {
+  display: block;
+  width: 100%;
+  height: 2.6rem;
+  object-fit: cover;
+  border: 0.12rem solid rgba(255, 255, 255, 0.85);
+  border-radius: 0.3rem;
+  box-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.4);
+}
+
+/* A plain white border clashes with the dark scheme. */
+[data-md-color-scheme="slate"] .rts-photo__thumbs img {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Images side by side: <div class="rts-row" markdown> around consecutive lines gives one <p>,
+   the grid. The other theme's link is hidden, or it would keep an empty cell. */
+.rts-row > p {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+/* Small screens: two images per line. */
+@media screen and (max-width: 40em) {
+  .rts-row > p {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.rts-row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
+
+[data-md-color-scheme="slate"] .rts-row a:has(> img[src$="#only-light"]),
+[data-md-color-scheme="default"] .rts-row a:has(> img[src$="#only-dark"]) {
+  display: none;
+}
+
+/* --- Documentation menu tab (overrides/partials/tabs.html) ---------------------- */
+
+.rts-docsel__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.rts-docsel__chev { width: .9rem; height: .9rem; fill: currentColor; transition: transform .2s; }
+.rts-docsel__btn[aria-expanded="true"] { opacity: 1; }
+.rts-docsel__btn[aria-expanded="true"] .rts-docsel__chev { transform: rotate(180deg); }
+/* Moved into <body> when opened: the tab list has contain: content and would clip it. */
+.rts-docsel__menu {
+  position: fixed;
+  z-index: 5;
+  min-width: 12rem;
+  margin: 0;
+  padding: .3rem 0;
+  list-style: none;
+  border-radius: .2rem;
+  background: var(--md-default-bg-color);
+  box-shadow: var(--md-shadow-z2);
+}
+.rts-docsel__link {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: .45rem .8rem;
+  font-size: .7rem;
+  color: var(--md-default-fg-color);
+  scroll-snap-align: none;
+}
+.rts-docsel__link:hover,
+.rts-docsel__link:focus-visible { background: var(--md-default-fg-color--lightest); color: var(--md-accent-fg-color); outline: none; }
+.rts-docsel__ver { font-weight: 600; }
+.rts-docsel__note { font-size: .62rem; color: var(--md-default-fg-color--light); }
+.rts-docsel__link--current .rts-docsel__ver { color: var(--md-primary-fg-color); }
+[data-md-color-scheme="slate"] .rts-docsel__link--current .rts-docsel__ver { color: var(--md-accent-fg-color); }
+
+/* Firmware lines that support a board (hardware/components.md). */
+.md-typeset .rts-fw {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid #c3c9d2;
+  border-radius: 1em;
+  background: #f5f7fa;
+  color: #4a5160;
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.6;
+  vertical-align: .1em;
+}
+.md-typeset .rts-fw--v3 {
+  border-color: #1e63c4;
+  background: #e6effb;
+  color: #1e63c4;
+}
+[data-md-color-scheme="slate"] .md-typeset .rts-fw {
+  border-color: rgba(255,255,255,.18);
+  background: #23262e;
+  color: #c9ccd3;
+}
+[data-md-color-scheme="slate"] .md-typeset .rts-fw--v3 {
+  border-color: #5b9bf0;
+  background: rgba(91,155,240,.14);
+  color: #8dbaf5;
+}
+.md-typeset .rts-fw--untested {
+  border-style: dashed;
+  background: none;
+}
+[data-md-color-scheme="slate"] .md-typeset .rts-fw--untested {
+  background: none;
+}

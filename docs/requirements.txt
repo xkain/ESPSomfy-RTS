@@ -1,0 +1,8 @@
+# Zensical ships its own theme: neither mkdocs nor mkdocs-material is needed.
+# Pinned: overrides/partials/ copies theme partials that an upgrade can change without breaking
+# the build. Upgrade by hand, then run ./verifier.sh (tools/theme-partials.sha256).
+zensical==0.0.70
+
+# The local image extension is installed separately:
+#   pip install ./tools/rts_images        (from docs/)
+#   pip install docs/tools/rts_images     (from the repository root, as pages.yml does)
