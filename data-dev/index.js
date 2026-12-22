@@ -2453,7 +2453,7 @@ class General {
             : `<div class="warning"><svg><use href=#svg-warning></use></svg><div><span>Cet assistant est uniquement réservé aux personnes ayant acheté l'un de <a href="https://github.com/xkain/ESPSomfy-RTS/releases" target="_blank" class="link">mes boîtiers</a>, si ce n'est pas votre cas fermez cette page</span></div></div>`;
 
         const body = state === 'new'
-            ? `<p class="lbc-when"><b>Un boîtier neuf est déjà configuré avant l'envoi.</b> Cet assistant ne sert qu'après un <a href="https://github.com/xkain/ESPSomfy-RTS/wiki/Factory-Reset" target="_blank" class="link">Factory Reset</a>.</p>
+            ? `<p class="lbc-when"><b>Un boîtier neuf est déjà configuré avant l'envoi.</b> Cet assistant ne sert qu'après un <a href="https://xkain.github.io/ESPSomfy-RTS/guide/v2/maintenance/factory-reset/" target="_blank" class="link">Factory Reset</a>.</p>
         <p class="uppercaseText">1. Sélectionnez votre boîtier :</p>${cards}
         <p class="uppercaseText">2. Actions prévues :</p><div id="lbc-steps-list">${stepsHtml}</div>`
             : `<p class="uppercaseText">État actuel de votre boîtier :</p><div id="lbc-steps-list">${stepsHtml}</div>
