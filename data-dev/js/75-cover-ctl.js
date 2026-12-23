@@ -377,12 +377,13 @@ const coverCtl = {
             if (t === 0) body += `<rect class="cover-fab" width="${W}" height="${f(bottom)}"/>`;
             else {
                 const P = 12 * q, n = Math.ceil((bottom - BAR) / P), pk = pos < 100 ? 0 : a.cmp ?? 1;
+                const span = W - 23 * q, cols = Math.max(1, Math.round(span / (16 * q)));
                 body += `<rect class="cover-slat cover-under" width="${W}" height="${f(bottom)}"/>`;
                 for (let y = bottom - BAR - P, i = 0; y > -P; y -= P, i++) {
                     const aj = Math.max(0, Math.min(1, i + 1 - pk * n));
                     body += `<rect class="cover-slat" y="${f(y)}" width="${W}" height="${f(P)}"/><rect class="cover-seam" y="${f(y + P - .9 * q)}" width="${W}" height="${f(.9 * q)}"/>`;
-                    if (aj > 0) for (let x = 8 * q; x < W - 12 * q; x += 16 * q)
-                        body += `<rect class="cover-slot" x="${f(x)}" y="${f(y + P - 1.2 * q - 1.3 * q * aj)}" width="${f(7 * q)}" height="${f(2.6 * q * aj)}" rx="${f(1.2 * q * aj)}" opacity="${f(.35 + .65 * aj)}"/>`;
+                    if (aj > 0) for (let c = 0; c <= cols; c++)
+                        body += `<rect class="cover-slot" x="${f(8 * q + c * span / cols)}" y="${f(y + P - 1.2 * q - 1.3 * q * aj)}" width="${f(7 * q)}" height="${f(2.6 * q * aj)}" rx="${f(1.2 * q * aj)}" opacity="${f(.35 + .65 * aj)}"/>`;
                 }
             }
             body += bar(bottom - BAR, BAR);
