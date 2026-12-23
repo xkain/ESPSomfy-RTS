@@ -1897,7 +1897,7 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
    veil, same close on outside click (click handler in 20-shell.js). The side menu and top
    bar stay readable behind, and the whole surface is a way out, not just a 16 px edge. */
 .modal-overlay.genmod-overlay { align-items: stretch; }
-/* The veil blurs ONLY the page: side menu and top bar stay sharp. The overlay still covers
+/* From 768 px the veil blurs ONLY the page: side menu and top bar stay sharp. The overlay still covers
    the whole screen and stays clickable everywhere to exit -- the blur is on this layer, not on it.
    position:absolute, not fixed: the overlay has a transform during its entry, which would make
    it the containing block of a fixed child and scale the veil. */
@@ -2174,7 +2174,7 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
 /* Mobile: the .message-content bottom sheet already does most of the work
    (slideUp, 90vh, top corners, handle); only the differences are written here. */
 @media (max-width: 767px) {
-    .genmod-overlay::before { inset: var(--mobile-header-height) 0 0 0; }
+    .genmod-overlay::before { inset: 0; }
     .message-content.genmod-window {
         margin: 0;
         align-self: flex-end;
@@ -2379,7 +2379,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 }
 /* Mobile: full screen, no sheet, handle or slide-up. */
 @media (max-width: 767px) {
-    .genmod-task::before { inset: 0; }
     .genmod-task .message-content.genmod-window {
         align-self: stretch;
         height: 100%;
@@ -2944,7 +2943,6 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 /* Mobile: full screen like the task windows; steps reduced to their number except the
    current one; footer like .genmod-foot, hint above and buttons inline at equal widths. */
 @media (max-width: 767px) {
-    .wiz-overlay::before { inset: 0; }
     .message-content.wiz-window, .onb-window { height: 100%; margin: 0; border-top: 0; border-radius: 0; box-shadow: none; overflow: hidden; animation: none; transform: none; }
     .wiz-side { gap: 10px; padding: 14px 16px 10px; }
     .wiz-title { font-size: var(--fs-6); }
