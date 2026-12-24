@@ -400,6 +400,7 @@ namespace WebSystem {
         // An older firmware ignores `target` on /groupCommand and sends My: clients must check this
         // flag before using it.
         j->addElem("groupTarget", true);
+        j->addElem("slotsTarget", true);
         j->addElem("homeCommand", true);
         j->addElem("homeName", settings.homeName);
         j->addElem("chipModel", settings.chipModel);
