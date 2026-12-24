@@ -1,5 +1,5 @@
 ---
-fr_source: 8ff4d307de6f
+fr_source: 40b495ee44e8
 ---
 
 # Geolocation
@@ -7,6 +7,8 @@ fr_source: 8ff4d307de6f
 Finds the **GPS coordinates of your home** and sends them to the controller, in one go.
 
 ![geolocation 1](tools/img/geolocalisation-1){ .on-glb }
+
+[Open the geolocation page](https://xkain.github.io/ESPSomfy-RTS/geolocalisation/){ .md-button .md-button--primary }
 
 ## Why it exists { #why }
 

@@ -1,5 +1,5 @@
 ---
-fr_source: 733f84fcef68
+fr_source: 18c06063a62e
 ---
 
 # Web installer
@@ -9,6 +9,8 @@ fr_source: 733f84fcef68
 Writes the firmware to your ESP32 **over the USB cable, from the browser**. It replaces esptool,
 PlatformIO and any other tool to install: the page opens the serial port itself and drives the
 chip.
+
+[Open the web installer](https://xkain.github.io/ESPSomfy-RTS/installer/){ .md-button .md-button--primary }
 
 ## Why it exists { #why }
 

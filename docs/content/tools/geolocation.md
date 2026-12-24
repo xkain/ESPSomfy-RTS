@@ -4,6 +4,8 @@ Trouve les **coordonnées GPS de votre domicile** et les transmet à l'appareil,
 
 ![geolocalisation 1](tools/img/geolocalisation-1){ .on-glb }
 
+[Ouvrir la géolocalisation](https://xkain.github.io/ESPSomfy-RTS/geolocalisation/){ .md-button .md-button--primary }
+
 ## Pourquoi il existe { #why }
 
 L'appareil sait déclencher une programmation « au lever du soleil » ou « au coucher du

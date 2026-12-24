@@ -6,6 +6,8 @@
 esptool, PlatformIO et tout autre outil à installer : la page ouvre elle-même le port
 série et pilote la puce.
 
+[Ouvrir l'installateur web](https://xkain.github.io/ESPSomfy-RTS/installer/){ .md-button .md-button--primary }
+
 ## Pourquoi il existe { #why }
 
 La mise à jour ordinaire d'un appareil déjà en service se fait **depuis son interface**,
