@@ -4872,6 +4872,7 @@ class Somfy {
         // between the event and the list (shadeType).
         const cached = (this.shades || []).find(s => s.shadeId === sId);
         if (cached) {
+            coverCtl.state(cached);
             Object.assign(cached, state);
             if (typeof state.type !== 'undefined') cached.shadeType = state.type;
         }

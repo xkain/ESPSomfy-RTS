@@ -520,6 +520,8 @@ class ShadeSetup {
     // End of the flow: a short message; the list card tells what is left to do.
     finishWiz() {
         const s = this.s, todo = s.tasks.some(T => T.state !== 'done');
+        // The list shows through the closing animation: it takes the saved device right away.
+        somfy.setShadesList((somfy.shades || []).map(x => x.shadeId === s.shade.shadeId ? s.shade : x));
         ui.toast(this.t(todo ? 'SETUP_CREATED' : 'SETUP_READY', { name: s.shade.name }));
         closeOverlay(this.div);
     }
@@ -645,12 +647,13 @@ class ShadeSetup {
     mask() { return this.s.tasks.reduce((m, T) => T.state === 'done' ? m | SETUP_BIT[T.id] : m, 0); }
     // Closes the current task: its settings and its bit go in the same request.
     complete(fields, note) {
-        const s = this.s, T = s.tasks[s.cur];
+        const s = this.s, cur = s.cur, T = s.tasks[cur];
         T.state = 'done';
         T.note = note;
-        // Single task: the window closes and refreshes the list, so not before the save.
-        this.save(Object.assign({}, fields, { setupSteps: this.mask() }), () => { if (s.single) this.nextTask(); });
-        if (!s.single) this.nextTask();
+        // Single or last task: the window closes and refreshes the list, so not before the save.
+        const closing = s.single || s.tasks.slice(cur + 1).every(x => x.state === 'done');
+        this.save(Object.assign({}, fields, { setupSteps: this.mask() }), () => { if (closing && this.s === s && s.cur === cur) this.nextTask(); });
+        if (!closing) this.nextTask();
     }
     nextTask() {
         const s = this.s;
