@@ -12,6 +12,10 @@ const coverCtl = {
     moving(sh) { return (parseInt(sh.direction, 10) || 0) !== 0 || (parseInt(sh.tiltDirection, 10) || 0) !== 0; },
     target(sh) { return (parseInt(sh.direction, 10) || 0) !== 0 && typeof sh.target === 'number' ? this.disp({ position: sh.target, flipPosition: sh.flipPosition }) : null; },
     tiltOnly(sh) { return sh.tiltType === 3; },
+    // Mirrors SomfyShade::hasSlots(): 99 = bottom landed, slots open; 100 = slats packed.
+    hasSlots(sh) { return sh.shadeType === 4 && !sh.tiltType && sh.slackUp > 0 && sh.slackDown > 0; },
+    slotsOn(sh) { return (this.target(sh) ?? this.disp(sh)) === 99; },
+    height(sh, p) { return this.hasSlots(sh) && p > 98 ? Math.min(100, 98 + (p - 98) * 2) : p; },
     mix(sh) { return sh.tiltType > 0 && sh.tiltType !== 3; },
     gaugeY(sh, H) { return [sh.sunSensor ? 52 : this.GAUGE, H - this.GAUGE]; },
     hasPos(sh) { return !somfy.noMyShadeTypes.includes(sh.shadeType); },
@@ -60,8 +64,9 @@ const coverCtl = {
         const pos = this.hasPos(sh), tog = somfy.toggleShadeTypes.includes(t), tilt = this.tiltOnly(sh);
         const aria = pos ? `role="slider" tabindex="0" aria-label="${escAttr(tr(tilt ? 'OPT_PAGE_TILT' : 'IS_POSITION'))}" aria-valuemin="0" aria-valuemax="100" aria-orientation="${h && !tilt ? 'horizontal' : 'vertical'}"` : '';
         const sun = `<button type="button" class="cmd-button button-sunflag cover-sun-btn" data-cmd="sunflag" data-shadeid="${id}" data-on="${(sh.flags & 0x01) ? 'true' : 'false'}" title="${escAttr(tr('VR_SUN_FLAG'))}" style="${sh.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>`;
+        const slots = this.hasSlots(sh) && !this.myOn(sh) ? `<button type="button" class="cover-slots-btn" data-slots aria-pressed="${this.slotsOn(sh)}" aria-label="${escAttr(tr('VR_SLOTS'))}" title="${escAttr(tr('VR_SLOTS'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 5v14h14V5z"/><circle cx="8" cy="9" r="1.35"/><circle cx="12" cy="9" r="1.35"/><circle cx="16" cy="9" r="1.35"/><circle cx="8" cy="15" r="1.35"/><circle cx="12" cy="15" r="1.35"/><circle cx="16" cy="15" r="1.35"/></svg></button>` : '';
         const draw = `<div class="cover-draw${k === 'drapery' || k === 'awning' ? ' is-drape' : ''}" data-shadeid="${id}" ${aria}>${dashScene.tileArt(sh, this.disp(sh))}
-            <span class="cover-chip"></span>${sun}<i class="cover-target${h && !tilt ? ' is-v' : ''}"><span></span></i>${this.isSym(t) ? '<i class="cover-target is-v is-mirror"></i>' : ''}
+            <span class="cover-chip"></span>${slots}${sun}<i class="cover-target${h && !tilt ? ' is-v' : ''}"><span></span></i>${this.isSym(t) ? '<i class="cover-target is-v is-mirror"></i>' : ''}
             <svg class="cover-dir" viewBox="-20 -20 40 40" aria-hidden="true"><g><path d="M-9 10L0 1L9 10" opacity=".45"/><path d="M-9 -1L0 -10L9 -1"/></g></svg>
             ${tog ? `<p class="cover-hint"><span>${tr(this.disp(sh) >= 50 ? 'CARD_SWIPE_OPEN' : 'CARD_SWIPE_CLOSE')}</span></p>` : ''}</div>`;
         const rail = pos && !tilt ? `<div class="cover-slider${h ? ' is-h' : ''}" data-shadeid="${id}" aria-hidden="true"><i></i><em></em><b></b><span></span></div>` : '';
@@ -264,6 +269,7 @@ const coverCtl = {
     pack(a, sh, now) {
         const d = parseInt(sh.direction, 10) || 0, was = a.dir, low = this.disp(sh) >= 100;
         a.dir = d;
+        if (this.hasSlots(sh)) return this.packSlots(a, sh, now, d);
         if (!low) { a.cmp = 0; a.pk = 0; a.low = false; return; }
         if (!a.low && !d && was <= 0) a.cmp = 1;
         a.low = true;
@@ -274,9 +280,22 @@ const coverCtl = {
         a.cmp = dur ? Math.max(0, Math.min(1, a.c0 + a.pk * (now - a.t0) / dur)) : end;
         if (a.cmp === end) a.pk = 0;
     },
+    packSlots(a, sh, now, d) {
+        const p = this.disp(sh);
+        // The firmware stops before the full slack: the drawing finishes opening the slots.
+        if (d) a.to99 = this.target(sh) === 99;
+        const run = !d ? (p === 99 && a.to99 && a.cmp > 0 ? -1 : 0) : p >= 99 && !(d > 0 && a.to99) ? Math.sign(d) : 0;
+        a.low = p >= 99;
+        if (!a.low) a.cmp = 0;
+        else if (!run && (p === 100 || a.cmp < .25)) a.cmp = p === 100 ? 1 : 0;
+        if (run && a.pk !== run) { a.t0 = now; a.c0 = a.cmp; }
+        a.pk = run;
+        if (run) a.cmp = Math.max(0, Math.min(1, a.c0 + run * (now - a.t0) / (run < 0 ? sh.slackUp : sh.slackDown)));
+    },
     follow(a, sh, now) {
         const rep = this.disp(sh), lim = this.target(sh), dir = lim === null ? 0 : Math.sign(lim - rep);
         if (!(parseInt(sh.direction, 10) || 0) || !dir) { a.rep = null; return false; }
+        if (a.pk && this.hasSlots(sh)) { a.dpos = 99 + a.cmp; a.dposV = 0; a.rep = null; return true; }
         if (a.pk < 0) { a.dpos = 100; a.dposV = 0; a.rep = null; return true; }
         const step = (Math.max(0, parseInt(sh.direction, 10) < 0 ? sh.upTime - (sh.slackUp || 0) : sh.downTime - (sh.slackDown || 0)) || 20000) / 100;
         if (a.rep == null) { a.iv = step; a.repT = now; }
@@ -373,10 +392,10 @@ const coverCtl = {
             gh(bottom - 1.3 * q);
         }
         else {
-            const BAR = 5 * q, bottom = H * this.vEdge(pos);
+            const BAR = 5 * q, bottom = H * this.vEdge(this.height(sh, pos));
             if (t === 0) body += `<rect class="cover-fab" width="${W}" height="${f(bottom)}"/>`;
             else {
-                const P = 12 * q, n = Math.ceil((bottom - BAR) / P), pk = pos < 100 ? 0 : a.cmp ?? 1;
+                const P = 12 * q, n = Math.ceil((bottom - BAR) / P), pk = pos < (this.hasSlots(sh) ? 99 : 100) ? 0 : a.cmp ?? 1;
                 const span = W - 23 * q, cols = Math.max(1, Math.round(span / (16 * q)));
                 body += `<rect class="cover-slat cover-under" width="${W}" height="${f(bottom)}"/>`;
                 for (let y = bottom - BAR - P, i = 0; y > -P; y -= P, i++) {
@@ -442,7 +461,7 @@ const coverCtl = {
         mark.hidden = tgt === null || tilt || !this.hasPos(sh);
         if (mir) mir.hidden = mark.hidden;
         if (!mark.hidden) {
-            const fr = this.frac(t, tgt) * 100;
+            const fr = this.frac(t, this.height(sh, tgt)) * 100;
             if (h) mark.style.left = fr + '%'; else mark.style.top = fr + '%';
             mark.classList.toggle('is-low', !h && fr > 85);
             mark.classList.toggle('is-drag', draw._drag != null);
@@ -457,6 +476,7 @@ const coverCtl = {
             const opening = tg < a.dpos, right = t === 7 || t === 13 || t === 16;
             dir.style.transform = `translate(-50%,-50%) rotate(${h ? (right === opening ? 90 : -90) : opening ? 0 : 180}deg)`;
         }
+        draw.querySelector('.cover-slots-btn')?.setAttribute('aria-pressed', this.slotsOn(sh));
         const word = somfy.shadeStateText(sh), vals = !this.hasPos(sh) ? '' : tilt ? `${sh.tiltPosition} %` : `${sh.position} %${sh.tiltType ? ` | ${sh.tiltPosition} %` : ''}`;
         const chip = /%$/.test(word) ? vals : vals ? `${word} · ${vals}` : word;
         const ce = draw.querySelector('.cover-chip');
@@ -498,7 +518,7 @@ const coverCtl = {
     },
 
     mount(root) {
-        root.addEventListener('click', e => { const m = e.target.closest('[data-myact]'); if (m) return this.myAct(m); this.favClick(e, root); });
+        root.addEventListener('click', e => { const m = e.target.closest('[data-myact]'); if (m) return this.myAct(m); const s = e.target.closest('[data-slots]'); if (s) return this.slotsAct(s); this.favClick(e, root); });
         root.addEventListener('pointerdown', e => this.favDown(e));
         root.querySelectorAll('.cover-draw, .cover-slider').forEach(el => {
             el.addEventListener('pointerdown', ev => this.down(ev, el));
@@ -557,6 +577,10 @@ const coverCtl = {
         };
         const cancel = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', cancel); el.dataset.dragging = 'false'; el[dk] = null; a.swipe = null; this.kick(); };
         el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', cancel);
+    },
+    slotsAct(el) {
+        const id = parseInt(el.closest('.cover-ctl').dataset.shadeid, 10), sh = (somfy.shades || []).find(x => x.shadeId === id);
+        if (sh) this.send(sh, false, this.slotsOn(sh) ? 100 : 99);
     },
     send(sh, tilt, v) {
         const id = sh.shadeId;

@@ -36,6 +36,12 @@ static float curveFor(uint32_t midMs, int32_t useful) {
   return (lo + hi) / 2.0f;
 }
 
+// Reaction time included in a slack timed by hand, same value as SETUP_REACT_MS (72-setup.js).
+static const uint32_t SLOTS_REACT_MS = 300;
+// Fraction of useful travel <-> position, see SomfyShade::hasSlots().
+static float travelPos(float frac, bool slots) { return slots && frac > 0.98f ? 98.0f + (frac - 0.98f) * 50.0f : frac * 100.0f; }
+static float travelFrac(float pos, bool slots) { return slots && pos > 98.0f ? min(1.0f, 0.98f + (pos - 98.0f) / 50.0f) : pos / 100.0f; }
+
 void SomfyShade::checkMovement() {
   if(this->txHold) return;
   const uint32_t curTime = millis();
@@ -79,6 +85,7 @@ void SomfyShade::checkMovement() {
   // `upTime == 0` guards mean "no travel time configured" and stay on the raw values.
   const int32_t usefulDown = max((int32_t)1, downTime - slackDown);
   const int32_t usefulUp = max((int32_t)1, upTime - slackUp);
+  const bool slots = this->hasSlots();
   const int32_t usefulTiltUp = max((int32_t)1, tiltTimeUp - tiltDead);
   const int32_t usefulTiltDown = max((int32_t)1, tiltTimeDown - tiltDead);
   // Ascent mid-travel is timed from the bottom stop, so the leading slack is subtracted.
@@ -163,16 +170,20 @@ void SomfyShade::checkMovement() {
     else {
       // usefulDown, not downTime: the descent slack is at the END of travel, outside 0-100 %.
       // A 100 % target sends no My (see below), so the motor runs to its own stop.
-      int32_t msFrom0 = (int32_t)floor(curveTau(this->startPos/100, this->curveDown) * usefulDown);
+      // With slots, that slack is the 99-100 % range.
+      int32_t msFrom0 = (int32_t)floor(curveTau(travelFrac(this->startPos, slots), this->curveDown) * usefulDown);
+      if(slots && this->startPos > 99.0f) msFrom0 = usefulDown + (int32_t)((this->startPos - 99.0f) * slackDown);
 
       msFrom0 += (curTime - this->moveStart);
-      msFrom0 = min(usefulDown, msFrom0);
-      if(msFrom0 >= usefulDown) {
+      if(slots && msFrom0 >= usefulDown) {
+        this->p_currentPos(min(100.0f, 99.0f + (float)(msFrom0 - usefulDown) / (float)slackDown));
+      }
+      else if(msFrom0 >= usefulDown) {
         this->p_currentPos(100.0f);
       }
       else {
 
-        this->p_currentPos((min(max((float)0.0, curveFrac((float)msFrom0 / (float)usefulDown, this->curveDown)), (float)1.0)) * 100);
+        this->p_currentPos(travelPos(min(max((float)0.0, curveFrac((float)msFrom0 / (float)usefulDown, this->curveDown)), (float)1.0), slots));
         if(this->currentPos >= 100) {
           this->p_currentPos(100.0);
         }
@@ -211,17 +222,25 @@ void SomfyShade::checkMovement() {
       // Ascent slack is at the START of travel, inside 0-100 %, so the timer start is shifted
       // instead. It only exists from the bottom stop (exactly 100 %, where both branches clamp):
       // from any mid position the curtain is taut and moves at once.
-      if(this->startPos >= 100.0f) elapsed = max((int32_t)0, elapsed - slackUp);
+      // With slots it is the 100-99 % range, and may start part-way.
+      int32_t slackLeft = slots ? (int32_t)(max(0.0f, this->startPos - 99.0f) * slackUp) : this->startPos >= 100.0f ? slackUp : 0;
+      // Stopping there: too early leaves the slots a little less open, too late lifts the bottom.
+      if(slots && this->settingPos && this->target == 99.0f) slackLeft = max(slackLeft / 2, slackLeft - (int32_t)this->slotsLead);
+      const bool inSlack = slots && elapsed < slackLeft;
+      const float slackPos = inSlack ? 99.0f + (this->startPos - 99.0f) * (float)(slackLeft - elapsed) / (float)slackLeft : 0.0f;
+      elapsed = max((int32_t)0, elapsed - slackLeft);
+      const float startFrac = travelFrac(this->startPos, slots);
       // Without a curve, the linear expression (identical to the millisecond).
-      int32_t msFrom100 = this->curveUp == 0.0f ? usefulUp - (int32_t)floor((this->startPos/100) * usefulUp)
-                                                : (int32_t)floor(curveTau(1.0f - this->startPos/100, this->curveUp) * usefulUp);
+      int32_t msFrom100 = this->curveUp == 0.0f ? usefulUp - (int32_t)floor(startFrac * usefulUp)
+                                                : (int32_t)floor(curveTau(1.0f - startFrac, this->curveUp) * usefulUp);
       msFrom100 += elapsed;
       msFrom100 = min(usefulUp, msFrom100);
-      if(msFrom100 >= usefulUp) {
+      if(inSlack) this->p_currentPos(slackPos);
+      else if(msFrom100 >= usefulUp) {
         this->p_currentPos(0.0f);
       }
       else {
-        float fpos = ((float)1.0 - min(max((float)0.0, curveFrac((float)msFrom100 / (float)usefulUp, this->curveUp)), (float)1.0)) * 100;
+        float fpos = travelPos((float)1.0 - min(max((float)0.0, curveFrac((float)msFrom100 / (float)usefulUp, this->curveUp)), (float)1.0), slots);
         if(fpos <= 0.0) {
           this->p_currentPos(0.0f);
         }
@@ -828,7 +847,10 @@ void SomfyShade::moveToTarget(float pos, float tilt) {
       this->settingTiltPos = true;
     }
     this->txHold = true;
+    // The motor starts on the first frame, moveStart is taken after the last one.
+    const uint32_t txStart = millis();
     SomfyRemote::sendCommand(cmd, this->tiltType == tilt_types::euromode ? TILT_REPEATS : this->repeats);
+    this->slotsLead = millis() - txStart + SLOTS_REACT_MS;
     this->txHold = false;
   }
 }

@@ -23,7 +23,7 @@ const dashScene = {
     // device sheet: the cover spans the full height so that dragging lands right.
     paint(sh, W, H, o) {
         const k = this.kind(sh.shadeType), u = Math.min(1, H / 124);
-        const c = { sh, W, H, u, o, p: o.a.dpos, Hc: o.full ? H : H - 7 * u, id: this._n = (this._n || 0) + 1 };
+        const c = { sh, W, H, u, o, p: coverCtl.height(sh, o.a.dpos), Hc: o.full ? H : H - 7 * u, id: this._n = (this._n || 0) + 1 };
         return k === 'switch' ? this.sw(c) : k === 'gate' ? this.gate(c) : k === 'garage' ? this.garage(c)
             : k === 'awning' ? this.awning(c) : k === 'drapery' ? this.drape(c) : this.roller(c, k);
     },

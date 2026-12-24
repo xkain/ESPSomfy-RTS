@@ -4419,6 +4419,7 @@ class Somfy {
         if (dir !== 0) return tr((dir > 0) === (closed === 100) ? 'IS_CLOSING' : 'IS_OPENING');
         if (shade.position === closed) return tr('IS_CLOSED');
         if (shade.position === 100 - closed) return tr('IS_OPEN');
+        if (coverCtl.hasSlots(shade) && coverCtl.disp(shade) === 99) return tr('IS_SLOTS_OPEN');
         return `${shade.position} %`;
     }
     myBadgeText(shade) {

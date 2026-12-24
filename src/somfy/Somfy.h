@@ -300,6 +300,11 @@ class SomfyShade : public SomfyRemote {
     // they mean "no travel time configured", a different question.
     uint32_t usefulUpTime() const { return this->upTime > this->slackUp ? this->upTime - this->slackUp : 1; }
     uint32_t usefulDownTime() const { return this->downTime > this->slackDown ? this->downTime - this->slackDown : 1; }
+    // Both slacks timed on a roller shutter: 99 % = bottom landed with the slots open, 100 % = slats
+    // packed. The last 2 % of travel then map to 98-99 %, 0-98 % is unchanged.
+    bool hasSlots() const { return this->shadeType == shade_types::shutter && this->tiltType == tilt_types::none && this->slackUp > 0 && this->slackDown > 0; }
+    // How much earlier the My is sent when only opening the slots (see moveToTarget). Runtime only.
+    uint32_t slotsLead = 0;
     // Variable speed of a rolled-up curtain: time at which mid-travel is reached, measured from the
     // motor start (bottom stop for upMidTime, top for downMidTime). 0 = linear.
     uint32_t upMidTime = 0;
