@@ -1,5 +1,5 @@
 ---
-fr_source: c113b50c966b
+fr_source: f74ffe05499e
 ---
 
 # Getting started
@@ -7,6 +7,14 @@ fr_source: c113b50c966b
 From the first power-up to the first device that obeys, in about twenty minutes, up to the
 dashboard.
 This page sticks to the essentials; each step links to its detailed page.
+
+<figure style="width:100%;">
+  <iframe src="https://www.youtube-nocookie.com/embed/uEuXM2tpoa4?hl=en&amp;cc_load_policy=1&amp;cc_lang_pref=en" title="Video: getting started with ESPSomfy-RTS v3" loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen
+    style="display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:.4rem;"></iframe>
+  <figcaption>The same steps on video, from the access point to the first shutter (9 minutes, in French with
+  English subtitles).</figcaption>
+</figure>
 
 **Before you start**, you need:
 

@@ -4,6 +4,13 @@ Du premier allumage au premier équipement qui obéit, en une vingtaine de minut
 jusqu'au tableau de bord.
 Cette page va à l'essentiel ; chaque étape renvoie à sa page détaillée.
 
+<figure style="width:100%;">
+  <iframe src="https://www.youtube-nocookie.com/embed/uEuXM2tpoa4" title="Vidéo : premiers pas avec ESPSomfy-RTS v3" loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen
+    style="display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:.4rem;"></iframe>
+  <figcaption>Les mêmes étapes en vidéo, du point d'accès au premier volet (9 minutes).</figcaption>
+</figure>
+
 **Avant de commencer**, il vous faut :
 
 * l'appareil, avec le firmware installé (voir l'[installateur web](../tools/web-installer.md))
