@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "De har ännu inte tillämpats på styrenheten.",
     "SAVEBAR_EMPTY": "(tomt)",
     "WIFI_HIDDEN_NET": "+ Mitt nätverk syns inte (dolt nätverk)",
+    "WIFI_RESCAN_AP_NOTE": "En ny sökning kan bryta anslutningen i några sekunder. Anslut i så fall till enhetens Wi-Fi igen.",
     "PAIR_MODE_GUIDED": "Guidat läge",
     "PAIR_MODE_GUIDED_D": "Steg för steg",
     "PAIR_MODE_EXPERT": "Expertläge",

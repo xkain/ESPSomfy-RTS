@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Elles ne sont pas encore appliquées à l'appareil.",
     "SAVEBAR_EMPTY": "(vide)",
     "WIFI_HIDDEN_NET": "+ Mon réseau n’apparaît pas (réseau caché)",
+    "WIFI_RESCAN_AP_NOTE": "Chercher à nouveau peut couper la connexion quelques secondes. Si cela arrive, rejoignez de nouveau le Wi-Fi de l’appareil.",
     "PAIR_MODE_GUIDED": "Mode guidé",
     "PAIR_MODE_GUIDED_D": "Étape par étape",
     "PAIR_MODE_EXPERT": "Mode expert",

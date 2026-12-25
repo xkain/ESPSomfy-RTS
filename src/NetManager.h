@@ -87,6 +87,10 @@ public:
   void watchLink();
 
   bool openSoftAP();
+  // Lists the nearby networks BEFORE the AP opens: a scan takes the only radio off the AP channel
+  // for seconds and some clients leave. Returns true while it runs.
+  bool scanBeforeAP();
+  uint8_t preScan = 0; // 0 = not started, 1 = running, 2 = done
   bool connect(conn_types_t ctype);
   bool connectWiFi(const uint8_t *bssid = nullptr, const int32_t channel = -1);
   bool connectWired();

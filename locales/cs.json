@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Na jednotku zatím nebyly použity.",
     "SAVEBAR_EMPTY": "(prázdné)",
     "WIFI_HIDDEN_NET": "+ Moje síť není v seznamu (skrytá síť)",
+    "WIFI_RESCAN_AP_NOTE": "Nové hledání může na několik sekund přerušit spojení. V takovém případě se znovu připojte k Wi-Fi zařízení.",
     "PAIR_MODE_GUIDED": "Řízený režim",
     "PAIR_MODE_GUIDED_D": "Krok za krokem",
     "PAIR_MODE_EXPERT": "Expertní režim",

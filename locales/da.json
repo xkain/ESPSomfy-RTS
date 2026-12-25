@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "De er endnu ikke anvendt på controlleren.",
     "SAVEBAR_EMPTY": "(tom)",
     "WIFI_HIDDEN_NET": "+ Mit netværk vises ikke (skjult netværk)",
+    "WIFI_RESCAN_AP_NOTE": "En ny søgning kan afbryde forbindelsen i nogle sekunder. Hvis det sker, skal du oprette forbindelse til enhedens Wi-Fi igen.",
     "PAIR_MODE_GUIDED": "Guidet tilstand",
     "PAIR_MODE_GUIDED_D": "Trin for trin",
     "PAIR_MODE_EXPERT": "Eksperttilstand",

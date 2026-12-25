@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Még nincsenek alkalmazva a vezérlőn.",
     "SAVEBAR_EMPTY": "(üres)",
     "WIFI_HIDDEN_NET": "+ A hálózatom nem jelenik meg (rejtett hálózat)",
+    "WIFI_RESCAN_AP_NOTE": "Az újbóli keresés néhány másodpercre megszakíthatja a kapcsolatot. Ilyenkor csatlakozzon újra az eszköz Wi-Fi hálózatához.",
     "PAIR_MODE_GUIDED": "Irányított mód",
     "PAIR_MODE_GUIDED_D": "Lépésről lépésre",
     "PAIR_MODE_EXPERT": "Szakértői mód",

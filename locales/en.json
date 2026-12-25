@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "They are not applied to the controller yet.",
     "SAVEBAR_EMPTY": "(empty)",
     "WIFI_HIDDEN_NET": "+ My network is not listed (hidden network)",
+    "WIFI_RESCAN_AP_NOTE": "Searching again may drop the connection for a few seconds. If it does, join the device’s Wi-Fi again.",
     "PAIR_MODE_GUIDED": "Guided mode",
     "PAIR_MODE_GUIDED_D": "Step by step",
     "PAIR_MODE_EXPERT": "Expert mode",

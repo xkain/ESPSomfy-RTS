@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Nie zostały jeszcze zastosowane w sterowniku.",
     "SAVEBAR_EMPTY": "(puste)",
     "WIFI_HIDDEN_NET": "+ Mojej sieci nie ma na liście (sieć ukryta)",
+    "WIFI_RESCAN_AP_NOTE": "Ponowne wyszukiwanie może przerwać połączenie na kilka sekund. W takim przypadku połącz się ponownie z siecią Wi-Fi urządzenia.",
     "PAIR_MODE_GUIDED": "Tryb z przewodnikiem",
     "PAIR_MODE_GUIDED_D": "Krok po kroku",
     "PAIR_MODE_EXPERT": "Tryb eksperta",

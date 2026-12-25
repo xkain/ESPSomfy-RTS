@@ -592,8 +592,10 @@ bool NetManager::connect(conn_types_t ctype) {
   }
   else if(ctype == conn_types_t::ap || (!this->connected() && (int32_t)(millis() - this->disconnectTime) >= (int32_t)CONNECT_TIMEOUT)) {
     if(!this->softAPOpened && !this->openingSoftAP) {
+      if(ctype == conn_types_t::ap && this->scanBeforeAP()) return true;
       this->disconnectTime = millis();
       this->openSoftAP();
+      this->preScan = 0;
     }
     else if(this->softAPOpened && !this->openingSoftAP && 
       (ctype == conn_types_t::wifi && this->connType != conn_types_t::wifi && settings.WIFI.hidden)) {
@@ -654,6 +656,20 @@ bool NetManager::getStrongestAP(const char *ssid, uint8_t *bssid, int32_t *chann
   WiFi.scanDelete();
   this->unlockScan();
   return chan > 0;
+}
+bool NetManager::scanBeforeAP() {
+  if(this->preScan == 1 && WiFi.scanComplete() != WIFI_SCAN_RUNNING) this->preScan = 2;
+  if(this->preScan == 0) {
+    this->preScan = 2;
+    if(!this->lockScan(0)) return false;
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+    WiFi.enableSTA(true);
+    WiFi.setBandMode(WIFI_BAND_MODE_2G_ONLY);
+#endif
+    if(WiFi.scanNetworks(true, false, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY) == WIFI_SCAN_RUNNING) this->preScan = 1;
+    this->unlockScan();
+  }
+  return this->preScan == 1;
 }
 bool NetManager::openSoftAP() {
   if(this->softAPOpened || this->openingSoftAP) return true;

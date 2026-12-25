@@ -1010,12 +1010,18 @@ class WifiNear {
         this.onPick = onPick;
         this.nets = undefined;
     }
-    scan() {
+    // In AP mode the device answers with the list made before its AP opened; fresh asks for a new scan.
+    scan(fresh) {
         if (this.nets === null) return;
         this.nets = null;
         this.render();
-        getJSON('/scanaps', (err, aps) => {
+        this._load(fresh ? '/scanaps?fresh=1' : '/scanaps', isApMode ? 10 : 0);
+    }
+    // The scan may have dropped this client from the AP: the device keeps the list, ask again.
+    _load(url, tries) {
+        getJSON(url, (err, aps) => {
             if (err) logger.error('Wi-Fi scan failed:', err);
+            if (err && tries > 0) { setTimeout(() => this._load('/scanaps', tries - 1), 3000); return; }
             this.nets = err ? [] : wifi.groupAPs(aps);
             this.render();
         });
@@ -1026,14 +1032,14 @@ class WifiNear {
         box.onclick = (e) => {
             const b = e.target.closest('button');
             if (!b) return;
-            if (b.dataset.act === 'scan') this.scan();
+            if (b.dataset.act === 'scan') this.scan(true);
             else if (b.dataset.act === 'hidden') this.onPick('');
             else if (b.dataset.i) this.onPick(this.nets[parseInt(b.dataset.i, 10)].name);
             this.render();
         };
         const links = `<div class="wifi-near-links">
             <button type="button" class="wiz-link" data-act="hidden">${tr('WIFI_HIDDEN_NET')}</button>
-            <button type="button" class="wiz-link" data-act="scan">${tr('BT_RESCAN')}</button></div>`;
+            <button type="button" class="wiz-link" data-act="scan">${tr('BT_RESCAN')}</button></div>${isApMode ? `<p class="gen-tile-desc">${tr('WIFI_RESCAN_AP_NOTE')}</p>` : ''}`;
         if (this.nets === undefined) {
             box.innerHTML = `<p class="gen-tile-desc">${tr('CONNEXION_NEAR_IDLE')}</p>
             <button type="button" class="gen-btn gen-btn-primary" data-act="scan"><svg><use href="#svg-search"></use></svg><span>${tr('CONNEXION_FIND_WIFI')}</span></button>`;

@@ -54,13 +54,18 @@ namespace WebNetwork {
     // non-blocking mode (see NetManager::lockScan).
     net.lockScan();
 
-    if(net.softAPOpened) WiFi.disconnect(false);
+    // In AP mode, serve the list kept since scanBeforeAP() or the last scan: a live scan can drop
+    // the very client asking for it. With a known SSID, loop() overwrites the results: always live.
+    const bool keep = net.softAPOpened && net.preferredConnType() == conn_types_t::ap;
+    int16_t n = keep && !request->hasParam("fresh") ? WiFi.scanComplete() : WIFI_SCAN_FAILED;
+    const bool live = n < 0;
+    if(live && net.softAPOpened) WiFi.disconnect(false);
     // Explicit per-channel time, equal to the Arduino default: shortening it SLOWS this route down
     // (see WIFI_SCAN_MS_PER_CHAN_INVENTORY in NetManager.h). The open problem is that the scan
     // freezes the whole HTTP service while it runs (2.92 s measured for a concurrent request).
-    int16_t n = WiFi.scanNetworks(false, true, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY);
+    if(live) n = WiFi.scanNetworks(false, true, false, WIFI_SCAN_MS_PER_CHAN_INVENTORY);
 
-    DBG_PRINT("Scanned ");
+    DBG_PRINT(live ? "Scanned " : "Listed ");
     DBG_PRINT(n);
     DBG_PRINTLN(" networks");
     JsonAsyncResponse resp;
@@ -88,8 +93,9 @@ namespace WebNetwork {
     resp.endObject();
     resp.endResponse();
     // Free the results so the next /scanaps runs a fresh scan. Still under the lock: a concurrent
-    // request must not read these results after they are freed.
-    WiFi.scanDelete();
+    // request must not read these results after they are freed. Kept in AP mode: a client dropped by
+    // the scan reads them once it is back.
+    if(!keep) WiFi.scanDelete();
     net.unlockScan();
     // async_tcp stack watermark: probably the deepest path of that task (WiFi.scanNetworks() goes
     // down the Wi-Fi stack). See ConfigSettings::reportAsyncTcpStackLow() and

@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Aún no se han aplicado al dispositivo.",
     "SAVEBAR_EMPTY": "(vacío)",
     "WIFI_HIDDEN_NET": "+ Mi red no aparece (red oculta)",
+    "WIFI_RESCAN_AP_NOTE": "Buscar de nuevo puede cortar la conexión unos segundos. Si ocurre, vuelva a conectarse al Wi-Fi del dispositivo.",
     "PAIR_MODE_GUIDED": "Modo guiado",
     "PAIR_MODE_GUIDED_D": "Paso a paso",
     "PAIR_MODE_EXPERT": "Modo experto",

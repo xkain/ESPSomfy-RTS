@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Sie sind noch nicht auf das Gerät angewendet.",
     "SAVEBAR_EMPTY": "(leer)",
     "WIFI_HIDDEN_NET": "+ Mein Netzwerk wird nicht angezeigt (verstecktes Netzwerk)",
+    "WIFI_RESCAN_AP_NOTE": "Eine neue Suche kann die Verbindung für einige Sekunden unterbrechen. Verbinden Sie sich in diesem Fall erneut mit dem WLAN des Geräts.",
     "PAIR_MODE_GUIDED": "Geführter Modus",
     "PAIR_MODE_GUIDED_D": "Schritt für Schritt",
     "PAIR_MODE_EXPERT": "Expertenmodus",

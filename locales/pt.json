@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Ainda não foram aplicadas ao controlador.",
     "SAVEBAR_EMPTY": "(vazio)",
     "WIFI_HIDDEN_NET": "+ A minha rede não aparece (rede oculta)",
+    "WIFI_RESCAN_AP_NOTE": "Procurar novamente pode interromper a ligação durante alguns segundos. Se acontecer, volte a ligar-se ao Wi-Fi do dispositivo.",
     "PAIR_MODE_GUIDED": "Modo guiado",
     "PAIR_MODE_GUIDED_D": "Passo a passo",
     "PAIR_MODE_EXPERT": "Modo avançado",

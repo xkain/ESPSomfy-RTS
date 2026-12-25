@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Ze zijn nog niet op de controller toegepast.",
     "SAVEBAR_EMPTY": "(leeg)",
     "WIFI_HIDDEN_NET": "+ Mijn netwerk staat er niet bij (verborgen netwerk)",
+    "WIFI_RESCAN_AP_NOTE": "Opnieuw zoeken kan de verbinding enkele seconden onderbreken. Maak in dat geval opnieuw verbinding met de wifi van het apparaat.",
     "PAIR_MODE_GUIDED": "Begeleide modus",
     "PAIR_MODE_GUIDED_D": "Stap voor stap",
     "PAIR_MODE_EXPERT": "Expertmodus",

@@ -1980,6 +1980,7 @@
     "SAVEBAR_PENDING_DESC": "Henüz denetleyiciye uygulanmadılar.",
     "SAVEBAR_EMPTY": "(boş)",
     "WIFI_HIDDEN_NET": "+ Ağım görünmüyor (gizli ağ)",
+    "WIFI_RESCAN_AP_NOTE": "Yeniden arama, bağlantıyı birkaç saniye kesebilir. Bu durumda cihazın Wi-Fi ağına yeniden bağlanın.",
     "PAIR_MODE_GUIDED": "Rehberli mod",
     "PAIR_MODE_GUIDED_D": "Adım adım",
     "PAIR_MODE_EXPERT": "Uzman modu",
