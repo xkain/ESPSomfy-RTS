@@ -294,13 +294,15 @@ void SomfyShade::publishDisco() {
   if(devClass) {
     obj["device_class"] = devClass;
     // An awning extends towards 100: its "open" is the reverse of the other types.
-    bool inv = this->flipPosition != (this->shadeType == shade_types::awning);
-    obj["payload_close"] = inv ? "-1" : "1";
-    obj["payload_open"] = inv ? "1" : "-1";
+    // flipPosition only changes the reported position, never the direction.
+    const bool awning = this->shadeType == shade_types::awning;
+    const bool inv = this->flipPosition != awning;
+    obj["payload_close"] = awning ? "-1" : "1";
+    obj["payload_open"] = awning ? "1" : "-1";
     obj["position_open"] = inv ? 100 : 0;
     obj["position_closed"] = inv ? 0 : 100;
-    obj["state_closing"] = inv ? "-1" : "1";
-    obj["state_opening"] = inv ? "1" : "-1";
+    obj["state_closing"] = awning ? "-1" : "1";
+    obj["state_opening"] = awning ? "1" : "-1";
   }
   if(this->shadeType != shade_types::drycontact && this->shadeType != shade_types::drycontact2) {
     if(this->tiltType != tilt_types::tiltonly) {

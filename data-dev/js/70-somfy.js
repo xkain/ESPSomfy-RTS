@@ -4277,7 +4277,7 @@ class Somfy {
     dashArrow(shade) {
         const d = parseInt(shade.direction, 10) || 0;
         if (d === 0) return '';
-        return (d > 0) !== !!shade.flipPosition ? 'down' : 'up';
+        return d > 0 ? 'down' : 'up';
     }
     dashChipHtml(shade) {
         const type = this.shadeTypeOf(shade), dry = this.dryContactShadeTypes.includes(type);
@@ -4416,7 +4416,7 @@ class Somfy {
         if (this.dryContactShadeTypes.includes(type)) return this.shadeStateLabel(shade.position, shade.flipPosition, this.shadeVocabOf(shade));
         const closed = this.closedPosition(type, shade.flipPosition);
         const dir = parseInt(shade.direction, 10) || 0;
-        if (dir !== 0) return tr((dir > 0) === (closed === 100) ? 'IS_CLOSING' : 'IS_OPENING');
+        if (dir !== 0) return tr((dir > 0) === (this.closedPosition(type, false) === 100) ? 'IS_CLOSING' : 'IS_OPENING');
         if (shade.position === closed) return tr('IS_CLOSED');
         if (shade.position === 100 - closed) return tr('IS_OPEN');
         if (coverCtl.hasSlots(shade) && coverCtl.disp(shade) === 99) return tr('IS_SLOTS_OPEN');
