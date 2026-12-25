@@ -6516,7 +6516,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-cmd[data-cmd] { min-width: 64px; }
 .ed-cmds-aux { display: flex; flex: 1 1 100%; gap: 10px; }
 .ed-cmds-aux > .ed-cmd, .ed-cmds-aux > .ed-cmd:hover { flex: 1 1 0; }
-.ed-tilt-btn[aria-pressed="true"], .ed-tilt-btn[aria-pressed="true"]:hover { background: var(--on-fill); color: var(--on-fill-text); }
+.ed-cmds-aux > .ed-cmd[aria-pressed="true"], .ed-cmds-aux > .ed-cmd[aria-pressed="true"]:hover { background: var(--on-fill); color: var(--on-fill-text); }
 .ed-tilt-btn svg, .ed-cmd .ed-slat { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ed-slat, .ed-cmds-row[data-tmode="tilt"] svg:has(+ .ed-slat) { display: none; }
 .ed-cmds-row[data-tmode="tilt"] .ed-slat { display: block; }

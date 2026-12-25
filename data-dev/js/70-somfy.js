@@ -2377,6 +2377,9 @@ class Somfy {
         if (proto < 8) add(tr('DEVICE_ID'), String(shade.remoteAddress));
         if (setup) add(setup.titleFor(shade, 'dir'), setup.valueFor(shade, 'dir'));
         if (st.lift && tt !== 3 && shade.upTime > 0) add(setup ? setup.titleFor(shade, 'cal') : '', `${sec(shade.upTime)} / ${sec(shade.downTime)}`);
+        const pair = (key, a, b) => { if (st.lift && tt !== 3 && (a || b)) add(tr(key), `${a ? sec(a) : '–'} / ${b ? sec(b) : '–'}`); };
+        pair('SETUP_DEADTIME', shade.slackUp, shade.slackDown);
+        pair('SETUP_MID_TIME', shade.upMidTime, shade.downMidTime);
         if (tt > 0 && shade.tiltTimeUp > 0) add(setup ? setup.titleFor(shade, 'tilt') : '', `${sec(shade.tiltTimeUp)} / ${sec(shade.tiltTimeDown)}`);
         if (this.shadeTypeSupportsMy(type) && setup) {
             const my = shade.myPos >= 0 ? setup.t(shade.simMy ? 'SETUP_S_MY_SIM' : 'SETUP_S_MY', { pos: shade.myPos }) + (tt && shade.myTiltPos >= 0 ? ` · ${setup.t('SETUP_S_MY_TILT', { tilt: shade.myTiltPos })}` : '') : tr('CARD_MY_NONE');
@@ -4321,19 +4324,23 @@ class Somfy {
         if (!fx) return;
         if (!W || !H) { if (!again) requestAnimationFrame(() => this.dashDrawArt(art, shade, 1)); return; }
         const a = (this.shades || []).includes(shade) && coverCtl.anim[shade.shadeId];
-        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: a ? a.dpos : coverCtl.disp(shade), cmp: a ? a.cmp : undefined, wv: 0, ph: 0 }, slats: shade.tiltType ? (a ? a.dtilt : shade.tiltPosition) : 0 })}</svg>`;
+        fx.outerHTML = `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${dashScene.paint(shade, W, H, { a: { dpos: a ? a.dpos : coverCtl.disp(shade), cmp: a ? a.cmp : +(coverCtl.disp(shade) >= 100), wv: 0, ph: 0 }, slats: shade.tiltType ? (a ? a.dtilt : shade.tiltPosition) : 0 })}</svg>`;
     }
     drawLiveArts(sh) {
         const id = sh.shadeId;
         document.querySelectorAll(`.somfyShadeCtl.dcard[data-shadeid="${id}"] :is(.dcard-art, .cc-art), .gc-art[data-shadeid="${id}"], .card-sheet[data-groupid] .sheet-mem[data-shadeid="${id}"] .sheet-mem-art`).forEach(art => this.dashDrawArt(art, sh));
+        if (get('artShade')?._box?.width && get('spanShadeId').innerText == id) this.drawShadeHeroArt();
     }
-    drawShadeHeroArt() {
+    drawShadeHeroArt(box) {
         const g = get, art = g('artShade'), id = parseInt(g('spanShadeId').innerText, 10);
         if (!art) return;
-        const shade = { position: 0, ...(this.shades || []).find(s => s.shadeId === id), shadeType: parseInt(g('selShadeType').value, 10), tiltType: parseInt(g('selTiltType').value, 10) };
-        art.className = 'dcard-art' + dashScene.tileArtClass(shade.shadeType);
-        art.innerHTML = dashScene.tileArt(shade, shade.flipPosition ? 100 - shade.position : shade.position);
-        this.dashDrawArt(art, shade);
+        const sh = (this.shades || []).find(s => s.shadeId === id);
+        const shadeType = parseInt(g('selShadeType').value, 10), tiltType = parseInt(g('selTiltType').value, 10);
+        const cls = 'dcard-art' + dashScene.tileArtClass(shadeType);
+        if (art.className !== cls) art.className = cls;
+        if (!art.firstChild) art.innerHTML = dashScene.tileArt();
+        const saved = sh && sh.shadeType === shadeType && (sh.tiltType || 0) === tiltType;
+        this.dashDrawArt(art, saved ? sh : { position: 0, ...sh, shadeType, tiltType }, 0, box);
     }
     edShadeCmd(cmd) {
         const id = parseInt(get('spanShadeId').innerText, 10);
@@ -4344,6 +4351,16 @@ class Somfy {
         const row = get('divshowSomfyButtons'), tilt = on ?? row.dataset.tmode !== 'tilt';
         row.dataset.tmode = tilt ? 'tilt' : 'pos';
         get('btnShadeTiltMode').setAttribute('aria-pressed', tilt);
+    }
+    edSlots() {
+        const sh = this._edSlots;
+        if (sh) this.sendCommand(sh.shadeId, coverCtl.real(sh, coverCtl.slotsOn(sh) ? 100 : 99));
+    }
+    // The state event carries no slack times: they come from the record as saved.
+    edPaintSlots(shade) {
+        const btn = get('btnShadeSlots'), sh = this._edSlots = shade ? Object.assign({}, this._shdData, shade) : null;
+        btn.hidden = !sh || !coverCtl.hasSlots(sh) || get('selShadeType').value !== '4' || get('selTiltType').value !== '0';
+        btn.setAttribute('aria-pressed', !btn.hidden && coverCtl.slotsOn(sh));
     }
     dashTiltMode(shadeId) {
         const card = document.querySelector(`#divShadeControls .dcard[data-shadeid="${shadeId}"]`);
@@ -5002,6 +5019,7 @@ class Somfy {
         const flip = curTilt > 0 && curTilt !== 3;
         g('btnShadeTiltMode').hidden = !flip;
         if (!flip) this.edTiltMode(false);
+        this.edPaintSlots(this._edSlots);
         const disp = (id, cond, d = 'flex') => {
             const e = g(id);
             if (e) e.style.display = cond ? d : 'none';
@@ -5147,7 +5165,7 @@ class Somfy {
         this._shdTabs = bindGenTabs({ tabs: 'shdTabs', panels: 'shdPanels', pager: 'shdPager', prev: 'btnShdPrev', next: 'btnShdNext', route: 'divSomfyMotors', editor: true });
         ['input', 'change'].forEach(evt => page.addEventListener(evt, () => setTimeout(() => this.updateShadeDirty(), 0)));
         this._shdSaveBar = new SaveBar(page, { onSave: () => this.saveShade(), onRevert: () => this.revertShade() });
-        new ResizeObserver(() => this.drawShadeHeroArt()).observe(get('artShade'));
+        new ResizeObserver(l => this.drawShadeHeroArt(l[0].contentRect)).observe(get('artShade'));
     }
     _dirtyDiffs(page, LB, loaded, skip) {
         const now = ui.fromElement(page), diffs = [];
@@ -5229,7 +5247,8 @@ class Somfy {
     renderShadeHeroState(shade) {
         const el = get('somfyHeaderState');
         if (!el) return;
-        const pos = shade && shade.tiltType !== 3 ? this.shadeStateText(shade) : '';
+        this.edPaintSlots(shade);
+        const pos = shade && shade.tiltType !== 3 ? this.shadeStateText(this._edSlots) : '';
         const tilt = shade?.tiltType > 0 ? `<span title="${tr('SETUP_T_TILT')}">${shade.tiltPosition} %</span>` : '';
         el.innerHTML = pos && tilt ? `${pos}<i class="ed-state-sep"></i>${tilt}` : pos || tilt;
     }

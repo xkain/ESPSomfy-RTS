@@ -1335,6 +1335,7 @@
                                             <button type="button" class="ed-cmd animScale" data-cmd="toggle" tr="VR_TOGGLE" title="" onclick="somfy.sendCommand(parseInt(document.getElementById('spanShadeId').innerText, 10), 'toggle');"><svg><use href="#svg-toggle"></use></svg></button>
                                             <span class="ed-cmds-aux">
                                                 <button type="button" id="btnShadeTiltMode" class="ed-cmd ed-tilt-btn animScale" aria-pressed="false" tr="SETUP_T_TILT" title="" hidden onclick="somfy.edTiltMode();"><svg viewBox="0 0 24 24"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></button>
+                                                <button type="button" id="btnShadeSlots" class="ed-cmd ed-slots-btn animScale" aria-pressed="false" tr="VR_SLOTS" title="" hidden onclick="somfy.edSlots();"><svg><use href="#svg-slots"></use></svg></button>
                                                 <button type="button" class="ed-cmd animScale" tr="SUBTAB_VIRTUAL_REMOTE_S" title="" onclick="somfy.openVirtualRemote('shade', parseInt(document.getElementById('spanShadeId').innerText, 10));"><svg><use href="#svg-remote"></use></svg></button>
                                             </span>
                                         </div>
@@ -3131,6 +3132,9 @@
         </symbol>
         <symbol id="svg-trash" viewBox="0 0 24 24">
             <path fill="currentColor" d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z" />
+        </symbol>
+        <symbol id="svg-slots" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 5v14h14V5z"/><circle cx="8" cy="9" r="1.35"/><circle cx="12" cy="9" r="1.35"/><circle cx="16" cy="9" r="1.35"/><circle cx="8" cy="15" r="1.35"/><circle cx="12" cy="15" r="1.35"/><circle cx="16" cy="15" r="1.35"/>
         </symbol>
         <symbol id="svg-sun" viewBox="0 0 24 24">
             <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.12" transform="translate(12 12) scale(1.35) translate(-12 -12)">
