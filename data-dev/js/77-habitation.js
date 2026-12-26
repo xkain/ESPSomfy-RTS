@@ -156,7 +156,8 @@ const habitation = {
         const pills = !ms.length
             ? `<span class="hab-gp-text">${tr('HAB_COMMANDS_NONE')}</span><span class="dord-badge hab-gpill is-more" role="button" tabindex="0" data-members="${g.groupId}"><svg><use href="#svg-add"></use></svg><span>${tr('HAB_CHOOSE_MEMBERS')}</span></span>`
             : `<span class="hab-gp-text">${tr('HAB_COMMANDS')}</span>${ms.slice(0, 6).map(s => `<span class="dord-badge hab-gpill" role="button" tabindex="0" data-find="${s.shadeId}" data-from="${g.groupId}"><svg><use href="#${this.icon(s)}"></use></svg><span>${escHtml(s.name)}</span></span>`).join('')}${ms.length > 6 ? `<span class="dord-badge hab-gpill is-more" role="button" tabindex="0" data-open="group:${g.groupId}"><span>+${ms.length - 6}</span></span>` : ''}`;
-        return this.node('group', g.groupId, g.name, 'svg-group', where + pills, { pills: true, cat: 'groupe' });
+        const type = `<span class="hab-gp-text hab-gp-type"><svg><use href="#${groupSetup.typeIcon(g)}"></use></svg>${groupSetup.typeName(g)} ·</span>`;
+        return this.node('group', g.groupId, g.name, 'svg-group', type + where + pills, { pills: true, cat: 'groupe' });
     },
     roomRow(r, m) {
         const meta = tr('LIST_ROOM_STATS').replace('{S}', m.shades.filter(s => s.roomId === r.roomId).length).replace('{G}', m.groups.filter(g => g.roomId === r.roomId).length);
@@ -262,7 +263,7 @@ const habitation = {
     // Same refusals as /deleteShade and the single group deletion.
     delLock(o) {
         if (this.kind === 'shade') return o.inGroup ? tr('HAB_DEL_IN_GROUP') : '';
-        const n = this.kind === 'group' ? (o.linkedShades || []).length : 0;
+        const n = this.kind === 'group' && !groupSetup.isFree(o) ? (o.linkedShades || []).length : 0;
         return n ? tr('HAB_DEL_GROUP_PAIRED').replace('{n}', n) : '';
     },
     delFoot() {
@@ -284,6 +285,8 @@ const habitation = {
             const cons = sch ? [tr('PROMPT_DELETE_TARGETS_SCHEDULES').replace('{n}', sch)] : [];
             if (kind === 'shade') {
                 if (scn) cons.push(tr('PROMPT_DELETE_SHADES_SCENES').replace('{n}', scn));
+                const grp = (somfy.groups || []).filter(g => (g.linkedShades || []).some(x => ids.includes(x.shadeId))).length;
+                if (grp) cons.push(tr('PROMPT_DELETE_SHADES_GROUPS').replace('{n}', grp));
                 const paired = objs.filter(o => o.paired).length;
                 if (paired) cons.push(tr('PROMPT_DELETE_DEVICES_PAIRED').replace('{n}', paired).replace('{total}', n));
             }

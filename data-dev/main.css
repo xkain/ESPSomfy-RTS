@@ -6530,6 +6530,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-slat, .ed-cmds-row[data-tmode="tilt"] svg:has(+ .ed-slat) { display: none; }
 .ed-cmds-row[data-tmode="tilt"] .ed-slat { display: block; }
 #divSomfyGroupButtons.disabled { opacity: .5; pointer-events: none; }
+.ed-page.grp-free .grp-radio { display: none; }
 .ed-page.ed-new :is(#blocPairGroup, #blocShadeCmds, .gen-tabs, #grpPanels > [data-tab="1"], #grpPanels > [data-tab="2"], #scnPanels > [data-tab="2"], #shdPanels > :is([data-tab="1"], [data-tab="3"]), #shdSummaryTile, #grpDangerTile, #grpRcRow) { display: none; }
 /* Blank sheet: protocol and ID, kept in Settings, are still needed to create. Both tabs become
    display: contents so Communication joins the General grid. */
@@ -6910,6 +6911,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 /* Group: "Command:" then one pill per member; the touch area exceeds the drawing. */
 .hab-node-text small.is-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; white-space: normal; overflow: visible; }
 .hab-gp-text { margin-right: 2px; }
+.hab-gp-type { display: inline-flex; align-items: center; gap: 4px; }
+.hab-gp-type svg { width: 13px; height: 13px; }
 .hab-gpill { position: relative; height: 24px; gap: 4px; padding: 0 8px 0 6px; font-size: .92em; cursor: pointer; }
 .hab-gpill::after { content: ''; position: absolute; inset: -7px -2px; }
 .hab-gpill svg { width: 11px; height: 11px; }

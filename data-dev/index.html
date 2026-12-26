@@ -1685,7 +1685,7 @@
                                         <button type="button" class="ed-cmd animScale" tr="SUBTAB_VIRTUAL_REMOTE_S" title="" onclick="somfy.openVirtualRemote('group', parseInt(document.getElementById('spanGroupId').innerText, 10));"><svg><use href="#svg-remote"></use></svg></button>
                                     </div>
                                 </div>
-                                <div class="hero-data" data-mobile="hide"><div class="hero-chips"><span class="gen-chip"><svg><use href="#svg-navRoom"></use></svg><span id="grpChipRoom"></span></span><span class="gen-chip"><svg><use href="#svg-protocol"></use></svg><span id="grpChipRadio"></span></span></div></div>
+                                <div class="hero-data" data-mobile="hide"><div class="hero-chips"><span class="gen-chip"><svg><use href="#svg-navRoom"></use></svg><span id="grpChipRoom"></span></span><span class="gen-chip"><svg><use id="grpChipTypeIcon" href="#svg-link"></use></svg><span id="grpChipType"></span></span><span class="gen-chip grp-radio"><svg><use href="#svg-protocol"></use></svg><span id="grpChipRadio"></span></span></div></div>
                             </section>
                             <div class="gen-body">
                                 <nav id="grpTabs" class="gen-tabs" role="tablist">
@@ -1720,7 +1720,7 @@
                                                 </span>
                                             </div>
                                         </div>
-                                        <div class="gen-tile">
+                                        <div class="gen-tile grp-radio">
                                             <h3 class="gen-tile-title" data-ref="14.2"><span tr="TILE_BEHAVIOUR"></span></h3>
                                             <div class="gen-row dirty-target">
                                                 <span class="gen-row-text"><b tr="DEVICE_FLIP_COMMANDS"></b><span tr="FLIP_COMMAND_DESC"></span></span>
@@ -1751,7 +1751,7 @@
                                                 </span>
                                             </div>
                                         </div>
-                                        <div class="gen-tile">
+                                        <div class="gen-tile grp-radio">
                                             <h3 class="gen-tile-title" data-ref="14.3"><span tr="COMMUNICATION"></span></h3>
                                             <div class="gen-field-pair">
                                                 <div class="gen-field">
@@ -1778,21 +1778,21 @@
                                         </div>
                                         <div id="grpDangerTile" class="gen-tile gen-tile-danger">
                                             <h3 class="gen-tile-title" data-ref="14.4"><span tr="TILE_DANGER"></span></h3>
-                                            <div class="gen-field">
+                                            <div class="gen-field grp-radio">
                                                 <label class="gen-field-label" for="fldGroupRollingCode" tr="ROLLING_CODE"></label>
                                                 <div class="ed-roll">
                                                     <div class="gen-input-box"><input id="fldGroupRollingCode" class="gen-input" type="number" min="0" max="65535" oninput="get('btnGroupRollingCode').disabled = this.value === '';"></div>
                                                     <button type="button" id="btnGroupRollingCode" class="gen-btn gen-btn-danger" disabled onclick="somfy.askRollingCode('group');" tr="ROLLING_SET"></button>
                                                 </div>
                                             </div>
-                                            <p class="gen-tile-desc"><span tr="ROLLING_LAST"></span> <b id="spanGroupRollingCode" class="ed-mono"></b>. <span tr="ROLLING_DESC"></span></p>
-                                            <p class="gen-tile-desc" tr="GROUP_DELETE_DESC"></p>
+                                            <p class="gen-tile-desc grp-radio"><span tr="ROLLING_LAST"></span> <b id="spanGroupRollingCode" class="ed-mono"></b>. <span tr="ROLLING_DESC"></span></p>
+                                            <p class="gen-tile-desc"><span tr="GROUP_DELETE_DESC"></span> <span class="grp-radio" tr="GROUP_DELETE_FIRST"></span></p>
                                             <button type="button" class="gen-btn gen-btn-danger" onclick="somfy.deleteGroup(parseInt(document.getElementById('spanGroupId').innerText, 10));"><svg><use href="#svg-trash"></use></svg><span tr="GROUP_DELETE_BTN"></span></button>
                                         </div>
                                     </div>
                                     <div class="gen-grid ed-wide" role="tabpanel" data-tab="1" hidden>
                                         <div id="gpMembersBlock" class="ed-section">
-                                            <p class="ed-tip"><svg><use href="#svg-info"></use></svg><span tr="GROUP_MEMBERS_TIP"></span></p>
+                                            <p class="ed-tip grp-radio"><svg><use href="#svg-info"></use></svg><span tr="GROUP_MEMBERS_TIP"></span></p>
                                             <div id="divGroupMembers" class="cfg-tiles"></div>
                                         </div>
                                     </div>
@@ -2949,6 +2949,13 @@
         </symbol>
 
         <!-- SOMFY > GROUPS -->
+        <!-- Akar Icons (MIT) link-chain; svg-unlink is derived from it. -->
+        <symbol id="svg-link" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.544 10.456a4.37 4.37 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177M10.456 13.544a4.37 4.37 0 0 0 6.176 0l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177L12 5.823"/>
+        </symbol>
+        <symbol id="svg-unlink" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7.368 10.456l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177l3.088-3.089M16.632 13.544l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177l-3.088 3.089M8 2.5v2.5M2.5 8h2.5M16 19v2.5M19 16h2.5"/>
+        </symbol>
         <symbol id="svg-group" viewBox="0 0 24 24">
             <path fill="currentColor" opacity=".2" d="M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm10 0a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm10 0a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 16a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm13.5-1v6M15 17.5l2.5-2.5 2.5 2.5"/>

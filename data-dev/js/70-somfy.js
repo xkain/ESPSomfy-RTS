@@ -62,6 +62,7 @@ class Somfy {
     // declares the same to Home Assistant (position_open = 100, position_closed = 0 for awnings only):
     // keep both lists in sync or the dashboard and HA contradict each other.
     awningShadeTypes = [3];
+    gateShadeTypes = [5, 6, 11, 12, 13, 14, 15, 16];
     // requestAnimationFrame token that coalesces column summary refreshes (queueColumnSummary).
     _summaryRaf = null;
     // Word pairs for a switch state, indexed by switch_vocab_t (Somfy.h), order [on, off] as in the
@@ -4597,7 +4598,7 @@ class Somfy {
     groupSheetOptionsHtml(group) {
         const id = group.groupId, edit = (t) => `somfy.closeCardSheet(); somfy.openCardEditor('group', ${id}, ${t});`, row = this.sheetStateRowHtml;
         return `<div class="sheet-acts is-one">${this.sheetActHtml(`somfy.closeCardSheet(); somfy.openVirtualRemote('group', ${id});`, 'svg-remote', 'SUBTAB_VIRTUAL_REMOTE_S')}</div>
-        <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${row(tr('NAME_AND_ROOM'), this.sheetRoomName(group), edit(0))}${row(tr('SUBTAB_DEVICES'), String((group.linkedShades || []).length), edit(1))}${row(tr('PROTOCOL'), `${escHtml(this.frameProtoLabel(group.proto))} · ${group.bitLength} bits`, edit(0))}${this.sheetConfirmRowHtml('group', id)}</div></div>
+        <div class="card-block"><div class="card-block-head"><span>${tr('CARD_INFO')}</span></div><div class="sheet-state">${row(tr('NAME_AND_ROOM'), this.sheetRoomName(group), edit(0))}${row(tr('SUBTAB_DEVICES'), String((group.linkedShades || []).length), edit(1))}${row(tr('DEVICE_TYPE'), groupSetup.typeName(group))}${groupSetup.isFree(group) ? '' : row(tr('PROTOCOL'), `${escHtml(this.frameProtoLabel(group.proto))} · ${group.bitLength} bits`, edit(0))}${this.sheetConfirmRowHtml('group', id)}</div></div>
         ${this.cardSchedulesHtml('group', id)}`;
     }
     groupSheetMembersHtml(group) {
@@ -5475,6 +5476,8 @@ class Somfy {
                     const sceneCount = (this.scenes || []).filter(sc => sc.steps.some(st => st.shadeId === shadeId)).length;
                     const cons = scheduleCount > 0 ? [tr('PROMPT_DELETE_TARGET_SCHEDULES').replace('{n}', scheduleCount)] : [];
                     if (sceneCount > 0) cons.push(tr('PROMPT_DELETE_SHADE_SCENES').replace('{n}', sceneCount));
+                    const groupCount = (this.groups || []).filter(g => (g.linkedShades || []).some(x => x.shadeId === shadeId)).length;
+                    if (groupCount > 0) cons.push(tr('PROMPT_DELETE_SHADE_GROUPS').replace('{n}', groupCount));
                     cons.push(tr('PROMPT_DELETE_DEVICE_WARNING'));
                     if (!await ui.confirm({ level: 'danger', icon: 'svg-trash', title: tr('PROMPT_DELETE_NAMED').replace('{name}', shade.name),
                         desc: `<p>${tr('PROMPT_IRREVERSIBLE')}</p>`, cons, confirm: tr('BT_DELETE_DEVICE') })) return;
@@ -5617,7 +5620,7 @@ class Somfy {
         const key = (cmd, label, inner, cls = '') => `<button type="button" class="cmd-button dcard-kb${cls}" data-cmd="${cmd}" data-groupid="${id}" aria-label="${label}">${inner}</button>`;
         return `<div class="somfyGroupCtl gcard" style="${visible ? '' : 'display:none'}" data-groupid="${id}" data-roomid="${group.roomId}" data-remoteaddress="${group.remoteAddress}">
             <div class="gcard-head">
-            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('group', ${id});"><span class="groupctl-name">${escHtml(group.name)}${this.ccSunHtml(`data-groupid="${id}" data-on="${sunOn}"`, group.sunSensor)}</span><span class="groupctl-open gcard-sum">${summary}</span>${members.length ? `<span class="gc-seg">${'<i></i>'.repeat(members.length)}</span>` : ''}</button>
+            <button type="button" class="gcard-name" onclick="somfy.openCardSheet('group', ${id});"><span class="groupctl-name">${escHtml(group.name)}${groupSetup.isFree(group) ? '' : `<svg class="gc-link" role="img" aria-label="${escAttr(tr('GROUP_PAIRED'))}"><title>${tr('GROUP_PAIRED')}</title><use href="#svg-link"></use></svg>`}${this.ccSunHtml(`data-groupid="${id}" data-on="${sunOn}"`, group.sunSensor)}</span><span class="groupctl-open gcard-sum">${summary}</span>${members.length ? `<span class="gc-seg">${'<i></i>'.repeat(members.length)}</span>` : ''}</button>
             ${members.length ? `<span class="gc-pile">${members.slice(0, 4).map(m => `<span class="gc-art" data-shadeid="${m.shadeId}">${dashScene.tileArt()}</span>`).join('')}${members.length > 4 ? `<i class="gc-more">+${members.length - 4}</i>` : ''}</span>` : ''}
             <button type="button" class="cmd-button button-sunflag dcard-sun-btn" data-cmd="sunflag" data-groupid="${id}" data-on="${sunOn}" title="${tr('VR_SUN_FLAG')}" style="${group.sunSensor ? '' : 'display:none'}"><svg><use href="#svg-sun"></use></svg></button>
             </div>
@@ -5692,6 +5695,8 @@ class Somfy {
         g('somfyGroupHeaderTitle').textContent = isNew ? tr('GROUP_CREATE_TITLE') : tr('GROUP_LABEL');
         g('somfyGroupHeaderDesc').textContent = isNew ? tr('GROUP_CREATE_DESC') : `${room} · ${tr('N_DEVICES').replace('{n}', n)}`;
         g('grpChipRoom').textContent = room;
+        g('grpChipType').textContent = groupSetup.typeName(this._grpData);
+        g('grpChipTypeIcon').setAttribute('href', `#${groupSetup.typeIcon(this._grpData)}`);
         g('grpChipRadio').textContent = `${this.frameProtoLabel(parseInt(g('selGroupProto').value, 10))} · ${g('selGroupBitLength').value} bits · ID ${g('fldGroupAddress').value}`;
     }
     openEditGroup(groupId, opts) {
@@ -5718,6 +5723,7 @@ class Somfy {
             // there is nothing to pair or schedule (see .ed-new).
             if (isNew) Object.assign(group, { name: '', flipCommands: false, shades: [], linkedShades: [] });
             page.classList.toggle('ed-new', isNew);
+            page.classList.toggle('grp-free', groupSetup.isFree(group));
             g('spanGroupId').innerText = isNew ? '*' : groupId;
             group.dashShow = isNew || !this.dashHidden('group', groupId);
             ui.toElement(page, group);
@@ -5779,7 +5785,7 @@ class Somfy {
             getJSONSync(`/group?groupId=${groupId}`, (err, group) => {
                 if (err) ui.serviceError(err);
                 else {
-                    if (group.linkedShades.length > 0) {
+                    if (group.linkedShades.length > 0 && !groupSetup.isFree(group)) {
                         ui.errorMessage(tr('ERR_GROUP_NOT_EMPTY'));
                     }
                     else this.updateScheduleList(async () => {
