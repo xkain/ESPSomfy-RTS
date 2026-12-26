@@ -453,6 +453,12 @@ class SomfyGroup : public SomfyRemote {
     uint8_t linkedShades[SOMFY_MAX_GROUPED_SHADES];
     uint32_t haltAt = 0; // free group, RAM only: last stop, see RadioJobQueue::groupCommand()
     bool isFree() { return this->groupType == group_types::free; }
+    // Free group being paired: bit (shadeId - 1) = this motor already knows the group address.
+    uint32_t pairedShades = 0;
+    static uint32_t shadeBit(uint8_t shadeId) { return shadeId > 0 && shadeId <= 32 ? 1UL << (shadeId - 1) : 0; }
+    bool isPairedWith(uint8_t shadeId) { return this->hasShadeId(shadeId) && (!this->isFree() || (this->pairedShades & shadeBit(shadeId)) != 0); }
+    bool pairShade(uint8_t shadeId);
+    void settleType();
     void setGroupId(uint8_t id) { groupId = id; }
     uint8_t getGroupId() { return groupId; }
     bool save();

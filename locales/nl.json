@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Een apparaat aan de groep koppelen leert het het adres van de groep: het moet binnen bereik zijn, en het gaat via zijn geheugen (Prog).",
     "GROUP_LINK_DESC": "Kiezen, daarna stap voor stap koppelen",
     "GROUP_PICK_DESC": "Toevoegen of verwijderen, zonder koppelen",
+    "GROUP_PAIR_BTN": "Deze groep koppelen",
+    "GROUP_PAIR_DESC": "Eén radiocommando, alle starten tegelijk",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} gekoppeld",
+    "GROUP_PAIR_NO_TYPE": "Niet mogelijk met een droog contact of een apparaat met één knop",
+    "GROUP_PAIR_NO_PROTO": "Niet mogelijk: verschillende protocollen of framelengtes",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Een groep aanmaken",

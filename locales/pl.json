@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Sparowanie urządzenia z grupą uczy je adresu grupy: musi być w zasięgu, a operacja przechodzi przez jego pamięć (Prog).",
     "GROUP_LINK_DESC": "Wybierz, a potem paruj krok po kroku",
     "GROUP_PICK_DESC": "Dodawaj lub usuwaj, bez parowania",
+    "GROUP_PAIR_BTN": "Sparuj tę grupę",
+    "GROUP_PAIR_DESC": "Jedno polecenie radiowe, wszystkie ruszają jednocześnie",
+    "GROUP_PAIR_PROGRESS": "Sparowane: {N}/{T}",
+    "GROUP_PAIR_NO_TYPE": "Niemożliwe ze stykiem bezpotencjałowym lub urządzeniem jednoprzyciskowym",
+    "GROUP_PAIR_NO_PROTO": "Niemożliwe: różne protokoły lub długości ramek",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Utwórz grupę",

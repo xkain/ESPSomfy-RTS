@@ -379,6 +379,12 @@ int8_t SomfyGroup::validateJSON(JsonObject &obj) {
   // The members of a paired group know its address, those of a free group do not.
   if(obj.containsKey("groupType") && this->linkedShades[0] != 0
       && toGroupType(obj["groupType"].as<uint8_t>()) != this->groupType) return -20;
+  // A motor that knows the group address leaves through /unlinkFromGroup, once it has forgotten it.
+  if(this->isFree() && this->pairedShades && obj.containsKey("linkedShades")) {
+    uint32_t kept = 0;
+    for(JsonVariant v : obj["linkedShades"].as<JsonArray>()) kept |= shadeBit(v.is<JsonObject>() ? v["shadeId"].as<uint8_t>() : v.as<uint8_t>());
+    if(this->pairedShades & ~kept) return -21;
+  }
   return 0;
 }
 int8_t SomfyGroup::fromJSON(JsonObject &obj) {
@@ -420,6 +426,7 @@ int8_t SomfyGroup::fromJSON(JsonObject &obj) {
       linkedShades[i++] = shadeId;
     }
     memcpy(this->linkedShades, linkedShades, sizeof(this->linkedShades));
+    this->settleType();
   }
   return 0;
 }
@@ -431,6 +438,7 @@ void SomfyGroup::toJSONHead(JsonFormatter &json, bool secrets) {
   this->updateFlags();
   json.addElem("groupId", this->getGroupId());
   json.addElem("groupType", static_cast<uint8_t>(this->groupType));
+  if(this->pairedShades) json.addElem("pairedShades", this->pairedShades);
   json.addElem("roomId", this->roomId);
   json.addElem("name", this->name);
   json.addElem("remoteAddress", secrets ? (uint32_t)this->m_remoteAddress : (uint32_t)0);

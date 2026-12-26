@@ -263,7 +263,7 @@ const habitation = {
     // Same refusals as /deleteShade and the single group deletion.
     delLock(o) {
         if (this.kind === 'shade') return o.inGroup ? tr('HAB_DEL_IN_GROUP') : '';
-        const n = this.kind === 'group' && !groupSetup.isFree(o) ? (o.linkedShades || []).length : 0;
+        const n = this.kind === 'group' ? groupSetup.pairedIds(o).length : 0;
         return n ? tr('HAB_DEL_GROUP_PAIRED').replace('{n}', n) : '';
     },
     delFoot() {

@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Bir cihazı gruba eşleştirmek ona grubun adresini öğretir: cihaz menzil içinde olmalı ve işlem belleği (Prog) üzerinden yapılır.",
     "GROUP_LINK_DESC": "Seçin, ardından adım adım eşleştirin",
     "GROUP_PICK_DESC": "Ekleyin veya çıkarın, eşleştirme gerekmez",
+    "GROUP_PAIR_BTN": "Bu grubu eşleştir",
+    "GROUP_PAIR_DESC": "Tek bir radyo komutu, hepsi aynı anda başlar",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} eşleştirildi",
+    "GROUP_PAIR_NO_TYPE": "Kuru kontak veya tek düğmeli cihazla mümkün değil",
+    "GROUP_PAIR_NO_PROTO": "Mümkün değil: farklı protokoller veya çerçeve uzunlukları",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Grup oluştur",

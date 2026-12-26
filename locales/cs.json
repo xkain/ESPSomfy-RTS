@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Spárováním zařízení se skupinou se zařízení naučí adresu skupiny: musí být v dosahu a operace prochází jeho pamětí (Prog).",
     "GROUP_LINK_DESC": "Vyberte a pak spárujte krok za krokem",
     "GROUP_PICK_DESC": "Přidat nebo odebrat, bez párování",
+    "GROUP_PAIR_BTN": "Spárovat tuto skupinu",
+    "GROUP_PAIR_DESC": "Jediný rádiový příkaz, všechna se rozjedou současně",
+    "GROUP_PAIR_PROGRESS": "Spárováno {N}/{T}",
+    "GROUP_PAIR_NO_TYPE": "Nelze s bezpotenciálovým kontaktem ani s jednotlačítkovým zařízením",
+    "GROUP_PAIR_NO_PROTO": "Nelze: různé protokoly nebo délky rámce",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Vytvořit skupinu",

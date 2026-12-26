@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Pairing a device with the group teaches it the group's address: it must be in range, and the operation goes through its memory (Prog).",
     "GROUP_LINK_DESC": "Choose, then pair step by step",
     "GROUP_PICK_DESC": "Add or remove, no pairing",
+    "GROUP_PAIR_BTN": "Pair this group",
+    "GROUP_PAIR_DESC": "A single radio command, all start at the same time",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} paired",
+    "GROUP_PAIR_NO_TYPE": "Not possible with a dry contact or a one-button device",
+    "GROUP_PAIR_NO_PROTO": "Not possible: different protocols or frame lengths",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Create a group",

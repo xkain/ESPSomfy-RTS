@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Beim Anlernen an die Gruppe lernt das Gerät die Gruppenadresse: Es muss in Reichweite sein, der Vorgang läuft über seinen Speicher (Prog).",
     "GROUP_LINK_DESC": "Auswählen, dann Schritt für Schritt anlernen",
     "GROUP_PICK_DESC": "Hinzufügen oder entfernen, ohne Anlernen",
+    "GROUP_PAIR_BTN": "Diese Gruppe anlernen",
+    "GROUP_PAIR_DESC": "Ein einziger Funkbefehl, alle starten gleichzeitig",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} angelernt",
+    "GROUP_PAIR_NO_TYPE": "Nicht möglich mit einem potenzialfreien Kontakt oder einem Ein-Tasten-Gerät",
+    "GROUP_PAIR_NO_PROTO": "Nicht möglich: unterschiedliche Protokolle oder Telegrammlängen",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Gruppe erstellen",

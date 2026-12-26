@@ -227,6 +227,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
     fmt.addElem("rec", "group");
     fmt.addElem("groupId", group->getGroupId());
     fmt.addElem("groupType", static_cast<uint8_t>(group->groupType));
+    if(group->pairedShades) fmt.addElem("pairedShades", group->pairedShades);
     fmt.addElem("remoteAddress", (uint32_t)group->getRemoteAddress());
     fmt.addElem("name", group->name);
     fmt.addElem("proto", static_cast<uint8_t>(group->proto));
@@ -455,6 +456,7 @@ static void ndjsonApplyGroup(JsonObject &obj, SomfyGroup *group) {
       if(id > 0 && id < 255) group->linkedShades[j++] = id;
     }
   }
+  jget(obj, "pairedShades", group->pairedShades);
   jget(obj, "lastRollingCode", group->lastRollingCode);
   if(group->getRemoteAddress() != 0) {
     Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h

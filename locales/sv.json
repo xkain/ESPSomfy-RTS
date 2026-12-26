@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Att parkoppla en enhet med gruppen lär den gruppens adress: den måste vara inom räckvidd, och åtgärden går via dess minne (Prog).",
     "GROUP_LINK_DESC": "Välj, och parkoppla sedan steg för steg",
     "GROUP_PICK_DESC": "Lägg till eller ta bort, utan parkoppling",
+    "GROUP_PAIR_BTN": "Parkoppla gruppen",
+    "GROUP_PAIR_DESC": "Ett enda radiokommando, alla startar samtidigt",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} parkopplade",
+    "GROUP_PAIR_NO_TYPE": "Inte möjligt med en potentialfri kontakt eller en enhet med en knapp",
+    "GROUP_PAIR_NO_PROTO": "Inte möjligt: olika protokoll eller ramlängder",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Skapa en grupp",

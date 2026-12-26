@@ -13,7 +13,7 @@
 #define SHADE_HDR_VER 27
 #define SHADE_HDR_SIZE 76
 #define SHADE_REC_SIZE 530
-#define GROUP_REC_SIZE 239
+#define GROUP_REC_SIZE 250
 #define SCHEDULE_HDR_VER 1
 #define SCHEDULE_REC_SIZE 79   // dayMask..enabled (60) + retries (4) + positionMode (4) + timeRef (4) + sunOffset (7)
 #define SCENE_HDR_VER 1
@@ -973,6 +973,7 @@ bool ShadeConfigFile::readGroupRecord(SomfyGroup *group) {
   // Missing from older records: cleared, or a restore would keep the current value.
   if(this->header.version >= 27 && this->header.groupRecordSize >= 239) this->readString(group->remoteModel, sizeof(group->remoteModel));
   else group->remoteModel[0] = '\0';
+  group->pairedShades = this->header.version >= 27 && this->header.groupRecordSize >= 250 ? this->readUInt32(0) : 0;
   if(group->getRemoteAddress() != 0)
     group->lastRollingCode = reconcileRollingCode(pref, group->getRemotePrefId(), group->lastRollingCode);
   
@@ -1201,7 +1202,8 @@ bool ShadeConfigFile::writeGroupRecord(SomfyGroup *group) {
   this->writeUInt8(group->roomId);
   this->writeUInt16(group->lastRollingCode);
   this->writeBool(group->ledFeedback);
-  this->writeString(group->remoteModel, sizeof(group->remoteModel), CFG_REC_END);
+  this->writeString(group->remoteModel, sizeof(group->remoteModel));
+  this->writeUInt32(group->pairedShades, CFG_REC_END);
   return true;
 }
 bool ShadeConfigFile::writeRepeaterRecord(SomfyShadeController *s) {

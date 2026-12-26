@@ -5785,7 +5785,7 @@ class Somfy {
             getJSONSync(`/group?groupId=${groupId}`, (err, group) => {
                 if (err) ui.serviceError(err);
                 else {
-                    if (group.linkedShades.length > 0 && !groupSetup.isFree(group)) {
+                    if (groupSetup.pairedIds(group).length > 0) {
                         ui.errorMessage(tr('ERR_GROUP_NOT_EMPTY'));
                     }
                     else this.updateScheduleList(async () => {

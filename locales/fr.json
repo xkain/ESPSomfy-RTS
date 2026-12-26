@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Appairer un équipement au groupe lui apprend l’adresse du groupe : il doit être à portée, et l’opération passe par sa mémoire (Prog).",
     "GROUP_LINK_DESC": "Choisir, puis appairer pas à pas",
     "GROUP_PICK_DESC": "Ajouter ou retirer, sans appairage",
+    "GROUP_PAIR_BTN": "Appairer ce groupe",
+    "GROUP_PAIR_DESC": "Une seule commande radio, tous partent en même temps",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} appairés",
+    "GROUP_PAIR_NO_TYPE": "Impossible avec un contact sec ou un équipement à un seul bouton",
+    "GROUP_PAIR_NO_PROTO": "Impossible : protocoles ou longueurs de trame différents",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Créer un groupe",

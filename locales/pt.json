@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Emparelhar um equipamento com o grupo ensina-lhe o endereço do grupo: tem de estar ao alcance, e a operação passa pela sua memória (Prog).",
     "GROUP_LINK_DESC": "Escolher e depois emparelhar passo a passo",
     "GROUP_PICK_DESC": "Adicionar ou retirar, sem emparelhamento",
+    "GROUP_PAIR_BTN": "Emparelhar este grupo",
+    "GROUP_PAIR_DESC": "Um único comando de rádio, todos arrancam ao mesmo tempo",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} emparelhados",
+    "GROUP_PAIR_NO_TYPE": "Impossível com um contacto seco ou um equipamento de um só botão",
+    "GROUP_PAIR_NO_PROTO": "Impossível: protocolos ou comprimentos de trama diferentes",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Criar um grupo",

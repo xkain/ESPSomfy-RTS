@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Egy eszköz csoporthoz párosítása megtanítja neki a csoport címét: hatótávon belül kell lennie, és a művelet a memóriáján (Prog) keresztül történik.",
     "GROUP_LINK_DESC": "Kiválasztás, majd párosítás lépésről lépésre",
     "GROUP_PICK_DESC": "Hozzáadás vagy eltávolítás, párosítás nélkül",
+    "GROUP_PAIR_BTN": "A csoport párosítása",
+    "GROUP_PAIR_DESC": "Egyetlen rádióparancs, mind egyszerre indul",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} párosítva",
+    "GROUP_PAIR_NO_TYPE": "Nem lehetséges potenciálmentes érintkezővel vagy egygombos eszközzel",
+    "GROUP_PAIR_NO_PROTO": "Nem lehetséges: eltérő protokollok vagy kerethosszak",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Csoport létrehozása",

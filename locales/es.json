@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Emparejar un dispositivo con el grupo le enseña la dirección del grupo: debe estar al alcance y la operación pasa por su memoria (Prog).",
     "GROUP_LINK_DESC": "Elegir y luego emparejar paso a paso",
     "GROUP_PICK_DESC": "Añadir o quitar, sin emparejamiento",
+    "GROUP_PAIR_BTN": "Emparejar este grupo",
+    "GROUP_PAIR_DESC": "Una sola orden de radio, todos arrancan al mismo tiempo",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} emparejados",
+    "GROUP_PAIR_NO_TYPE": "No es posible con un contacto seco o un equipo de un solo botón",
+    "GROUP_PAIR_NO_PROTO": "No es posible: protocolos o longitudes de trama distintos",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Crear un grupo",

@@ -1023,7 +1023,15 @@ namespace WebShadesRest {
             webServer.sendError(request, 500, "Shade id not found.");
             return;
           }
-          group->linkShade(shadeId);
+          // On a free group, `paired` says that the motor has learnt the group address.
+          if(obj["paired"] | false) {
+            if(shade->isDryContact() || shade->isToggle()) {
+              webServer.sendError(request, 500, "This device cannot be paired with a group.");
+              return;
+            }
+            group->pairShade(shadeId);
+          }
+          else group->linkShade(shadeId);
           JsonAsyncResponse resp;
           resp.beginResponse(request);
           resp.beginObject();

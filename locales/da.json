@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Når en enhed parres med gruppen, lærer den gruppens adresse: den skal være inden for rækkevidde, og det sker via dens hukommelse (Prog).",
     "GROUP_LINK_DESC": "Vælg, og par derefter trin for trin",
     "GROUP_PICK_DESC": "Tilføj eller fjern, uden parring",
+    "GROUP_PAIR_BTN": "Par denne gruppe",
+    "GROUP_PAIR_DESC": "Én radiokommando, alle starter samtidig",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} parret",
+    "GROUP_PAIR_NO_TYPE": "Ikke muligt med en potentialfri kontakt eller en enhed med én knap",
+    "GROUP_PAIR_NO_PROTO": "Ikke muligt: forskellige protokoller eller rammelængder",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Opret en gruppe",

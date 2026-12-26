@@ -797,6 +797,11 @@
     "GROUP_MEMBERS_TIP": "Abbinare un dispositivo al gruppo gli insegna l'indirizzo del gruppo: deve essere a portata, e l'operazione passa dalla sua memoria (Prog).",
     "GROUP_LINK_DESC": "Scegli, poi abbina passo passo",
     "GROUP_PICK_DESC": "Aggiungi o rimuovi, senza abbinamento",
+    "GROUP_PAIR_BTN": "Abbina questo gruppo",
+    "GROUP_PAIR_DESC": "Un solo comando radio, partono tutti insieme",
+    "GROUP_PAIR_PROGRESS": "{N}/{T} abbinati",
+    "GROUP_PAIR_NO_TYPE": "Non possibile con un contatto pulito o un dispositivo a un solo pulsante",
+    "GROUP_PAIR_NO_PROTO": "Non possibile: protocolli o lunghezze di trama diversi",
 
 "INDEX_OVERLAY_SETUP_GROUP": "OVERLAY SETUP GROUP",
     "GSETUP_TITLE": "Crea un gruppo",
