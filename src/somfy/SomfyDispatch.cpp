@@ -133,6 +133,38 @@ void SomfyShade::processWaitingFrame() {
     }
   }
 }
+// Targets of a step command. An integrated motor uses the steps on the tilt first, then on the lift.
+// Returns false when there is nothing to move or no time configured.
+bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
+  if(this->stepSize == 0) return false;
+  const float ms = (float)this->stepSize * (steps == 0 ? 1 : steps);
+  const float end = dir > 0 ? 100.0f : 0.0f;
+  const uint32_t tiltTime = dir > 0 ? this->tiltTimeDown : this->tiltTimeUp;
+  const bool canLift = (dir > 0 ? this->downTime : this->upTime) > 0;
+  const uint32_t liftTime = dir > 0 ? this->usefulDownTime() : this->usefulUpTime();
+  auto shift = [dir](float from, float t, uint32_t full) { return min(100.0f, max(0.0f, from + dir * t * 100.0f / (float)full)); };
+  if(this->tiltType == tilt_types::tiltonly) {
+    if(tiltTime == 0) return false;
+    this->p_tiltTarget(shift(this->currentTiltPos, ms, tiltTime));
+    return true;
+  }
+  float tilt = this->currentTiltPos, left = ms;
+  if(this->tiltType == tilt_types::integrated) {
+    if(tilt == end && this->currentPos == end) return false;
+    if(tilt != end) {
+      this->p_target(this->currentPos);
+      if(tiltTime == 0) return false;
+      left = ms - fabsf(end - tilt) * (float)tiltTime / 100.0f;
+      tilt = shift(tilt, ms, tiltTime);
+    }
+    else if(!canLift) return false;
+    this->p_tiltTarget(tilt);
+  }
+  else if(this->currentPos == end) return true;
+  else if(!canLift) return false;
+  if(canLift && left >= 1.0f) this->p_target(shift(this->currentPos, left, liftTime));
+  return true;
+}
 void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
   // The reason why we are processing all frames here is so
   // any linked remotes that may happen to be on the same ESPSomfy RTS
@@ -160,6 +192,7 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
   this->startTiltPos = this->currentTiltPos;
   // If the command is coming from a remote then we are aborting all these positioning operations.
   if(!internal) this->settingMyPos = this->settingPos = this->settingTiltPos = false;
+  else if(this->isIdle()) this->settingPos = this->settingTiltPos = false;
   somfy_commands cmd = this->transformCommand(frame.cmd);
   // At this point we are not processing the combo buttons
   // will need to see what the shade does when you press both.
@@ -392,40 +425,7 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       this->lastFrame.processed = true;
       if(this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2) return;
       dir = 0;
-      // With the step commands and integrated shades
-      // the motor must tilt in the direction first then move
-      // so we have to calculate the target with this in mind.
-      if(this->stepSize == 0) return; // Avoid divide by 0.
-      if(this->lastFrame.stepSize == 0) this->lastFrame.stepSize = 1;
-      if(this->tiltType == tilt_types::integrated) {
-        // A step can move the tilt or the lift:
-        // 1. tilt and lift both at 0%: do nothing;
-        // 2. tilt not at the top: shift the tilt;
-        // 3. tilt at the top: shift the lift.
-        if(this->currentTiltPos <= 0.0f && this->currentPos <= 0.0f) return; // Do nothing
-        else if(this->currentTiltPos > 0.0f) {
-          // Set the tilt position.  This should stop the lift movement.
-          this->p_target(this->currentPos);
-          if(this->tiltTimeUp == 0) return; // Avoid divide by 0.
-          this->p_tiltTarget(max(0.0f, this->currentTiltPos - (100.0f/(static_cast<float>(this->tiltTimeUp/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
-        }
-        else {
-          // We only have the lift to move.
-          if(this->upTime == 0) return; // Avoid divide by 0.
-          this->p_tiltTarget(this->currentTiltPos);
-          this->p_target(max(0.0f, this->currentPos - (100.0f/(static_cast<float>(this->usefulUpTime()/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
-        }
-      }
-      else if(this->tiltType == tilt_types::tiltonly) {
-        if(this->tiltTimeUp == 0) return;
-        this->p_tiltTarget(max(0.0f, this->currentTiltPos - (100.0f/(static_cast<float>(this->tiltTimeUp/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
-      }
-      else if(this->currentPos > 0.0f) {
-        // Guard on upTime, the divisor when going up: with upTime = 0, 100.0f/0.0f gives +inf and
-        // max(0.0f, -inf) sends the device to the top instead of one step.
-        if(this->upTime == 0) return;
-        this->p_target(max(0.0f, this->currentPos - (100.0f/(static_cast<float>(this->usefulUpTime()/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
-      }
+      if(!this->stepTargets(-1, this->lastFrame.stepSize)) return;
       this->emitCommand(cmd, internal ? "internal" : "remote", frame.remoteAddress);
       break;
     case somfy_commands::StepDown:
@@ -433,40 +433,7 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       this->lastFrame.processed = true;
       if(this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2) return;
       dir = 1;
-      // With the step commands and integrated shades
-      // the motor must tilt in the direction first then move
-      // so we have to calculate the target with this in mind.
-      if(this->stepSize == 0) return; // Avoid divide by 0.
-      if(this->lastFrame.stepSize == 0) this->lastFrame.stepSize = 1;
-
-      if(this->tiltType == tilt_types::integrated) {
-        // A step can move the tilt or the lift:
-        // 1. tilt and lift both at 100%: do nothing;
-        // 2. tilt not at the bottom: shift the tilt;
-        // 3. tilt at the bottom: shift the lift.
-        if(this->currentTiltPos >= 100.0f && this->currentPos >= 100.0f) return; // Do nothing
-        else if(this->currentTiltPos < 100.0f) {
-          // Set the tilt position.  This should stop the lift movement.
-          this->p_target(this->currentPos);
-          if(this->tiltTimeDown == 0) return; // Avoid divide by 0.
-          this->p_tiltTarget(min(100.0f, this->currentTiltPos + (100.0f/(static_cast<float>(this->tiltTimeDown/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
-        }
-        else {
-          // We only have the lift to move.
-          this->p_tiltTarget(this->currentTiltPos);
-          if(this->downTime == 0) return; // Avoid divide by 0.
-          this->p_target(min(100.0f, this->currentPos + (100.0f/(static_cast<float>(this->usefulDownTime()/static_cast<float>(this->stepSize* this->lastFrame.stepSize))))));
-        }
-      }
-      else if(this->tiltType == tilt_types::tiltonly) {
-        // This value is a tilt, so it goes through p_tiltTarget(), not p_target() (the lift target).
-        if(this->tiltTimeDown == 0) return;
-        this->p_tiltTarget(min(100.0f, this->currentTiltPos + (100.0f/(static_cast<float>(this->tiltTimeDown/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
-      }
-      else if(this->currentPos < 100.0f) {
-        if(this->downTime == 0) return;
-        this->p_target(min(100.0f, this->currentPos + (100.0f/(static_cast<float>(this->usefulDownTime()/static_cast<float>(this->stepSize * this->lastFrame.stepSize))))));
-      }
+      if(!this->stepTargets(1, this->lastFrame.stepSize)) return;
       this->emitCommand(cmd, internal ? "internal" : "remote", frame.remoteAddress);
       break;
     case somfy_commands::Toggle:
@@ -503,13 +470,14 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
   }
   this->setMovement(dir);
 }
-void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
+void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat, uint8_t steps) {
   if(this->shadeId == 255) return;
   const uint32_t curTime = millis();
   int8_t dir = 0;
   this->moveStart = this->tiltStart = curTime;
   this->startPos = this->currentPos;
   this->startTiltPos = this->currentTiltPos;
+  if(this->isIdle()) this->settingPos = this->settingTiltPos = false;
   switch(cmd) {
     case somfy_commands::Up:
       if(this->tiltType == tilt_types::tiltmotor) {
@@ -567,71 +535,11 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat) {
       }
       break;
     case somfy_commands::StepUp:
-      // With the step commands and integrated shades
-      // the motor must tilt in the direction first then move
-      // so we have to calculate the target with this in mind.
-      if(this->stepSize == 0) return; // Avoid divide by 0.
-      if(this->tiltType == tilt_types::integrated) {
-        // A step can move the tilt or the lift:
-        // 1. tilt and lift both at 0%: do nothing;
-        // 2. tilt not at the top: shift the tilt;
-        // 3. tilt at the top: shift the lift.
-        if(this->currentTiltPos <= 0.0f && this->currentPos <= 0.0f) return; // Do nothing
-        else if(this->currentTiltPos > 0.0f) {
-          // Set the tilt position.  This should stop the lift movement.
-          this->p_target(this->currentPos);
-          if(this->tiltTimeUp == 0) return; // Avoid divide by 0.
-          this->p_tiltTarget(max(0.0f, this->currentTiltPos - (100.0f/(static_cast<float>(this->tiltTimeUp/static_cast<float>(this->stepSize))))));
-        }
-        else {
-          // We only have the lift to move.
-          if(this->upTime == 0) return; // Avoid divide by 0.
-          this->p_tiltTarget(this->currentTiltPos);
-          this->p_target(max(0.0f, this->currentPos - (100.0f/(static_cast<float>(this->usefulUpTime()/static_cast<float>(this->stepSize))))));
-        }
-      }
-      else if(this->tiltType == tilt_types::tiltonly) {
-        if(this->tiltTimeUp == 0 || this->currentTiltPos <= 0.0f) return;
-        this->p_tiltTarget(max(0.0f, this->currentTiltPos - (100.0f/(static_cast<float>(this->tiltTimeUp/static_cast<float>(this->stepSize))))));
-      }
-      else if(this->currentPos > 0.0f) {
-        if(this->upTime == 0) return;
-        this->p_target(max(0.0f, this->currentPos - (100.0f/(static_cast<float>(this->usefulUpTime()/static_cast<float>(this->stepSize))))));
-      }
+      if(!this->stepTargets(-1, steps)) return;
       break;
     case somfy_commands::StepDown:
       dir = 1;
-      // With the step commands and integrated shades
-      // the motor must tilt in the direction first then move
-      // so we have to calculate the target with this in mind.
-      if(this->stepSize == 0) return; // Avoid divide by 0.
-      if(this->tiltType == tilt_types::integrated) {
-        // A step can move the tilt or the lift:
-        // 1. tilt and lift both at 100%: do nothing;
-        // 2. tilt not at the bottom: shift the tilt;
-        // 3. tilt at the bottom: shift the lift.
-        if(this->currentTiltPos >= 100.0f && this->currentPos >= 100.0f) return; // Do nothing
-        else if(this->currentTiltPos < 100.0f) {
-          // Set the tilt position.  This should stop the lift movement.
-          this->p_target(this->currentPos);
-          if(this->tiltTimeDown == 0) return; // Avoid divide by 0.
-          this->p_tiltTarget(min(100.0f, this->currentTiltPos + (100.0f/(static_cast<float>(this->tiltTimeDown/static_cast<float>(this->stepSize))))));
-        }
-        else {
-          // We only have the lift to move.
-          if(this->downTime == 0) return; // Avoid divide by 0.
-          this->p_tiltTarget(this->currentTiltPos);
-          this->p_target(min(100.0f, this->currentPos + (100.0f/(static_cast<float>(this->usefulDownTime()/static_cast<float>(this->stepSize))))));
-        }
-      }
-      else if(this->tiltType == tilt_types::tiltonly) {
-        if(this->tiltTimeDown == 0 || this->currentTiltPos >= 100.0f) return;
-        this->p_tiltTarget(min(100.0f, this->currentTiltPos + (100.0f/(static_cast<float>(this->tiltTimeDown/static_cast<float>(this->stepSize))))));
-      }
-      else if(this->currentPos < 100.0f) {
-        if(this->downTime == 0) return;
-        this->p_target(min(100.0f, this->currentPos + (100.0f/(static_cast<float>(this->usefulDownTime()/static_cast<float>(this->stepSize))))));
-      }
+      if(!this->stepTargets(1, steps)) return;
       break;
     case somfy_commands::Flag:
       this->p_sunFlag(false);

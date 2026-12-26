@@ -573,7 +573,7 @@ void SomfyShade::moveToMyPosition() {
       return;
   }
   if(this->myPos == -1 && (this->tiltType == tilt_types::none || this->myTiltPos == -1)) return;
-  this->settingPos = false;
+  this->settingPos = this->settingTiltPos = false;
   if(this->simMy()) {
     DBG_PRINT("Moving to simulated favorite\n");
     // Do NOT set target here: moveToTarget() sets it together with moveStart/startPos. A new
@@ -693,7 +693,7 @@ void SomfyGroup::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSiz
           shade->triggerGPIOs(frame);
         }
         shade->markSent(cmd);
-        shade->processInternalCommand(cmd, repeat);
+        shade->processInternalCommand(cmd, repeat, stepSize);
         shade->emitCommand(cmd, "group", this->getRemoteAddress());
       }
     }

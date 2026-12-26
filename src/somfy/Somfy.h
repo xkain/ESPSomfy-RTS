@@ -336,7 +336,8 @@ class SomfyShade : public SomfyRemote {
     bool isInGroup();
     void checkMovement();
     void processFrame(somfy_frame_t &frame, bool internal = false);
-    void processInternalCommand(somfy_commands cmd, uint8_t repeat = 1);
+    void processInternalCommand(somfy_commands cmd, uint8_t repeat = 1, uint8_t steps = 1);
+    bool stepTargets(int8_t dir, uint8_t steps);
     void setTiltMovement(int8_t dir);
     void setMovement(int8_t dir);
     void setTarget(float target);
