@@ -327,7 +327,7 @@ const coverCtl = {
 
     svg(sh, a, W, H, ball, slats, want) {
         const t = sh.shadeType, k = this.kind(t), q = H / 180, f = n => n.toFixed(2), grips = [];
-        const pos = a.swipe ?? a.dpos, open = sh.tiltType ? 1 - slats / 100 : 0;
+        const pos = a.swipe ?? a.dpos, open = sh.tiltType ? 1 - this.real(sh, slats) / 100 : 0;
         const gh = y => grips.push([W / 2, y, 0]), gv = (x, y) => grips.push([x, y, 1]);
         const slat = (y, th) => {
             const face = Math.max(.4 * q, th * .114);
