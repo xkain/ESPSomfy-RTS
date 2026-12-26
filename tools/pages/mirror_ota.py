@@ -90,8 +90,13 @@ def list_releases(repo):
         check=True, capture_output=True, text=True,
     ).stdout
     releases = [json.loads(l) for l in out.splitlines() if l.strip()]
-    # The dev build is a draft (see build.yaml): kept, without a publication date.
-    releases = [r for r in releases if r["tag"] == DEV_TAG or (not r["draft"] and r.get("date"))]
+    # Kept although drafts: the dev build, and a pre-release older than a published v3 (withdrawn to
+    # leave v2.6.x devices their stable release in view). A newer draft is one being prepared.
+    newest = max((version_key(r["tag"]) for r in releases if not r["draft"]), default=(0,))
+    releases = [r for r in releases if r["tag"] == DEV_TAG or (not r["draft"] and r.get("date"))
+                or (r["draft"] and r["pre"] and (3,) <= version_key(r["tag"]) < newest)]
+    for r in releases:
+        r["date"] = r.get("date") or max([a.get("updated_at") or "" for a in r["assets"]], default="")
     releases.sort(key=lambda r: r.get("date") or "", reverse=True)
     return releases
 
