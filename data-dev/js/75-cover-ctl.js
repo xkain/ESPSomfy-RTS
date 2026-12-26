@@ -408,9 +408,7 @@ const coverCtl = {
             body += bar(bottom - BAR, BAR);
             gh(bottom - BAR / 2);
         }
-        const g = (id, x2, a1, a2) => `<linearGradient id="${id}" x2="${x2}" y2="${1 - x2}"><stop offset="0" style="stop-color:var(${a1})"/><stop offset="1" style="stop-color:var(${a2})"/></linearGradient>`;
-        const defs = `<defs>${g('cover-gs', 0, '--cv-slat1', '--cv-slat2')}${g('cover-gf', 1, '--cv-fab2', '--cv-fab')}${g('cover-gd', 0, '--cv-door1', '--cv-door2')}<linearGradient id="cover-ga" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".35" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`;
-        return { grips, svg: `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${defs}${body}</svg>` };
+        return { grips, svg: `<svg class="cover-fx" viewBox="0 0 ${W} ${H}" aria-hidden="true">${body}</svg>` };
     },
     curtain(Wc, H, q, pos, a) {
         const ROWS = 12, FOLDS = Wc > 220 ? 12 : 8, f = n => n.toFixed(1);
