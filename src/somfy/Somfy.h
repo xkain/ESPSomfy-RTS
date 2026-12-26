@@ -346,6 +346,7 @@ class SomfyShade : public SomfyRemote {
     bool isAtTarget();
     bool isToggle();
     bool isDryContact();
+    bool ignoresDown() { return this->windLast && millis() - this->windLast < SOMFY_NO_WIND_REMOTE_TIMEOUT; }
     bool supportsMyPosition();
     void moveToTarget(float pos, float tilt = -1.0f);
     void moveToTiltTarget(float target);

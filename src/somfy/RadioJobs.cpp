@@ -321,7 +321,22 @@ bool RadioJobQueue::groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat,
   radio_job j; j.kind = radio_job_t::GroupCmd; j.id = id; j.cmd = cmd; j.repeat = repeat; j.stepSize = stepSize;
   return this->push(j);
 }
+// Full travel of a paired group: one frame starts every motor together, if it means the same thing to
+// all of them. Slats are left out: a full travel may also tilt them, which was not tried on a motor.
+static bool movesAsOne(SomfyGroup *group) {
+  if(group->isFree() || group->linkedShades[0] == 0) return false;
+  for(uint8_t k = 0; k < SOMFY_MAX_GROUPED_SHADES && group->linkedShades[k] != 0; k++) {
+    SomfyShade *shade = somfy.getShadeById(group->linkedShades[k]);
+    if(!shade) continue;
+    if(shade->tiltType != tilt_types::none || shade->isDryContact() || shade->isToggle()) return false;
+    if(shade->proto != group->proto || shade->flipCommands != group->flipCommands) return false;
+    if(shade->ignoresDown()) return false;
+  }
+  return true;
+}
 bool RadioJobQueue::groupTarget(uint8_t id, float pos, float tilt) {
+  SomfyGroup *group = somfy.getGroupById(id);
+  if(group && (pos == 0.0f || pos == 100.0f) && movesAsOne(group)) return this->groupCommand(id, pos == 0.0f ? somfy_commands::Up : somfy_commands::Down);
   radio_job j; j.kind = radio_job_t::GroupTarget; j.id = id; j.pos = pos; j.tilt = tilt;
   return this->push(j);
 }
