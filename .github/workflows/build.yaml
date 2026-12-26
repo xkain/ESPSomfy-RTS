@@ -534,6 +534,8 @@ jobs:
           {
             echo "**Development build of \`$GITHUB_REF_NAME\`**, commit [\`$SHORT\`](https://github.com/$REPO/commit/$GITHUB_SHA) ($VER)"
             echo
+            echo "**For v3 only.** It cannot be installed over the air from v2: moving to v3 requires a USB flash, which erases the device. If you are on v2, stay on the latest v2.6.x release."
+            echo
             echo "Built automatically and never tested. Install it only if you accept that the device may stop working and need a USB reflash."
             LAST=$(gh release view --repo "$REPO" --json tagName --jq .tagName 2>/dev/null || true)
             if [ -n "$LAST" ]; then
