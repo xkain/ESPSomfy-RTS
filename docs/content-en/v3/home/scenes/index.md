@@ -1,5 +1,5 @@
 ---
-fr_source: d6ec948936fd
+fr_source: 6bea32c326ac
 ---
 
 # Scenes
@@ -27,6 +27,7 @@ do not move.
 | Target | Command sent |
 |---|---|
 | **Position** | the device goes to the set percentage, and to the set tilt if it has slats |
+| **Slots** | the device goes down, its bottom landed and the small holes between the slats open: for a shutter that handles [slots](../devices/calibration.md#slots) |
 | **My** | the real **My** command: the motor goes to the favorite position stored in the motor |
 | **Tilt** only | for a device whose tilt type is **Tilt only**: the slats go to the set tilt |
 
@@ -92,7 +93,7 @@ One tile per scene:
 |---|---|
 | **Icon** and **⋮ menu** (**Options**) | the scenes icon; the menu offers `Duplicate` and `Delete` |
 | **Name** | the scene's name, then its room (or **Whole house**) and *3 device(s)* |
-| **Devices** | the first three, each with its type's icon, its name and its target (*Closed*, *40 %*, *My*, or the tilt, *30 %* preceded by the slats icon); beyond that, *9 more* |
+| **Devices** | the first three, each with its type's icon, its name and its target (*Closed*, *40 %*, *Slots open*, *My*, or the tilt, *30 %* preceded by the slats icon); beyond that, *9 more* |
 | `Apply` | starts the scene, without confirmation. Grayed out as long as the scene has no device |
 
 A click elsewhere on the tile opens the [scene's page](edit.md).

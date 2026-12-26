@@ -1,5 +1,5 @@
 ---
-fr_source: a27860a3a53e
+fr_source: 8d0f29e5d4af
 ---
 
 # Published topics and commands
@@ -87,12 +87,22 @@ last state right away, without waiting for the next change.
 | `position`, `target` | Current and target lift position (0-100) |
 | `tiltPosition`, `tiltTarget`, `tiltDirection` | The same for tilt — **absent** if the device has no tilt |
 | `direction` | `-1` up, `0` stopped, `1` down |
+| `slots` | `1` if the slots are open, `0` otherwise. During a movement, it already shows the target position |
+| `closure` | `open`, `slots` (slots open) or `closed`. Only updated once stopped |
 | `mypos`, `myTiltPos` | Favorite position ("My"), `-1` if not set |
 | `lastRollingCode` | Last rolling code used |
 | `flags` | Raw mask of the sensor flags (see [Backup file anatomy](../../controller/system/backup-anatomy.md#device-record)) |
 | `sunFlag`, `sunny` | Only present if the device has a sun sensor paired |
 | `windy` | Always published, whether a wind sensor exists or not |
 | `remotes/[1-15]/address`, `remotes/[1-15]/rssi` | Address and last radio signal of each linked remote: occupied slots only |
+
+!!! note "Slots"
+
+    `slots` and `closure` only exist for a shutter whose
+    [slat packing](../../home/devices/calibration.md#slat-packing) is measured both up and down.
+    The shutter resting with its slots open is at position `99`; at `100`, the slats are packed.
+    These two topics keep the same values when "Reversed position" is on, whereas `position`
+    gives `1` and `0`.
 
 !!! note "Note"
 
@@ -177,6 +187,7 @@ misread.
 |---|---|---|
 | `direction/set` | `-1`, `0`, `1` | Up / My: stops a moving device, sends it to its My position if it is stopped / Down |
 | `target/set` | `0`-`100` | Moves to X % |
+| `slots/set` | `0`, `1` | `1` opens the slots. `0` closes fully, but only if the slots are open: an open shutter does not go down |
 | `tiltTarget/set` | `0`-`100` | Tilts to X % |
 | `mypos/set`, `myTiltPos/set` | `-1`-`100` | Sets the favorite position (`-1` clears it) |
 | `position/set`, `tiltPosition/set` | `0`-`100` | **Resynchronizes** the stored position without moving the motor (useful with an external sensor) |
@@ -232,6 +243,9 @@ mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/direction/set' -m '0'
 # Set it to 30 % closed
 mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/target/set' -m '30'
 
+# Open its slots
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/slots/set' -m '1'
+
 # Close all the devices of the "Ground floor" group
 mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/groups/1/target/set' -m '100'
 
@@ -264,6 +278,14 @@ depending on its type, each linked remote as a sensor, each schedule as an enabl
 sensors (next firing, last firing), and each scene as a scene (`scene`) to start, under
 `[discovery topic]/scene/[serverId]/scene[sceneId]/config`. Added to these are a `cover` entity
 for the whole house, named after the house, and an event (`event`) per listened remote.
+
+A shutter that handles slots gets two more entities:
+
+* a **slots** switch: turning it on opens the slots, turning it off closes the shutter fully, but
+  only if its slots are open;
+* a **closure** sensor: *Open*, *Slots open* or *Closed*.
+
+Their texts are in French if the controller is in French, in English for any other language.
 
 !!! tip "Tip"
 

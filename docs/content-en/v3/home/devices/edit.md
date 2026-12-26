@@ -1,5 +1,5 @@
 ---
-fr_source: c74f7dbd284e
+fr_source: 2e401e51a305
 ---
 
 # Editing a device
@@ -20,9 +20,9 @@ The banner is on the left on a computer, at the top of the page on a tablet and 
 |---|---|
 | **Drawing** | the device, drawn as on the dashboard, at its current position |
 | **Title** | the device's type: *Roller shade*, *Shutter*… |
-| **Subtitle** | the state: *Open*, *Closed*, *62 %*…; for a slatted blind, the tilt follows (*40 % · 30 %*) |
+| **Subtitle** | the state: *Open*, *Closed*, *Slots open*, *62 %*…; for a slatted blind, the tilt follows (*40 % · 30 %*) |
 | **Description** | the room |
-| **Commands** | **Open**, **My** and **Close**, or **Operate** alone for a one-button type; **Slat tilt** for a slatted blind; then **Remote** |
+| **Commands** | **Open**, **My** and **Close**, or **Operate** alone for a one-button type; **Slat tilt** for a slatted blind; **Slots** for a shutter that handles them; then **Remote** |
 | **Chips** | the room, then the protocol, the frame length and the ID: *RTS · 56 bits · ID 123456*; for a relay, the protocol only |
 | **Help** | on a phone (under 768 px), the **?** button (*Help on this page*) at the top right opens this documentation page |
 
@@ -33,6 +33,12 @@ no favorite position: one-button garage and gate, switches.
 it turns **Open** and **Close** into slat commands: they tilt the slats without moving the
 device. **My** stays an ordinary **My** command. Pressing it again gives travel back to the two
 buttons.
+
+**Slots** only exists for a shutter whose slat packing is measured both ways (see
+[The slots](calibration.md#slots)). It opens the small holes between the slats and stays lit as
+long as they are open; pressing it again closes fully.
+
+![Banner of a shutter, slots open](v3/img/equipements-fiche-ajours){ .on-glb width="320" }
 
 **Remote** opens the device's [virtual remote](../../dashboard/virtual-remote.md).
 
@@ -222,7 +228,8 @@ If the device has a saved [slat packing](calibration.md#slat-packing) or
 [variable speed](calibration.md#variable-speed), their fields follow: **Slat packing up** and
 **Slat packing down**, **Halfway up** and **Halfway down**, in seconds. A field emptied or set to
 0 removes the setting, and the pair disappears the next time the page opens. It is also hidden
-during a type change not saved yet, which resets these times to zero. Without slat packing or
+during a type change not saved yet, which resets these times to zero. Removing a slat packing time
+also removes the [Slots](calibration.md#slots) button. Without slat packing or
 variable speed, these fields do not appear: both are measured in the step.
 
 `Measure again` reopens the **Travel time** step (or **Slat tilt** for a tilt-only blind).

@@ -17,9 +17,9 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 |---|---|
 | **Dessin** | l'équipement, dessiné comme sur le tableau de bord, à sa position du moment |
 | **Titre** | le type de l'équipement : *Store enrouleur*, *Volet*… |
-| **Sous-titre** | l'état : *Ouvert*, *Fermé*, *62 %*… ; pour un store à lames, l'inclinaison suit (*40 % · 30 %*) |
+| **Sous-titre** | l'état : *Ouvert*, *Fermé*, *Ajours ouverts*, *62 %*… ; pour un store à lames, l'inclinaison suit (*40 % · 30 %*) |
 | **Description** | la pièce |
-| **Commandes** | **Ouvrir**, **My** et **Fermer**, ou **Actionner** seul pour un type à une touche ; **Orientation des lames** pour un store à lames ; puis **Télécommande** |
+| **Commandes** | **Ouvrir**, **My** et **Fermer**, ou **Actionner** seul pour un type à une touche ; **Orientation des lames** pour un store à lames ; **Ajours** pour un volet qui les gère ; puis **Télécommande** |
 | **Pastilles** | la pièce, puis le protocole, la longueur de trame et l'ID : *RTS · 56 bits · ID 123456* ; pour un relais, le protocole seul |
 | **Aide** | sur téléphone (sous 768 px), le bouton **?** (*Aide sur cette page*) en haut à droite ouvre cette page de documentation |
 
@@ -30,6 +30,12 @@ les types sans position favorite : garage et portail à une touche, interrupteur
 unique ou en mode Euro. Enfoncé, il fait de **Ouvrir** et **Fermer** des commandes de lames : elles
 orientent les lames sans déplacer l'équipement. **My** reste une commande **My** ordinaire.
 Rappuyer rend aux deux boutons la course.
+
+**Ajours** n'existe que pour un volet dont le tassement est mesuré dans les deux sens (voir
+[Les ajours](calibration.md#slots)). Il ouvre les petits trous entre les lames et reste allumé
+tant qu'ils sont ouverts ; rappuyer ferme complètement.
+
+![Bandeau d'un volet, ajours ouverts](v3/img/equipements-fiche-ajours){ .on-glb width="320" }
 
 **Télécommande** ouvre la [télécommande virtuelle](../../dashboard/virtual-remote.md) de l'équipement.
 
@@ -224,7 +230,8 @@ Si l'équipement a un [tassement des lames](calibration.md#slat-packing) ou une
 **Tassement montée** et **Tassement descente**, **Mi-course montée** et **Mi-course descente**, en
 secondes. Un champ vidé ou mis à 0 retire le réglage, et la paire disparaît à la prochaine
 ouverture. Elle est aussi masquée pendant un changement de type pas encore enregistré, qui remet
-ces temps à zéro. Sans tassement ni vitesse variable, ces champs n'apparaissent pas : les deux se
+ces temps à zéro. Retirer un temps de tassement retire aussi le bouton
+[Ajours](calibration.md#slots). Sans tassement ni vitesse variable, ces champs n'apparaissent pas : les deux se
 mesurent dans l'étape.
 
 `Mesurer à nouveau` rouvre l'étape **Temps de course** (ou **Orientation des lames** pour un store à

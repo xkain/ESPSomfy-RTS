@@ -59,8 +59,7 @@ tassent-elles en fin de fermeture ?**
 
 Sur beaucoup d'équipements, à la fin de la descente, le moteur continue quelques secondes une fois
 le bas posé : **les lames se tassent** et les jours entre elles se ferment. Au début de la montée,
-c'est l'inverse : **les lames se détassent** d'abord, puis le bas décolle. Pendant ce temps, la
-position affichée ne bouge pas. *Le mesurer permet d'arrêter l'équipement à la bonne hauteur quand
+c'est l'inverse : **les lames se détassent** d'abord, puis le bas décolle. *Le mesurer permet d'arrêter l'équipement à la bonne hauteur quand
 vous lui demandez une position.* Si les lames restent espacées une fois en bas, il n'y a rien à
 mesurer.
 
@@ -79,6 +78,36 @@ mesurer.
 
 * `Valider les temps` enregistre. La ligne de la fiche affiche alors *tassement 1,3 s* à côté
   du temps concerné.
+
+### Les ajours { #slots }
+
+Les **ajours** sont les petits trous entre les lames : l'équipement est en bas, mais il laisse
+encore passer un peu d'air et de lumière. Une fois le tassement mesuré **à la montée et à la
+descente**, l'appareil sait s'arrêter à cet endroit, et distingue deux positions en bas de course :
+
+| Position | L'équipement | État affiché |
+|---|---|---|
+| **99 %** | le bas est posé, les lames sont espacées | *Ajours ouverts* |
+| **100 %** | les lames sont serrées, plus rien ne passe | *Fermé* |
+
+Il n'y a rien à activer : le bouton **Ajours** apparaît de lui-même.
+
+| Où | Ce qu'il fait |
+|---|---|
+| [Fenêtre de commande](../../dashboard/control-window.md#controls) et [bandeau de la fiche](edit.md#banner) | ouvre les ajours, que l'équipement soit fermé ou ouvert ; si les ajours sont déjà ouverts, ferme complètement |
+| [Plannings](../schedules/create.md#position) | ouvre les ajours à l'heure choisie |
+| [Scènes](../scenes/edit.md#devices) | donne les ajours pour consigne à l'équipement |
+
+Les ajours sont aussi disponibles en [MQTT](../../home-automation/mqtt/topics.md).
+
+Les ajours sont réservés au type **Volet**, sans inclinaison. Si l'un des deux temps de tassement
+manque ou revient à 0, le bouton disparaît.
+
+!!! tip "Les ajours s'ouvrent trop ou pas assez"
+
+    La radio RTS ne renvoie rien : l'appareil arrête le moteur au temps mesuré. Corrigez
+    **Tassement montée** et **Tassement descente** dans la tuile
+    [Temps de course](edit.md#travel-time) de la fiche, ou refaites la mesure.
 
 ### La vitesse variable { #variable-speed }
 

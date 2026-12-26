@@ -24,6 +24,7 @@ de la liste ne bougent pas.
 | Consigne | Commande envoyée |
 |---|---|
 | **Position** | l'équipement rejoint le pourcentage réglé, et l'inclinaison réglée s'il a des lames |
+| **Ajours** | l'équipement descend, le bas posé et les petits trous entre les lames ouverts : pour un volet qui gère les [ajours](../devices/calibration.md#slots) |
 | **My** | la vraie commande **My** : le moteur rejoint la position favorite mémorisée dans le moteur |
 | **Inclinaison** seule | pour un équipement de type d'inclinaison **Inclinaison seule** : les lames rejoignent l'inclinaison réglée |
 
@@ -91,7 +92,7 @@ Une tuile par scène :
 |---|---|
 | **Icône** et **menu ⋮** (**Options**) | l'icône des scènes ; le menu propose `Dupliquer` et `Supprimer` |
 | **Nom** | le nom de la scène, puis sa pièce (ou **Toute la maison**) et *3 équipement(s)* |
-| **Équipements** | les trois premiers, chacun avec l'icône de son type, son nom et sa consigne (*Fermé*, *40 %*, *My*, ou l'inclinaison, *30 %* précédé de l'icône des lames) ; au-delà, *9 autre(s)* |
+| **Équipements** | les trois premiers, chacun avec l'icône de son type, son nom et sa consigne (*Fermé*, *40 %*, *Ajours ouverts*, *My*, ou l'inclinaison, *30 %* précédé de l'icône des lames) ; au-delà, *9 autre(s)* |
 | `Appliquer` | lance la scène, sans confirmation. Grisé tant que la scène n'a aucun équipement |
 
 Un clic ailleurs sur la tuile ouvre la [fiche de la scène](edit.md).

@@ -1,5 +1,5 @@
 ---
-fr_source: f57598a455b1
+fr_source: ead6bb55503b
 ---
 
 # Editing a scene
@@ -44,9 +44,12 @@ line expands it:
 | Setting | Present | Effect |
 |---|---|---|
 | `Position` / `My` | if the device's type has a favorite position, and it is not in **Tilt only** | picks the target. With `My`: *The device goes to the My position stored in its motor.* |
+| `Slots` | between `Position` and `My`, for a shutter that handles [slots](../devices/calibration.md#slots) | the device goes down and leaves its slots open, with nothing else to set. The target reads *Slots open*, or shows only the slots icon on a phone |
 | **Position** | with `Position` | a slider from 0 to 100 %, whose value and ends read in the device's own words (*Open*, *Closed*, a percentage) |
 | **Tilt** | if the device has slats, except with `My` | a slider from 0 to 100 %. It is the only setting of a device in **Tilt only** |
 | `Remove from scene` | always | removes the line |
+
+![Scene whose first device opens its slots](v3/img/scenes-fiche-ajours){ .on-glb }
 
 Under the list:
 

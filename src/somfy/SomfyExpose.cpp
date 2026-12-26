@@ -123,7 +123,28 @@ void SomfyShade::publishState() {
     else this->pubTiltDirection = this->pubTiltPosition = this->pubTiltTarget = -2;
     this->publishFlags();
     this->pubFlags = this->flags;
+    this->publishSlots(true);
   }
+}
+// `slots` follows the target while moving, so a switch does not flip back on the way. `closure` is
+// only updated at rest: a closing shutter passes through the slots.
+void SomfyShade::publishSlots(bool force) {
+  if(force) this->pubSlots = this->pubClosure = -2;
+  if(!this->hasSlots()) {
+    if(force) {
+      SomfyShade::unpublish(this->shadeId, "slots");
+      SomfyShade::unpublish(this->shadeId, "closure");
+    }
+    return;
+  }
+  const int8_t at = this->transformPosition(99.0f);
+  const int8_t pos = this->transformPosition(this->currentPos);
+  const int8_t on = (this->direction != 0 ? this->transformPosition(this->target) : pos) == at;
+  if(on != this->pubSlots) { this->publish("slots", static_cast<uint8_t>(on), true); this->pubSlots = on; }
+  if(this->direction != 0) return;
+  static const char *const states[] = { "open", "slots", "closed" };
+  const int8_t closure = pos == at ? 1 : pos == this->transformPosition(100.0f) ? 2 : 0;
+  if(closure != this->pubClosure) { this->publish("closure", states[closure], true); this->pubClosure = closure; }
 }
 // Single emitter of the topics derived from `flags`. Does NOT set pubFlags: the two callers differ
 // (publishState() forces everything, publishMovementState() comes here only on a change).
@@ -168,6 +189,7 @@ void SomfyShade::publishMovementState() {
     this->publishFlags();
     this->pubFlags = this->flags;
   }
+  this->publishSlots(false);
   // Throttled only while moving: once idle, the final position goes out on the next loop pass.
   if(!this->isIdle() && (uint32_t)(millis() - this->lastMqttMove) < MQTT_MOVE_PUBLISH_MS) return;
   bool sent = false;
@@ -341,6 +363,57 @@ void SomfyShade::publishDisco() {
   // Clear the entry of the OTHER family: a device can switch between cover and drycontact
   // (switch), and the old retained entry would stay as a ghost entity in Home Assistant.
   mqtt.unpublishEntityDisco(isSwitch ? "cover" : "switch", object);
+  if(this->hasSlots()) this->publishSlotsDisco();
+  else SomfyShade::unpublishSlotsDisco(this->shadeId);
+}
+void SomfyShade::publishSlotsDisco() {
+  // MQTT discovery has no translations: the firmware sends the texts itself.
+  const bool fr = strcmp(settings.language, "fr") == 0;
+  char base[80], buf[64], object[12];
+  snprintf(base, sizeof(base), "%s/shades/%u", settings.MQTT.rootTopic, this->shadeId);
+  DynamicJsonDocument doc(1024);
+  JsonObject obj = doc.to<JsonObject>();
+  obj["~"] = base;
+  mqtt.discoDevice(obj);
+  snprintf(buf, sizeof(buf), "%s %s", this->name, fr ? "ajours" : "slots");
+  obj["name"] = buf;
+  snprintf(buf, sizeof(buf), "mqtt_%s_shade%u_slots", settings.serverId, this->shadeId);
+  obj["unique_id"] = buf;
+  obj["state_topic"] = "~/slots";
+  obj["command_topic"] = "~/slots/set";
+  obj["payload_on"] = "1";
+  obj["payload_off"] = "0";
+  obj["icon"] = "mdi:window-shutter";
+  snprintf(object, sizeof(object), "%uslots", this->shadeId);
+  mqtt.publishEntityDisco("switch", object, obj);
+
+  doc.clear();
+  obj = doc.to<JsonObject>();
+  obj["~"] = base;
+  mqtt.discoDevice(obj);
+  snprintf(buf, sizeof(buf), "%s %s", this->name, fr ? "fermeture" : "closure");
+  obj["name"] = buf;
+  snprintf(buf, sizeof(buf), "mqtt_%s_shade%u_closure", settings.serverId, this->shadeId);
+  obj["unique_id"] = buf;
+  obj["state_topic"] = "~/closure";
+  obj["value_template"] = fr
+    ? "{{ {'open':'Ouvert','slots':'Ajours ouverts','closed':'Fermé'}.get(value) }}"
+    : "{{ {'open':'Open','slots':'Slots open','closed':'Closed'}.get(value) }}";
+  obj["device_class"] = "enum";
+  JsonArray options = obj.createNestedArray("options");
+  options.add(fr ? "Ouvert" : "Open");
+  options.add(fr ? "Ajours ouverts" : "Slots open");
+  options.add(fr ? "Fermé" : "Closed");
+  obj["icon"] = "mdi:window-shutter-settings";
+  snprintf(object, sizeof(object), "%uclosure", this->shadeId);
+  mqtt.publishEntityDisco("sensor", object, obj);
+}
+void SomfyShade::unpublishSlotsDisco(uint8_t id) {
+  char object[12];
+  snprintf(object, sizeof(object), "%uslots", id);
+  mqtt.unpublishEntityDisco("switch", object);
+  snprintf(object, sizeof(object), "%uclosure", id);
+  mqtt.unpublishEntityDisco("sensor", object);
 }
 // Removes this device's discovery entries; called by /connectmqtt when discovery is disabled or
 // its prefix changes. Must run BEFORE the new settings are applied: pubDisco and discoTopic must
@@ -353,6 +426,7 @@ void SomfyShade::unpublishDisco() {
   mqtt.unpublishEntityDisco("cover", object);
   mqtt.unpublishEntityDisco("switch", object);
   SomfyShade::unpublishRemoteDisco(this->shadeId);
+  SomfyShade::unpublishSlotsDisco(this->shadeId);
 }
 // Sweep of every entry, for /connectmqtt.
 void SomfyShadeController::unpublishDisco() {
@@ -428,6 +502,8 @@ void SomfyShade::unpublish(uint8_t id) {
     SomfyShade::unpublish(id, "tiltDirection");
     SomfyShade::unpublish(id, "tiltPosition");
     SomfyShade::unpublish(id, "tiltTarget");
+    SomfyShade::unpublish(id, "slots");
+    SomfyShade::unpublish(id, "closure");
     SomfyShade::unpublish(id, "windy");
     SomfyShade::unpublish(id, "sunny");
     char rtopic[24];
@@ -446,6 +522,7 @@ void SomfyShade::unpublish(uint8_t id) {
       mqtt.unpublishEntityDisco("cover", object);
       mqtt.unpublishEntityDisco("switch", object);
       SomfyShade::unpublishRemoteDisco(id);
+      SomfyShade::unpublishSlotsDisco(id);
     }
   }
 }

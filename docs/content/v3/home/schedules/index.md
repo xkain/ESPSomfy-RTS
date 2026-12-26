@@ -126,9 +126,9 @@ Un clic sur la tuile ouvre la programmation pour la [modifier](edit.md).
 
 Chaque ligne d'horaire montre :
 
-- une icône d'action (flèche haute, flèche basse, cible, **My**, lames, ou l'icône des scènes) ;
+- une icône d'action (flèche haute, flèche basse, ajours, cible, **My**, lames, ou l'icône des scènes) ;
 - l'heure, effective du jour pour un horaire au soleil ;
-- l'action en clair : `Ouvrir`, `Fermer`, un pourcentage, **Ma position**, **Inclinaison seule**
+- l'action en clair : `Ouvrir`, `Fermer`, `Ajours`, un pourcentage, **Ma position**, **Inclinaison seule**
   suivie du pourcentage, ou **Appliquer la scène** ; complétée de *· inclinaison 30 %* quand une inclinaison s'ajoute à la
   position ;
 - dessous, le déclenchement : *Heure fixe*, ou l'icône soleil ou lune suivie de *Lever* ou

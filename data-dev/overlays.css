@@ -2846,6 +2846,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .sw-hr { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--r-3); background: var(--surface); cursor: pointer; }
 .sw-hr:hover { border-color: var(--on-fill); }
 .sw-hr.is-off { opacity: .55; }
+.sw-hr-time .ampm { margin-left: 2px; font-size: .65em; }
 .sw-hr-time { flex: none; min-width: 64px; font-size: var(--fs-6); font-weight: 800; font-variant-numeric: tabular-nums; }
 .sw-hr-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-2); background: var(--surface-2); }
 .sw-hr-ico svg { width: 18px; height: 18px; fill: currentColor; }

@@ -121,6 +121,7 @@ Les touches dépendent du type d'équipement :
 | Carte | Touches |
 |---|---|
 | ![Carte d'un volet](v3/img/tableau-de-bord-carte-volet){ .on-glb width="200" } | **Volet** : monter, **my**, descendre. Pendant un mouvement, **my** devient un carré qui arrête l'équipement. |
+| ![Carte d'un volet, ajours ouverts](v3/img/tableau-de-bord-carte-ajours){ .on-glb width="200" } | **Volet, ajours ouverts** : la pastille et le dessin montrent les [ajours](../home/devices/calibration.md#slots). Pour les ouvrir ou les fermer, touchez la carte : le bouton est dans la [fenêtre de commande](control-window.md#controls). |
 | ![Carte d'un store enrouleur](v3/img/tableau-de-bord-carte-enrouleur){ .on-glb width="200" } | **Store enrouleur** : les mêmes touches. |
 | ![Carte d'un rideau](v3/img/tableau-de-bord-carte-rideau){ .on-glb width="200" } | **Rideau** (gauche, centre ou droit) : les mêmes touches. |
 | ![Carte d'un store vénitien](v3/img/tableau-de-bord-carte-venitien){ .on-glb width="200" } | **Store vénitien** : les mêmes, plus le bouton **⇅** sur le dessin, qui fait passer la carte en mode inclinaison (les flèches orientent alors les lames). Sans ce mode, un appui de deux secondes sur une flèche oriente aussi les lames. |

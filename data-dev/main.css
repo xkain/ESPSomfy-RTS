@@ -6776,6 +6776,7 @@ body.dash-house-off .mobile-house { display: none !important; }
 .scene-step-val { padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface-2); font-size: var(--fs-2); font-weight: 700; white-space: nowrap; }
 .scene-step-val.is-tilt { display: inline-flex; align-items: center; gap: 4px; }
 .scene-step-val.is-tilt svg { width: 14px; height: 14px; fill: currentColor; color: var(--text-3); }
+.scene-step-val.is-slots svg { display: none; width: 18px; height: 18px; fill: currentColor; }
 .scene-step-chev { width: 18px; height: 18px; fill: currentColor; color: var(--text-3); transform: rotate(90deg); transition: transform .2s ease; }
 .scene-step.open .scene-step-chev { transform: rotate(-90deg); }
 .scene-step-ctl { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px; border-radius: var(--r-4); background: var(--surface-2); cursor: default; }
@@ -6800,6 +6801,10 @@ body.dash-house-off .mobile-house { display: none !important; }
     .scene-tile .cfg-tile-sub { white-space: normal; }
     .scene-tile .scene-apply { flex: 1 1 auto; justify-content: center; margin-left: 0; }
     .scene-step-vals { flex-direction: column; align-items: flex-end; }
+    /* The icon leaves the room to the device name; the label is still read by screen readers. */
+    .scene-step-val.is-slots { position: relative; display: inline-flex; padding: 4px 8px; }
+    .scene-step-val.is-slots svg { display: block; }
+    .scene-step-val.is-slots span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* =====================================================================

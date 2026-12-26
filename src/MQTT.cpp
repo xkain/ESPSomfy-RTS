@@ -158,6 +158,12 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
       else if(strcmp(command, "direction") == 0) {
         radioJobs.shadeCommand(shade->getShadeId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
       }
+      // 0 only closes from the slots: turning every switch off must not lower an open shutter.
+      else if(strcmp(command, "slots") == 0) {
+        if(!shade->hasSlots()) return;
+        if(val > 0) radioJobs.shadeTarget(shade->getShadeId(), 99.0f);
+        else if((int)shade->target == 99) radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::Down);
+      }
       // -1 is the conventional "no My position set" value, hence the lower bound.
       else if(strcmp(command, "mypos") == 0) shade->setMyPosition(shade->transformPosition(constrain(val, -1, 100)),
         shade->tiltType == tilt_types::none ? -1 : static_cast<int8_t>(shade->myTiltPos));
@@ -329,6 +335,7 @@ bool MQTTClass::finishConnect() {
     this->subscribe("shades/+/target/set");
     this->subscribe("shades/+/tiltTarget/set");
     this->subscribe("shades/+/direction/set");
+    this->subscribe("shades/+/slots/set");
     this->subscribe("shades/+/mypos/set");
     this->subscribe("shades/+/myTiltPos/set");
     this->subscribe("shades/+/sunFlag/set");
@@ -385,6 +392,7 @@ bool MQTTClass::disconnect() {
   if(mqttClient.connected()) {
     this->unsubscribe("shades/+/target/set");
     this->unsubscribe("shades/+/direction/set");
+    this->unsubscribe("shades/+/slots/set");
     this->unsubscribe("shades/+/tiltTarget/set");
     this->unsubscribe("shades/+/mypos/set");
     this->unsubscribe("shades/+/myTiltPos/set");

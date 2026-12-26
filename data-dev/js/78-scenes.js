@@ -29,6 +29,11 @@ class _SomfyScene {
     _sceneFlip(shade, v) {
         return shade && shade.flipPosition && v >= 0 ? 100 - v : v;
     }
+    // Steps store the raw position: 99 opens the slots whatever flipPosition says.
+    _sceneIsSlots(st) {
+        const s = this._sceneShade(st.shadeId);
+        return !!s && st.mode === 'position' && st.pos === 99 && coverCtl.hasSlots(s);
+    }
     _scenePosWord(shade, v) {
         return this.shadeStateText(Object.assign({}, shade, { position: v, direction: 0 }));
     }
@@ -47,6 +52,7 @@ class _SomfyScene {
     }
     _sceneStepVals(st) {
         const [a, b] = this._sceneStepParts(st);
+        if (this._sceneIsSlots(st)) return `<span class="scene-step-val is-slots"><svg aria-hidden="true"><use href="#svg-slots"></use></svg><span>${escHtml(a)}</span></span>`;
         return (a ? `<span class="scene-step-val">${escHtml(a)}</span>` : '') + (b ? `<span class="scene-step-val is-tilt"><svg><use href="#svg-tilt"></use></svg>${b}</span>` : '');
     }
     _sceneIcon(s) {
@@ -253,7 +259,10 @@ class _SomfyScene {
             const r = e.target.closest('.scene-step-seg input');
             if (!r) return;
             const st = this._scnSteps[parseInt(r.dataset.i, 10)];
-            st.mode = r.value;
+            // "Slots" is position 99: leaving it for "Position" needs another value to start from.
+            if (r.value === 'slots') st.pos = 99;
+            else if (r.value === 'position' && st.pos === 99 && coverCtl.hasSlots(this._sceneShade(st.shadeId) || {})) st.pos = 50;
+            st.mode = r.value === 'slots' ? 'position' : r.value;
             this.renderSceneSteps();
         });
         box.addEventListener('input', (e) => {
@@ -327,13 +336,14 @@ class _SomfyScene {
     }
     _sceneStepRow(st, i) {
         const s = this._sceneShade(st.shadeId) || { name: `#${st.shadeId}`, tiltType: 0 };
-        const tiltOnly = s.tiltType === 3, my = st.mode === 'my';
-        const seg = !tiltOnly && this.shadeTypeSupportsMy(this.shadeTypeOf(s)) ? `<span class="gen-seg scene-step-seg">${['position', 'my'].map(m => `<label><input type="radio" name="scnMode${i}" data-i="${i}" value="${m}"${st.mode === m ? ' checked' : ''}><span>${m === 'my' ? 'My' : tr('IS_POSITION')}</span></label>`).join('')}</span>` : '';
+        const tiltOnly = s.tiltType === 3, my = st.mode === 'my', slots = this._sceneIsSlots(st);
+        const modes = [['position', tr('IS_POSITION')], ...(coverCtl.hasSlots(s) ? [['slots', tr('VR_SLOTS')]] : []), ['my', 'My']], mode = slots ? 'slots' : st.mode;
+        const seg = !tiltOnly && this.shadeTypeSupportsMy(this.shadeTypeOf(s)) ? `<span class="gen-seg scene-step-seg">${modes.map(([m, label]) => `<label><input type="radio" name="scnMode${i}" data-i="${i}" value="${m}"${mode === m ? ' checked' : ''}><span>${label}</span></label>`).join('')}</span>` : '';
         const slider = (lbl, k, v, a, b) => `<div class="gen-field scene-step-slider"><span class="gen-field-label"><span>${lbl}</span> <b>${k === 'tilt' ? v + ' %' : escHtml(this._scenePosWord(s, v))}</b></span>
             <div class="slider-wrapper"><div class="slider-progress"><div class="slider-thumb-line"></div></div><input class="md3-range-input" type="range" min="0" max="100" step="1" value="${v}" data-i="${i}" data-k="${k}"></div>
             <div class="ed-slider-ends"><span>${a}</span><span>${b}</span></div></div>`;
         const ctl = my ? `<p class="scene-step-mynote">${tr('SCENE_MY_NOTE')}</p>`
-            : (tiltOnly ? '' : slider(tr('IS_POSITION'), 'pos', this._sceneFlip(s, st.pos), escHtml(this._scenePosWord(s, 0)), escHtml(this._scenePosWord(s, 100))))
+            : (tiltOnly || slots ? '' : slider(tr('IS_POSITION'), 'pos', this._sceneFlip(s, st.pos), escHtml(this._scenePosWord(s, 0)), escHtml(this._scenePosWord(s, 100))))
             + (s.tiltType ? slider(tr('OPT_PAGE_TILT'), 'tilt', this._sceneFlip(s, Math.max(0, st.tilt)), '0 %', '100 %') : '');
         return `<div class="scene-step${this._scnOpen === i ? ' open' : ''}" data-row="${i}">
             <span class="scene-step-icon"><svg><use href="#${this._sceneIcon(s)}"></use></svg></span>

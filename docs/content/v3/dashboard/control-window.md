@@ -19,10 +19,13 @@ n'ont pas l'onglet **my**.
 | **Dessin** | l'équipement à sa position, avec sa pastille d'état. Glisser ou toucher le dessin l'envoie à cette position ; pendant le mouvement, un repère montre la cible. Au clavier : flèches, Maj + flèche (pas de 10), Début et Fin. |
 | **Rail** | la position en chiffres, sur le côté (en dessous pour un portail ou un rideau) ; pour un store à lames, une seconde jauge donne l'inclinaison |
 | **Touches** | `Ouvrir`, **my** et `Fermer`. Pendant un mouvement, **my** devient `Arrêter`. Un bouton soleil s'ajoute si l'équipement a un capteur. |
+| **Ajours** | bouton rond en haut à droite du dessin, pour un volet dont le [tassement](../home/devices/calibration.md#slots) est mesuré. Il ouvre les petits trous entre les lames ; appuyer de nouveau ferme complètement. |
 | **Favoris** | des positions en un geste : *25 %*, *50 %*, *75 %* au départ, et la position **my** en tête (★) quand elle est définie. Un store à lames a deux rangées, **Position** et **Inclinaison**. |
 
 Pour un **équipement à un bouton**, une seule touche bascule, et on peut aussi glisser le dessin
 au-delà de la moitié pour ouvrir ou fermer.
+
+![Fenêtre de commande d'un volet, ajours ouverts](v3/img/fiche-commande-ajours){ .on-glb }
 
 ![Fenêtre de commande sur téléphone](v3/img/fiche-commande-telephone){ .on-glb }
 

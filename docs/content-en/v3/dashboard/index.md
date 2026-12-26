@@ -1,5 +1,5 @@
 ---
-fr_source: 9e2c82f37980
+fr_source: 6fe6bbb37e55
 ---
 
 # Dashboard
@@ -123,6 +123,7 @@ The keys depend on the device type:
 | Card | Keys |
 |---|---|
 | ![Shutter card](v3/img/tableau-de-bord-carte-volet){ .on-glb width="200" } | **Shutter**: up, **my**, down. During a movement, **my** becomes a square that stops the device. |
+| ![Shutter card, slots open](v3/img/tableau-de-bord-carte-ajours){ .on-glb width="200" } | **Shutter, slots open**: the chip and the drawing show the [slots](../home/devices/calibration.md#slots). To open or close them, tap the card: the button is in the [control window](control-window.md#controls). |
 | ![Roller shade card](v3/img/tableau-de-bord-carte-enrouleur){ .on-glb width="200" } | **Roller shade**: the same keys. |
 | ![Curtain card](v3/img/tableau-de-bord-carte-rideau){ .on-glb width="200" } | **Curtain** (left, center or right): the same keys. |
 | ![Blind card](v3/img/tableau-de-bord-carte-venitien){ .on-glb width="200" } | **Blind**: the same, plus the **⇅** button on the drawing, which switches the card to tilt mode (the arrows then turn the slats). Without this mode, a two-second press on an arrow also turns the slats. |

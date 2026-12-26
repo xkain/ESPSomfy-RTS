@@ -1,5 +1,5 @@
 ---
-fr_source: 684d86e891b0
+fr_source: f75efd5989bd
 ---
 
 # Schedules
@@ -127,9 +127,9 @@ A click on the tile opens the schedule to [edit it](edit.md).
 
 Each trigger line shows:
 
-- an action icon (up arrow, down arrow, target, **My**, slats, or the scenes icon);
+- an action icon (up arrow, down arrow, slots, target, **My**, slats, or the scenes icon);
 - the time, today's actual time for a sun trigger;
-- the action in words: `Open`, `Close`, a percentage, **My position**, **Tilt only** followed by
+- the action in words: `Open`, `Close`, `Slots`, a percentage, **My position**, **Tilt only** followed by
   the percentage, or **Apply scene**; completed with *· tilt 30 %* when a tilt is added to the
   position;
 - below, the trigger: *Fixed time*, or the sun or moon icon followed by *Sunrise* or *Sunset* and

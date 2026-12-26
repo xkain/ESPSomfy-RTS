@@ -1,5 +1,5 @@
 ---
-fr_source: 47b7612f76c5
+fr_source: d9041840c4de
 ---
 
 # Creating a schedule
@@ -58,7 +58,7 @@ A new schedule starts **with no trigger** and **no day** ticked.
 
 Each trigger in the list, in the order of the day, shows its time, an action icon, the action in
 words (with **Disabled** if it is off) and a sentence: *Will open at 08:00*, *Will close at
-21:15*, *Will move to 40 % at 12:00*, *Will move to My position at 07:00*, *Will tilt slats to
+21:15*, *Will open the slots at 22:30*, *Will move to 40 % at 12:00*, *Will move to My position at 07:00*, *Will tilt slats to
 30 % at 13:30*, *Will apply the scene at 07:30*; for a sun trigger, followed by *· Sunrise* or
 *· Sunset* and the offset.
 
@@ -128,15 +128,18 @@ this latitude (polar day/night).*
 
 ### Position { #position }
 
-Five choices at most, only one active at a time:
+Six choices at most, only one active at a time:
 
 | Choice | Action sent | Offered |
 |---|---|---|
 | `Open` | position 0 % | except cases below |
 | `Close` | position 100 % | except cases below |
+| `Slots` | position 99 %: the bottom has landed, the small holes between the slats stay open | if the target handles [slots](../devices/calibration.md#slots); for a group, as soon as one member handles them |
 | `Custom` | the **Target position**, from 0 to 100 % with the slider | except cases below |
 | `Tilt only` | the **Target tilt position** only, height unchanged | if the target handles tilt |
 | `My position` | the real **My** command: the motor goes to its favorite position, as stored at the moment of the trigger | if the target's type has a favorite position |
+
+![Trigger window, Slots choice](v3/img/plannings-horaire-ajours){ .on-glb }
 
 On a slatted target, the **Target tilt position** slider is also added to `Open`, `Close` and
 `Custom`: position and tilt are targeted together. It disappears with `My position`, which
@@ -147,15 +150,18 @@ The choices adapt to the target:
 | Target | Choices offered |
 |---|---|
 | Device without tilt | `Open`, `Close`, `Custom`, `My position` |
-| Slatted device | the same, plus `Tilt only` |
+| Shutter whose slat packing is measured | the same, plus `Slots` |
+| Slatted device | those of a device without tilt, plus `Tilt only` |
 | Device whose tilt type is **Tilt only** | `Tilt only` and `My position` |
 | **Garage (1-button)**, 1-button gate | `Open`, `Close`, `Custom` (no favorite position) |
 | **Switch (1 button)** | a single choice, `Operate` |
 | **Switch (2 buttons)** | `Off` and `On` |
-| Group | `Open`, `Close`, `Custom`, `My position`; `Tilt only` if at least one member handles tilt |
+| Group | `Open`, `Close`, `Custom`, `My position`; `Slots` if at least one member handles slots; `Tilt only` if at least one member handles tilt |
 
-For a group, two warnings can appear under the choices:
+For a group, a warning can appear under the choices:
 
+- with `Slots`, if a member does not handle them: *Devices in this group without slots will stop
+  at 99 %, almost closed.*
 - with `My position`, if a member has no favorite position: *Devices in this group that don't
   support the My position (e.g. garage doors) will ignore this command.*
 - with `Tilt only`, if a member does not handle tilt: *Devices in this group that don't have tilt

@@ -669,7 +669,7 @@ function sunUtcMinutesToLocal(utcMinutes) {
     return utcDate.getHours() * 60 + utcDate.getMinutes();
 }
 function formatMinutesOfDay(totalMinutes) {
-    if (totalMinutes === null || totalMinutes === undefined || isNaN(totalMinutes)) return { main: '--:--', ampm: '' };
+    if (totalMinutes === null || totalMinutes === undefined || isNaN(totalMinutes)) return { main: '--:--', ampm: '', full: '--:--' };
     totalMinutes = ((totalMinutes % 1440) + 1440) % 1440;
     const d = new Date();
     d.setHours(Math.floor(totalMinutes / 60), totalMinutes % 60, 0, 0);
@@ -680,7 +680,8 @@ function formatMinutesOfDay(totalMinutes) {
         else if (p.type === 'minute') minute = p.value;
         else if (p.type === 'dayPeriod') ampm = p.value;
     });
-    return { main: `${hour}:${minute}`, ampm };
+    const main = `${hour}:${minute}`;
+    return { main, ampm, full: ampm ? `${main}\u00a0${ampm}` : main };
 }
 // bit0 = Sunday ... bit6 = Saturday (tm_wday), listed Monday first.
 const SCHEDULE_DAY_DEFS = [

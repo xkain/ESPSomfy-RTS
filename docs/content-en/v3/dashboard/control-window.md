@@ -1,5 +1,5 @@
 ---
-fr_source: c54ae7b1e9a6
+fr_source: 0b6e1a6869da
 ---
 
 # The control window
@@ -22,10 +22,13 @@ Devices with no favorite position (one-button garage door and gate, switches) ha
 | **Drawing** | the device at its position, with its status chip. Dragging or tapping the drawing sends it to that position; during the movement, a marker shows the target. With the keyboard: arrows, Shift + arrow (steps of 10), Home and End. |
 | **Rail** | the position in figures, on the side (below for a gate or a curtain); for a blind with slats, a second gauge gives the tilt |
 | **Keys** | `Open`, **my** and `Close`. During a movement, **my** becomes `Stop`. A sun button is added if the device has a sensor. |
+| **Slots** | round button at the top right of the drawing, for a shutter whose [slat packing](../home/devices/calibration.md#slots) is measured. It opens the small holes between the slats; pressing it again closes fully. |
 | **Favorites** | positions in one move: *25 %*, *50 %*, *75 %* to begin with, and the **my** position first (★) when it is set. A blind with slats has two rows, **Position** and **Tilt**. |
 
 For a **one-button device**, a single key toggles, and you can also drag the drawing past the
 middle to open or close.
+
+![Control window of a shutter, slots open](v3/img/fiche-commande-ajours){ .on-glb }
 
 ![Control window on a phone](v3/img/fiche-commande-telephone){ .on-glb }
 

@@ -372,6 +372,9 @@ class SomfyShade : public SomfyRemote {
     // and on broker connect, so a runtime flag change (sun/wind sensor, remote, MQTT) would never
     // be published. `sunFlag`/`sunny` only if hasSunSensor() (removed otherwise), `windy` always.
     void publishFlags();
+    void publishSlots(bool force);
+    void publishSlotsDisco();
+    static void unpublishSlotsDisco(uint8_t id);
     // MQTT publish of the six topics that change during a move, plus the flags. Called on every
     // SomfyShadeController::loop() pass: compares the current state to what was ACTUALLY published
     // and sends only the difference (as SomfyExpose.cpp's masks: never assume what the broker holds).
@@ -381,6 +384,8 @@ class SomfyShade : public SomfyRemote {
     // when a device is saved and on broker connect.
     int8_t pubPosition = -2;
     int8_t pubTarget = -2;
+    int8_t pubSlots = -2;
+    int8_t pubClosure = -2;
     int8_t pubDirection = -2;
     int8_t pubTiltPosition = -2;
     int8_t pubTiltTarget = -2;

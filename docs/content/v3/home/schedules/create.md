@@ -54,7 +54,7 @@ Une nouvelle programmation démarre **sans horaire** et **sans jour** coché.
 
 Chaque horaire de la liste, rangé dans l'ordre de la journée, montre son heure, une icône
 d'action, l'action en clair (avec **Désactivée** s'il est coupé) et une phrase : *S'ouvrira à
-08:00*, *Se fermera à 21:15*, *Se positionnera à 40 % à 12:00*, *Se positionnera sur Ma position à
+08:00*, *Se fermera à 21:15*, *Ouvrira les ajours à 22:30*, *Se positionnera à 40 % à 12:00*, *Se positionnera sur Ma position à
 07:00*, *Inclinera ses lames à 30 % à 13:30*, *Appliquera la scène à 07:30* ; pour un horaire au soleil, suivie de *· Lever* ou *· Coucher*
 et du décalage.
 
@@ -129,15 +129,18 @@ latitude (nuit ou jour polaire).*
 
 ### Position { #position }
 
-Cinq choix au plus, un seul actif à la fois :
+Six choix au plus, un seul actif à la fois :
 
 | Choix | Action envoyée | Proposé |
 |---|---|---|
 | `Ouvrir` | position 0 % | sauf cas ci-dessous |
 | `Fermer` | position 100 % | sauf cas ci-dessous |
+| `Ajours` | position 99 % : le bas est posé, les petits trous entre les lames restent ouverts | si la cible gère les [ajours](../devices/calibration.md#slots) ; pour un groupe, dès qu'un membre les gère |
 | `Personnalisée` | la **Position souhaitée**, de 0 à 100 % au curseur | sauf cas ci-dessous |
 | `Inclinaison seule` | la **Position d'inclinaison cible** seule, hauteur inchangée | si la cible gère l'inclinaison |
 | `Ma position` | la vraie commande **My** : le moteur rejoint sa position favorite, telle qu'elle est mémorisée au moment du déclenchement | si le type de la cible a une position favorite |
+
+![Fenêtre de l'horaire, choix Ajours](v3/img/plannings-horaire-ajours){ .on-glb }
 
 Sur une cible à lames, le curseur **Position d'inclinaison cible** s'ajoute aussi à `Ouvrir`,
 `Fermer` et `Personnalisée` : la position et l'inclinaison sont visées ensemble. Il disparaît
@@ -148,15 +151,18 @@ Les choix s'adaptent à la cible :
 | Cible | Choix proposés |
 |---|---|
 | Équipement sans inclinaison | `Ouvrir`, `Fermer`, `Personnalisée`, `Ma position` |
-| Équipement à lames | les mêmes, plus `Inclinaison seule` |
+| Volet dont le tassement est mesuré | les mêmes, plus `Ajours` |
+| Équipement à lames | ceux d'un équipement sans inclinaison, plus `Inclinaison seule` |
 | Équipement de type d'inclinaison **Inclinaison seule** | `Inclinaison seule` et `Ma position` |
 | **Garage (1 bouton)**, **Portail 1 bouton** | `Ouvrir`, `Fermer`, `Personnalisée` (pas de position favorite) |
 | **Interrupteur (1 bouton)** | un seul choix, `Actionner` |
 | **Interrupteur (2 boutons)** | `Arrêt` et `Marche` |
-| Groupe | `Ouvrir`, `Fermer`, `Personnalisée`, `Ma position` ; `Inclinaison seule` si au moins un membre gère l'inclinaison |
+| Groupe | `Ouvrir`, `Fermer`, `Personnalisée`, `Ma position` ; `Ajours` si au moins un membre gère les ajours ; `Inclinaison seule` si au moins un membre gère l'inclinaison |
 
-Pour un groupe, deux avertissements peuvent apparaître sous les choix :
+Pour un groupe, un avertissement peut apparaître sous les choix :
 
+- avec `Ajours`, si un membre ne les gère pas : *Les équipements du groupe sans ajours
+  s'arrêteront à 99 %, presque fermés.*
 - avec `Ma position`, si un membre n'a pas de position favorite : *Les équipements du groupe ne
   supportant pas la position MY (ex: portes de garage) ignoreront cette commande.*
 - avec `Inclinaison seule`, si un membre ne gère pas l'inclinaison : *Les équipements du groupe

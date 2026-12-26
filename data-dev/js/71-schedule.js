@@ -107,7 +107,17 @@ class _SomfySchedule {
         if (sc.positionMode === 'tiltonly') return `${sc.targetTilt}%`;
         if (sc.targetPos === 0) return tr('BT_OPEN');
         if (sc.targetPos === 100) return tr('BT_CLOSE');
+        if (this._scheduleIsSlots(sc)) return tr('VR_SLOTS');
         return `${sc.targetPos}%`;
+    }
+    // 99 % opens the slots (coverCtl.hasSlots). A group offers them as soon as one member has them.
+    _scheduleHasSlots(type, id) {
+        const grp = type === 'group' ? (this.groups || []).find(g => g.groupId === id) : null;
+        const ids = type === 'shade' ? [id] : ((grp && grp.linkedShades) || []).map(s => s.shadeId);
+        return (this.shades || []).some(s => ids.includes(s.shadeId) && coverCtl.hasSlots(s));
+    }
+    _scheduleIsSlots(sc) {
+        return sc.targetPos === 99 && this._scheduleHasSlots(sc.targetType, sc.targetId);
     }
     _buildScheduleTooltipHtml(targetType, targetId) {
         const titleHtml = `<div class="schedule-popover-title">${tr('SUBTAB_SCHEDULES')}</div>`;
@@ -213,7 +223,7 @@ class _SomfySchedule {
         }).join('') + (group.steps.length > 2 ? `<div class="sched-tile-hour sched-tile-more"><svg><use href="#svg-add"></use></svg><span>${tr('SCHEDULE_MORE_HOURS').replace('{n}', group.steps.length - 1)}</span></div>` : '');
         const days = SCHEDULE_DAY_DEFS.map(d => `<span${(group.dayMask & d.bit) ? ' class="on"' : ''}>${tr(d.key).charAt(0)}</span>`).join('');
         const first = group.steps[0];
-        const title = group.name || (first ? formatMinutesOfDay(first.effectiveMinutes).main : '');
+        const title = group.name || (first ? formatMinutesOfDay(first.effectiveMinutes).full : '');
         return `<div class="cfg-tile sched-tile${group.enabled ? '' : ' is-off'}" data-groupkey="${key}" onclick="somfy.${openFn}('${key}');">
         <div class="cfg-tile-top"><span class="cfg-tile-icon"><svg><use href="${this._scheduleTargetIcon(group)}"></use></svg></span>
         ${this.cfgTileMenu(`somfy.deleteScheduleGroup('${key}')`, `<div class="dropdown-item" onclick="this.parentElement.classList.remove('show'); somfy.toggleScheduleGroup('${key}', ${!group.enabled});"><svg><use href="#svg-${group.enabled ? 'stop' : 'play'}"></use></svg>${tr(group.enabled ? 'BT_PAUSE' : 'BT_RESUME')}</div>`)}</div>
@@ -348,6 +358,7 @@ class _SomfySchedule {
         if (step.positionMode === 'tiltonly') return `${tr('SCHEDULE_POS_TILT_ONLY')} ${step.targetTilt} %`;
         if (step.targetPos === 0) return tr('BT_OPEN');
         if (step.targetPos === 100) return tr('BT_CLOSE');
+        if (this._scheduleIsSlots(step)) return tr('VR_SLOTS');
         return `${step.targetPos} %`;
     }
     // Tilt requested IN ADDITION to a position, kept as a separate fragment so it can wrap on
@@ -368,6 +379,7 @@ class _SomfySchedule {
         if (step.positionMode === 'tiltonly') return '#svg-indicblind';
         if (step.targetPos === 0) return '#svg-up';
         if (step.targetPos === 100) return '#svg-down';
+        if (this._scheduleIsSlots(step)) return '#svg-slots';
         return '#svg-target';
     }
     // No subject in the sentence: the target is already named at the top of the editor.
@@ -378,6 +390,7 @@ class _SomfySchedule {
         else if (step.positionMode === 'tiltonly') key = 'SCHEDULE_HOUR_SUMMARY_TILT';
         else if (step.targetPos === 0) key = 'SCHEDULE_HOUR_SUMMARY_OPEN';
         else if (step.targetPos === 100) key = 'SCHEDULE_HOUR_SUMMARY_CLOSE';
+        else if (this._scheduleIsSlots(step)) key = 'SCHEDULE_HOUR_SUMMARY_SLOTS';
         return tr(key)
             .replace('{pos}', step.targetPos)
             .replace('{tilt}', step.targetTilt)
@@ -386,16 +399,16 @@ class _SomfySchedule {
     // The trash button only removes the slot from the model: nothing is sent before the schedule
     // itself is saved.
     _scheduleHourRowHtml(step, index, effectiveMinutes) {
-        const timeMain = effectiveMinutes === null ? '--:--' : formatMinutesOfDay(effectiveMinutes).main;
+        const t = formatMinutesOfDay(effectiveMinutes);
         const isSolar = (step.timeRef === 'sunrise' || step.timeRef === 'sunset');
         // The sun reference has its own span so it wraps as a whole on narrow screens.
-        const summary = `<span>${this._scheduleHourSummary(step, timeMain)}</span>`;
+        const summary = `<span>${this._scheduleHourSummary(step, t.full)}</span>`;
         const detail = isSolar
             ? `${summary}<span class="schedule-hour-trigger">· ${this._scheduleTriggerInfoHtml(step)}</span>`
             : summary;
         const offBadge = step.enabled ? '' : `<span class="schedule-badge-off">${tr('DISABLED_F')}</span>`;
         return `<div class="sw-hr schedule-hour-row${step.enabled ? '' : ' is-off'}" data-step="${index}">
-        <span class="sw-hr-time">${timeMain}</span>
+        <span class="sw-hr-time">${t.main}${t.ampm ? `<span class="ampm">${t.ampm}</span>` : ''}</span>
         <span class="sw-hr-ico"><svg><use href="${this._scheduleHourIcon(step)}"></use></svg></span>
         <span class="sw-hr-t"><b>${this._scheduleHourActionLabel(step)}${offBadge}</b><small class="schedule-hour-time">${detail}</small></span>
         <button type="button" class="sw-hr-del" data-delete="1" aria-label="${escAttr(tr('BT_DELETE'))}"><svg><use href="#svg-trash"></use></svg></button>
@@ -512,7 +525,7 @@ class _SomfySchedule {
             const ordered = model.steps
                 .map((step, i) => ({ step: step, index: i, eff: this._effectiveMinutesOf(step, sunTimes) }))
                 .sort((a, b) => (a.eff ?? 9999) - (b.eff ?? 9999));
-            listEl.innerHTML = ordered.map(x => this._scheduleHourRowHtml(Object.assign({ targetType: div.getAttribute('data-targettype') }, x.step), x.index, x.eff)).join('');
+            listEl.innerHTML = ordered.map(x => this._scheduleHourRowHtml(Object.assign({ targetType: div.getAttribute('data-targettype'), targetId: parseInt(div.getAttribute('data-targetid'), 10) }, x.step), x.index, x.eff)).join('');
             const used = (this.schedules || []).length - (group.steps || []).length + model.steps.length;
             div.querySelector('#schedWinHint').textContent = tr('SCHEDULE_SLOTS_REMAINING').replace('{n}', Math.max(0, max - used));
             syncEnabledBadge();
@@ -616,6 +629,7 @@ class _SomfySchedule {
         <div class="schedule-position-quick sw-chips sw-not-scene">
         <button type="button" id="btnSchedulePosOpen" class="schedule-quickpos-btn"><svg><use href="#svg-up"></use></svg><span>${tr('BT_OPEN')}</span></button>
         <button type="button" id="btnSchedulePosClose" class="schedule-quickpos-btn"><svg><use href="#svg-down"></use></svg><span>${tr('BT_CLOSE')}</span></button>
+        <button type="button" id="btnSchedulePosSlots" class="schedule-quickpos-btn" style="display:none;"><svg><use href="#svg-slots"></use></svg><span>${tr('VR_SLOTS')}</span></button>
         <button type="button" id="btnSchedulePosCustom" class="schedule-quickpos-btn"><svg><use href="#svg-target"></use></svg><span>${tr('SCHEDULE_POS_CUSTOM')}</span></button>
         <button type="button" id="btnSchedulePosTiltOnly" class="schedule-quickpos-btn" style="display:none;"><svg><use href="#svg-indicblind"></use></svg><span>${tr('SCHEDULE_POS_TILT_ONLY')}</span></button>
         <button type="button" id="btnSchedulePosMy" class="schedule-quickpos-btn"><svg><use href="#svg-my"></use></svg><span>${tr('SCHEDULE_POS_MY')}</span></button>
@@ -750,12 +764,12 @@ class _SomfySchedule {
         // and MY (real RTS My command, follows later changes of the favourite position). Tilt only
         // and the tilt slider are offered only when the target supports tilt.
         let targetSupportsTilt = false;
-        // In the UI the "position" mode splits into open (0 %), close (100 %) and custom (slider):
+        // In the UI the "position" mode splits into open (0 %), close (100 %), slots (99 %) and custom (slider):
         // posChoice carries that, #fldSchedulePositionMode is what the firmware gets.
         let posChoice = 'open';
-        const isPositionChoice = c => c === 'open' || c === 'close' || c === 'custom';
+        const isPositionChoice = c => c === 'open' || c === 'close' || c === 'slots' || c === 'custom';
         const posChoiceButtons = {
-            open: '#btnSchedulePosOpen', close: '#btnSchedulePosClose', custom: '#btnSchedulePosCustom',
+            open: '#btnSchedulePosOpen', close: '#btnSchedulePosClose', slots: '#btnSchedulePosSlots', custom: '#btnSchedulePosCustom',
             tiltonly: '#btnSchedulePosTiltOnly', my: '#btnSchedulePosMy'
         };
         const updateSliderVisibility = () => {
@@ -764,7 +778,7 @@ class _SomfySchedule {
             div.querySelector('#divScheduleTiltSliderGroup').style.display =
                 (posChoice === 'tiltonly' || (isPositionChoice(posChoice) && targetSupportsTilt)) ? '' : 'none';
         };
-        let groupMyIncompatible = false, groupTiltIncompatible = false;
+        let groupMyIncompatible = false, groupTiltIncompatible = false, groupSlotsIncompatible = false;
         const updateIncompatibilityNote = () => {
             const mode = div.querySelector('#fldSchedulePositionMode').value;
             const note = div.querySelector('#divScheduleMyGroupNote');
@@ -773,6 +787,9 @@ class _SomfySchedule {
                 note.style.display = '';
             } else if (mode === 'tiltonly' && groupTiltIncompatible) {
                 note.innerText = tr('SCHEDULE_TILT_GROUP_NOTE');
+                note.style.display = '';
+            } else if (posChoice === 'slots' && groupSlotsIncompatible) {
+                note.innerText = tr('SCHEDULE_SLOTS_GROUP_NOTE');
                 note.style.display = '';
             } else {
                 note.style.display = 'none';
@@ -786,9 +803,9 @@ class _SomfySchedule {
                 div.querySelector(sel).classList.toggle('active', key === choice);
             });
             // The hidden slider stays the source of targetPos. 0 % = open, 100 % = closed.
-            if (choice === 'open' || choice === 'close') {
+            if (choice === 'open' || choice === 'close' || choice === 'slots') {
                 const slider = div.querySelector('#slidScheduleTargetPos');
-                slider.value = (choice === 'open') ? 0 : 100;
+                slider.value = { open: 0, close: 100, slots: 99 }[choice];
                 div.querySelector('#spanScheduleTargetPos').innerText = slider.value;
                 syncSliderProgress(slider);
             }
@@ -810,6 +827,7 @@ class _SomfySchedule {
         const positionBtns = ['open', 'close', 'custom'].map(k => div.querySelector(posChoiceButtons[k]));
         let supportsMy = true;
         let targetIsTiltOnly = false;
+        let targetHasSlots = this._scheduleHasSlots(targetType, targetId);
         // Dry contacts have a state, not a percentage. Not applied to a GROUP even with only dry
         // contact members: SomfyGroup::moveToTarget delegates to each member, whose guard maps the
         // target to its binary state.
@@ -826,6 +844,7 @@ class _SomfySchedule {
                 const full = (this.shades || []).find(s => s.shadeId === ls.shadeId);
                 return !full || !(full.tiltType > 0);
             });
+            groupSlotsIncompatible = targetHasSlots && linked.some(ls => !this._scheduleHasSlots('shade', ls.shadeId));
             // A group is tilt-only only if ALL its members are.
             targetIsTiltOnly = linked.length > 0 && linked.every(ls => {
                 const full = (this.shades || []).find(s => s.shadeId === ls.shadeId);
@@ -854,6 +873,7 @@ class _SomfySchedule {
             targetIsTiltOnly = (tiltType === TILT_TYPE_TILTONLY);
             dryContact1 = (shadeType === 9);
             dryContact2 = (shadeType === 10);
+            targetHasSlots = targetHasSlots && shadeType === 4 && !targetSupportsTilt;
         }
         const myBtn = div.querySelector('#btnSchedulePosMy');
         const tiltOnlyBtn = div.querySelector('#btnSchedulePosTiltOnly');
@@ -880,6 +900,10 @@ class _SomfySchedule {
         myBtn.disabled = !supportsMy;
         tiltOnlyBtn.style.display = targetSupportsTilt ? '' : 'none';
         tiltOnlyBtn.disabled = !targetSupportsTilt;
+        const slotsBtn = div.querySelector(posChoiceButtons.slots);
+        slotsBtn.style.display = targetHasSlots ? '' : 'none';
+        slotsBtn.disabled = !targetHasSlots;
+        if (targetHasSlots && posChoice === 'custom' && step.targetPos === 99) setPosChoice('slots', false);
         positionBtns.forEach(btn => {
             const off = targetIsTiltOnly || dryContact1
                 || (dryContact2 && btn === div.querySelector(posChoiceButtons.custom));
@@ -929,7 +953,7 @@ class _SomfySchedule {
             const clash = model.steps.some((other, i) => i !== index && timeKeyOf(other) === timeKeyOf(step));
             if (clash) {
                 const eff = this._effectiveMinutesOf(step, sunTimes);
-                return ui.errorMessage(tr('ERR_SCHEDULE_HOUR_DUPLICATE').replace('{time}', eff === null ? '--:--' : formatMinutesOfDay(eff).main));
+                return ui.errorMessage(tr('ERR_SCHEDULE_HOUR_DUPLICATE').replace('{time}', formatMinutesOfDay(eff).full));
             }
             if (isNew) model.steps.push(step);
             else model.steps[index] = step;
@@ -992,7 +1016,7 @@ class _SomfySchedule {
         });
         if (duplicate) {
             const eff = this._effectiveMinutesOf(duplicate, this._sunTimesToday());
-            const label = eff === null ? '--:--' : formatMinutesOfDay(eff).main;
+            const label = formatMinutesOfDay(eff).full;
             return ui.errorMessage(tr('ERR_SCHEDULE_HOUR_DUPLICATE').replace('{time}', label));
         }
 
@@ -1083,7 +1107,7 @@ class _SomfySchedule {
     }
     scheduleGroupTimesText(group) {
         return group.steps
-            .map(({ effectiveMinutes }) => formatMinutesOfDay(effectiveMinutes).main)
+            .map(({ effectiveMinutes }) => formatMinutesOfDay(effectiveMinutes).full)
             .join(' · ');
     }
     // Applied immediately, one request per slot to change. No confirmation: a second click undoes it.

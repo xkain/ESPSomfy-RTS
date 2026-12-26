@@ -42,9 +42,12 @@ sur la ligne la déplie :
 | Réglage | Présent | Effet |
 |---|---|---|
 | `Position` / `My` | si le type de l'équipement a une position favorite, et s'il n'est pas en **Inclinaison seule** | choisit la consigne. Avec `My` : *L'équipement va à la position My enregistrée dans son moteur.* |
+| `Ajours` | entre `Position` et `My`, pour un volet qui gère les [ajours](../devices/calibration.md#slots) | l'équipement descend et laisse ses ajours ouverts, sans autre réglage. La consigne s'affiche *Ajours ouverts*, ou par la seule icône des ajours sur téléphone |
 | **Position** | avec `Position` | un curseur de 0 à 100 %, dont la valeur et les bouts se lisent dans le vocabulaire de l'équipement (*Ouvert*, *Fermé*, un pourcentage) |
 | **Inclinaison** | si l'équipement a des lames, sauf avec `My` | un curseur de 0 à 100 %. C'est le seul réglage d'un équipement en **Inclinaison seule** |
 | `Retirer de la scène` | toujours | retire la ligne |
+
+![Scène dont le premier équipement ouvre ses ajours](v3/img/scenes-fiche-ajours){ .on-glb }
 
 Sous la liste :
 

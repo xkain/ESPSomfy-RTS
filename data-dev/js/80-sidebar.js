@@ -194,7 +194,7 @@ const sidebar = {
         });
         somfy._groupSchedules(somfy.schedules || []).forEach(g => {
             const target = somfy.scheduleTargetName(g);
-            const times = g.steps.map(({ effectiveMinutes }) => formatMinutesOfDay(effectiveMinutes).main).join(', ');
+            const times = g.steps.map(({ effectiveMinutes }) => formatMinutesOfDay(effectiveMinutes).full).join(', ');
             out.push({ k: 'schedule', id: g.key, name: target, sub: [times, g.name].filter(Boolean).join(' · '), hay: [target, g.name, times].join(' ') });
         });
         return out;

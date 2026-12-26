@@ -85,12 +85,22 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 | `position`, `target` | Position de levage actuelle et visée (0-100) |
 | `tiltPosition`, `tiltTarget`, `tiltDirection` | Idem pour l'inclinaison — **absents** si l'équipement n'a pas d'inclinaison |
 | `direction` | `-1` monte, `0` arrêté, `1` descend |
+| `slots` | `1` si les ajours sont ouverts, `0` sinon. Pendant un mouvement, il indique déjà la position visée |
+| `closure` | `open`, `slots` (ajours ouverts) ou `closed`. Mis à jour à l'arrêt seulement |
 | `mypos`, `myTiltPos` | Position favorite (« My »), `-1` si non définie |
 | `lastRollingCode` | Dernier code tournant utilisé |
 | `flags` | Masque brut des drapeaux capteurs (voir [Anatomie du fichier de sauvegarde](../../controller/system/backup-anatomy.md#device-record)) |
 | `sunFlag`, `sunny` | Présents uniquement si l'équipement a un capteur solaire associé |
 | `windy` | Toujours publié, qu'un capteur vent existe ou non |
 | `remotes/[1-15]/address`, `remotes/[1-15]/rssi` | Adresse et dernier signal radio de chaque télécommande liée : uniquement les emplacements occupés |
+
+!!! note "Ajours"
+
+    `slots` et `closure` n'existent que pour un volet roulant dont le
+    [tassement des lames](../../home/devices/calibration.md#slat-packing) est mesuré à la montée
+    et à la descente. Le volet posé, ajours ouverts, est à la position `99` ; à `100`, les lames
+    sont serrées. Ces deux sujets gardent les mêmes valeurs quand « Inverser position » est
+    activé, alors que `position` donne `1` et `0`.
 
 !!! note "Note"
 
@@ -175,6 +185,7 @@ ignoré plutôt que mal interprété.
 |---|---|---|
 | `direction/set` | `-1`, `0`, `1` | Monte / My : arrête un équipement en mouvement, l'envoie à sa position My s'il est à l'arrêt / Descend |
 | `target/set` | `0`-`100` | Déplace vers X % |
+| `slots/set` | `0`, `1` | `1` ouvre les ajours. `0` ferme complètement, mais seulement si les ajours sont ouverts : un volet ouvert ne descend pas |
 | `tiltTarget/set` | `0`-`100` | Incline vers X % |
 | `mypos/set`, `myTiltPos/set` | `-1`-`100` | Définit la position favorite (`-1` l'efface) |
 | `position/set`, `tiltPosition/set` | `0`-`100` | **Resynchronise** la position mémorisée sans déplacer le moteur (utile avec un capteur externe) |
@@ -231,6 +242,9 @@ mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/direction/set' -m '0'
 # La positionner à 30 % fermée
 mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/target/set' -m '30'
 
+# Ouvrir ses ajours
+mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/shades/1/slots/set' -m '1'
+
 # Fermer tous les équipements du groupe "Rez-de-chaussée"
 mosquitto_pub -h 192.168.1.24 -t 'espsomfy-CF8CF4/groups/1/target/set' -m '100'
 
@@ -265,6 +279,14 @@ un capteur, chaque planning comme un interrupteur d'activation accompagné de de
 lancer, sous `[sujet de découverte]/scene/[serverId]/scene[sceneId]/config`. S'y ajoutent une
 entité `cover` pour toute la maison, au nom de la maison, et un événement (`event`) par
 télécommande écoutée.
+
+Un volet roulant qui gère les ajours reçoit deux entités de plus :
+
+* un interrupteur **ajours** : l'activer ouvre les ajours, le désactiver ferme complètement le
+  volet, mais seulement si ses ajours sont ouverts ;
+* un capteur **fermeture** : *Ouvert*, *Ajours ouverts* ou *Fermé*.
+
+Leurs textes sont en français si l'appareil est en français, en anglais pour toute autre langue.
 
 !!! tip "Astuce"
 

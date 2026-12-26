@@ -1,5 +1,5 @@
 ---
-fr_source: 2fef37f4d506
+fr_source: 7578021c5f52
 ---
 
 # Travel time and slats
@@ -61,7 +61,7 @@ together at the end of closing?**
 On many devices, at the end of the descent, the motor keeps going for a few seconds once the
 bottom has landed: **the slats pack together** and the gaps between them close. At the start of
 the rise, it is the other way round: **the slats spread apart** first, then the bottom lifts off.
-During that time, the displayed position does not move. *Measuring it lets the device stop at the
+*Measuring it lets the device stop at the
 right height when you ask for a position.* If the slats stay apart once at the bottom, there is
 nothing to measure.
 
@@ -80,6 +80,36 @@ nothing to measure.
 
 * `Confirm the times` saves. The line on the device's page then shows *packing 1.3 s* next to
   the time concerned.
+
+### The slots { #slots }
+
+The **slots** are the small holes between the slats: the device is down, but still lets a little
+air and light through. Once slat packing is measured **both up and down**, the controller knows
+how to stop there, and tells two positions apart at the bottom of travel:
+
+| Position | The device | State shown |
+|---|---|---|
+| **99 %** | the bottom has landed, the slats are apart | *Slots open* |
+| **100 %** | the slats are packed together, nothing gets through | *Closed* |
+
+There is nothing to turn on: the **Slots** button appears by itself.
+
+| Where | What it does |
+|---|---|
+| [Control window](../../dashboard/control-window.md#controls) and [banner of the device's page](edit.md#banner) | opens the slots, whether the device is closed or open; if the slots are already open, closes fully |
+| [Schedules](../schedules/create.md#position) | opens the slots at the chosen time |
+| [Scenes](../scenes/edit.md#devices) | sets the slots as the device's target |
+
+The slots are also available over [MQTT](../../home-automation/mqtt/topics.md).
+
+Slots are only for the **Shutter** type, without tilt. If either slat packing time is missing or
+goes back to 0, the button disappears.
+
+!!! tip "The slots open too much or not enough"
+
+    RTS radio sends nothing back: the controller stops the motor at the measured time. Correct
+    **Slat packing up** and **Slat packing down** in the [Travel time](edit.md#travel-time) tile
+    of the device's page, or measure again.
 
 ### Variable speed { #variable-speed }
 
