@@ -492,7 +492,7 @@ const coverCtl = {
             else { fill.style.height = fi.toFixed(2) + 'px'; b.style.top = (fb - 2).toFixed(2) + 'px'; }
             em.hidden = want == null;
             if (want != null) em.style[h ? 'left' : 'top'] = (pf(want) * L).toFixed(2) + 'px';
-            rail.lastChild.textContent = Math.round(rail._drag ?? a.dpos);
+            rail.lastChild.textContent = this.real(sh, Math.round(rail._drag ?? a.dpos));
         }
         return busy;
     },
