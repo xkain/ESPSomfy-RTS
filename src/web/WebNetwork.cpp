@@ -320,11 +320,9 @@ namespace WebNetwork {
           settings.save();
           net.updateHostname();
         }
-        if(obj.containsKey("connType") && obj["connType"].as<uint8_t>() != static_cast<uint8_t>(settings.connType)) {
-          settings.connType = static_cast<conn_types_t>(obj["connType"].as<uint8_t>());
-          settings.save();
-          reboot = true;
-        }
+        const conn_types_t connType = obj.containsKey("connType")
+          ? static_cast<conn_types_t>(obj["connType"].as<uint8_t>()) : settings.connType;
+        if(connType != settings.connType) reboot = true;
         if(obj.containsKey("wifi")) {
           JsonObject objWifi = obj["wifi"];
           // Explicit refusal of an access point password outside WPA2 bounds (8-63):
@@ -339,7 +337,7 @@ namespace WebNetwork {
               return;
             }
           }
-          if(settings.connType == conn_types_t::wifi) {
+          if(connType == conn_types_t::wifi) {
             if(objWifi.containsKey("ssid") && strcmp(objWifi["ssid"] | "", settings.WIFI.ssid) != 0) {
               if(WiFi.softAPgetStationNum() == 0) reboot = true;
             }
@@ -353,7 +351,7 @@ namespace WebNetwork {
         if(obj.containsKey("ethernet"))
         {
           JsonObject objEth = obj["ethernet"];
-          if(settings.connType == conn_types_t::ethernet || settings.connType == conn_types_t::ethernetpref)
+          if(connType == conn_types_t::ethernet || connType == conn_types_t::ethernetpref)
             reboot = true;
           settings.Ethernet.fromJSON(objEth);
           settings.Ethernet.save();
@@ -362,6 +360,12 @@ namespace WebNetwork {
           DBG_PRINTLN("Rebooting ESP for new Network settings...");
           rebootDelay.rebootTime = millis() + 1000;
           rebootDelay.reboot = true;
+        }
+        // After the reboot is armed: NetManager::loop() would otherwise act on the new type at once
+        // and cut the link before the response leaves.
+        if(connType != settings.connType) {
+          settings.connType = connType;
+          settings.save();
         }
         request->send(200, "application/json", "{\"status\":\"OK\",\"desc\":\"Successfully set Network Settings\"}");
       }

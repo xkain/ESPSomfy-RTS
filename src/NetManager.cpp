@@ -197,7 +197,7 @@ void NetManager::loop() {
   //       the connection process for the WiFi connection.
   //    c. SoftAP: This condition retains the Soft AP because no other connection method is available.
   conn_types_t ctype = this->preferredConnType();
-  this->connect(ctype); // Connection timeout handled in connect function as well as the opening of the Soft AP if needed.
+  if(!rebootDelay.reboot) this->connect(ctype); // Connection timeout handled in connect function as well as the opening of the Soft AP if needed.
   if(this->connecting()) return; // If we are currently attempting to connect to something then we need to bail here.
   this->watchLink();
   if(_apScanning) {

@@ -796,11 +796,17 @@ class Wifi {
             // the connection. A send failure makes it editable again.
             busy(true);
             const onFail = () => busy(false);
+            // The device reboots: socket.onopen removes the panel once it is back.
+            const onSent = () => {
+                ui.toast(tr('MSG_SAVE_SUCCESS'));
+                div.classList.add('socket-wait');
+                expectReboot();
+            };
             // Same /setNetwork call: the firmware saves the hostname before scheduling any reboot.
             const hostname = hostVal !== (window.__currentHostname || '') ? hostVal : undefined;
             if (pendingObj) {
                 if (hostname) pendingObj.hostname = hostname;
-                this.sendNetworkSettings(pendingObj, { onFail });
+                this.sendNetworkSettings(pendingObj, { onSent, onFail });
             }
             else this.saveNetwork({ hostname, onFail });
         };
@@ -860,6 +866,11 @@ class Wifi {
             }
             else if (isBOXEth) this.networkConfirmationOverlay(this._currentHostname(), obj);
             else this.ethernetConfirmationOverlay(obj);
+            return;
+        }
+        // Changing type reboots the device, often to another IP: the panel gives the address.
+        if (!opts && this._settings && obj.connType !== parseInt(this._settings.connType, 10)) {
+            this.networkConfirmationOverlay(this._currentHostname(), obj);
             return;
         }
         this.sendNetworkSettings(obj, opts);
