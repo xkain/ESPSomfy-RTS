@@ -431,7 +431,7 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
 
 static void ndjsonApplyGroup(JsonObject &obj, SomfyGroup *group) {
   group->setGroupId(obj["groupId"] | (uint8_t)255);
-  if(obj.containsKey("groupType")) group->groupType = static_cast<group_types>(obj["groupType"].as<uint8_t>());
+  if(obj.containsKey("groupType")) group->groupType = toGroupType(obj["groupType"].as<uint8_t>());
   if(obj.containsKey("remoteAddress")) group->setRemoteAddress(obj["remoteAddress"].as<uint32_t>());
   if(obj.containsKey("name")) strlcpyUtf8(group->name, obj["name"] | "", sizeof(group->name));
   if(obj.containsKey("proto")) group->proto = toRadioProto(obj["proto"].as<uint8_t>());

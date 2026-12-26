@@ -272,7 +272,7 @@ void SomfyGroup::updateFlags() {
 bool SomfyShade::isInGroup() {
   if(this->getShadeId() == 255) return false;
   for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
-    if(somfy.groups[i].getGroupId() != 255 && somfy.groups[i].hasShadeId(this->getShadeId())) return true;
+    if(somfy.groups[i].getGroupId() != 255 && !somfy.groups[i].isFree() && somfy.groups[i].hasShadeId(this->getShadeId())) return true;
   }
   return false;
 }
@@ -476,6 +476,7 @@ void SomfyGroup::emitState(uint8_t num, const char *evt) {
   JsonSockEvent *json = sockEmit.beginEmit(evt);
   json->beginObject();
   json->addElem("groupId", this->groupId);
+  json->addElem("groupType", static_cast<uint8_t>(this->groupType));
   json->addElem("remoteAddress", (uint32_t)this->getRemoteAddress());
   json->addElem("name", this->name);
   json->addElem("sunSensor", this->hasSunSensor());
@@ -534,6 +535,7 @@ bool SomfyShade::isToggle() {
   }
   return false;
 }
+bool SomfyShade::isDryContact() { return this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2; }
 bool SomfyShade::supportsMyPosition() {
   return !this->isToggle() &&
     this->shadeType != shade_types::drycontact &&

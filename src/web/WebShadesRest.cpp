@@ -652,7 +652,7 @@ namespace WebShadesRest {
     SomfyGroup * group = nullptr;
     if (method == AsyncHttp::POST || method == AsyncHttp::PUT) {
       DBG_PRINTLN("Adding a group");
-      DynamicJsonDocument doc(512);
+      DynamicJsonDocument doc(1024);
       DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
       if (err) {
         webServer.handleDeserializationError(request, err);
@@ -884,7 +884,7 @@ namespace WebShadesRest {
     if (method == AsyncHttp::PUT || method == AsyncHttp::POST) {
       if (asyncHasBody(request)) {
         DBG_PRINTLN("Updating a group");
-        DynamicJsonDocument doc(512);
+        DynamicJsonDocument doc(1024);
         DeserializationError err = deserializeJson(doc, asyncBodyPtr(request), asyncBodyLen(request));
         if (err) {
           webServer.handleDeserializationError(request, err);
@@ -898,6 +898,7 @@ namespace WebShadesRest {
               int8_t err = group->fromJSON(obj);
               if(err == 0) {
                 group->save();
+                if(obj.containsKey("linkedShades")) group->emitState();
                 JsonAsyncResponse resp;
                 resp.beginResponse(request);
                 resp.beginObject();

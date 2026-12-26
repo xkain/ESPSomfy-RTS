@@ -12,8 +12,10 @@
 
 enum class radio_job_t : uint8_t {
   ShadeCmd, ShadeTarget, ShadeTilt, ShadeTiltTarget, ShadeSensor, ShadeHalt, RawFrame,
-  GroupCmd, GroupTarget, GroupTiltOnly, GroupSensor, SceneApply
+  GroupCmd, GroupTarget, GroupTiltOnly, GroupEach, GroupHalt, GroupSensor, SceneApply
 };
+
+class SomfyGroup;
 
 struct radio_job {
   radio_job_t kind = radio_job_t::ShadeCmd;
@@ -41,6 +43,8 @@ class RadioJobQueue {
     bool shadeTiltTarget(uint8_t id, float tilt);
     bool shadeSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat);
     bool groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat = RADIO_REPEAT_DEFAULT, uint8_t stepSize = 0);
+    bool groupStop(uint8_t id);
+    bool groupMy(uint8_t id);
     bool groupTarget(uint8_t id, float pos, float tilt = -1.0f);
     bool groupTiltOnly(uint8_t id, float tilt);
     bool groupSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat);
@@ -64,6 +68,7 @@ class RadioJobQueue {
     void insertAt(uint8_t at, const radio_job &job);
     void removeAt(uint8_t at);
     int8_t indexOf(uint16_t seq);
+    bool groupBusy(SomfyGroup *group);
     uint32_t nextAddress(radio_job &job, uint8_t &member);
     void run(radio_job &job, uint8_t member);
     void emitSceneProgress(uint8_t id, uint8_t step, bool done);

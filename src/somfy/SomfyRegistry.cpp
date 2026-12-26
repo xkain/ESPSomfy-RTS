@@ -529,6 +529,7 @@ SomfyGroup *SomfyShadeController::addGroup(JsonObject &obj, int8_t &err) {
   SomfyGroup *group = this->addGroup();
   if(group) {
     err = group->fromJSON(obj);
+    if(err == 0 && group->getRemoteAddress() == 0) group->setRemoteAddress(this->getNextRemoteAddress(group->getGroupId()));
     if(err != 0) {
       group->clear();
       this->isDirty = true;

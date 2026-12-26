@@ -946,7 +946,7 @@ bool ShadeConfigFile::readGroupRecord(SomfyGroup *group) {
   pref.begin("ShadeCodes");
   uint32_t startPos = this->file.position();
   group->setGroupId(this->readUInt8(255));
-  group->groupType = static_cast<group_types>(this->readUInt8(0));
+  group->groupType = toGroupType(this->readUInt8(0));
   group->setRemoteAddress(this->readUInt32(0));
   this->readString(group->name, sizeof(group->name));
   group->proto = toRadioProto(this->readUInt8(0));

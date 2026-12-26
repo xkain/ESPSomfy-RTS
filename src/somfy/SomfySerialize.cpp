@@ -376,12 +376,16 @@ int8_t SomfyGroup::validateJSON(JsonObject &obj) {
     if(addr == 0 || addr > 0xFFFFFF) return -15;
     if(somfy.isRemoteAddressInUse(addr, 255, this->getGroupId())) return -14;
   }
+  // The members of a paired group know its address, those of a free group do not.
+  if(obj.containsKey("groupType") && this->linkedShades[0] != 0
+      && toGroupType(obj["groupType"].as<uint8_t>()) != this->groupType) return -20;
   return 0;
 }
 int8_t SomfyGroup::fromJSON(JsonObject &obj) {
   int8_t err = this->validateJSON(obj);
   if(err != 0) return err;
   jgetStr(obj, "name", this->name, sizeof(this->name));
+  if(obj.containsKey("groupType")) this->groupType = toGroupType(obj["groupType"].as<uint8_t>());
   jget(obj, "roomId", this->roomId);
   if(obj.containsKey("remoteAddress")) this->setRemoteAddress(obj["remoteAddress"]);
   // Same check as SomfyShade::fromJSON: `bitLength` ends up in Transceiver::sendFrame(), whose loop
@@ -426,6 +430,7 @@ void SomfyGroup::toJSON(JsonFormatter &json) { this->toJSON(json, true); }
 void SomfyGroup::toJSONHead(JsonFormatter &json, bool secrets) {
   this->updateFlags();
   json.addElem("groupId", this->getGroupId());
+  json.addElem("groupType", static_cast<uint8_t>(this->groupType));
   json.addElem("roomId", this->roomId);
   json.addElem("name", this->name);
   json.addElem("remoteAddress", secrets ? (uint32_t)this->m_remoteAddress : (uint32_t)0);
@@ -460,6 +465,7 @@ void SomfyGroup::toJSONRef(JsonFormatter &json) { this->toJSONRef(json, true); }
 void SomfyGroup::toJSONRef(JsonFormatter &json, bool secrets) {
   this->updateFlags();
   json.addElem("groupId", this->getGroupId());
+  json.addElem("groupType", static_cast<uint8_t>(this->groupType));
   json.addElem("roomId", this->roomId);
   json.addElem("name", this->name);
   json.addElem("remoteAddress", secrets ? (uint32_t)this->m_remoteAddress : (uint32_t)0);

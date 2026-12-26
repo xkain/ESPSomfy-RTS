@@ -153,7 +153,9 @@ namespace WebRadioCommands {
           webServer.sendError(request, 500, "Group reference could not be found.");
           return;
         }
-        if(!group->isLastCommand(command)) {
+        // Held key: a free group has no frame of its own to repeat, except Prog while pairing.
+        if(group->isFree() && command != somfy_commands::Prog) {}
+        else if(!group->isLastCommand(command)) {
           group->sendCommand(command, repeat >= 0 ? repeat : group->repeats, stepSize);
         }
         else
