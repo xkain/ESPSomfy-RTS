@@ -6,6 +6,14 @@ hide:
 
 # Boîtiers officiels ESPSomfy-RTS
 
+!!! important "Version livrée : v2.6.x"
+
+    **Les boîtiers sont actuellement livrés avec la dernière version stable v2.6.x**, et le
+    resteront tant que la v3.0.0 stable n'est pas sortie. Pour les mettre en service, suivez la
+    [notice v2.x](fiche-v2.md).
+
+    Ce qui est décrit ci-dessous pour la v3.0.0 s'appliquera à partir de sa sortie.
+
 Piloter ses volets, stores, portes de garage ou portails Somfy RTS sans être
 bricoleur, c'est possible. Je propose à la vente des boîtiers officiels,
 **livrés entièrement préconfigurés et testés** : vous les branchez, vous les

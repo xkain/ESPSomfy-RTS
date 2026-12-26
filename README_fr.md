@@ -235,6 +235,11 @@ La note de chaque carte combine quatre caractéristiques : le nombre de cœurs e
 
 ## Boîtiers prêts à l'emploi
 
+> [!IMPORTANT]
+> **Les boîtiers sont actuellement livrés avec la dernière version stable v2.6.x**, et le resteront tant que la v3.0.0 stable n'est pas sortie.
+>
+> Ce qui est décrit ci-dessous pour la v3.0.0 s'appliquera à partir de sa sortie.
+
 Vous ne voulez ou ne pouvez pas fabriquer le matériel vous-même ? Je propose des boîtiers **assemblés, flashés et testés** avant envoi, vendus exclusivement en France. Avec l'arrivée de la v3.0.0, le firmware reconnaît le boîtier : radio, Ethernet et LED témoin sont câblés et réglés nativement, aucune broche (GPIO) à choisir. Il démarre en français, à l'heure de Paris. L'assistant de premier démarrage s'en trouve allégé : il ne propose que les connexions de votre boîtier, le Wi-Fi seul pour l'édition Wi-Fi, sans choix de carte Ethernet pour l'édition Ethernet. Il suffit de le brancher et de le connecter à votre réseau.
 
 <p align="center">
