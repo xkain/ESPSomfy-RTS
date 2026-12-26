@@ -204,7 +204,10 @@ favorites…) : ce sont ceux de la fiche de l'équipement.
 ### GET /groups et GET /group { #groups }
 
 `/groups` renvoie tous les groupes ; `/group?groupId=1` un seul. `linkedShades` liste les
-équipements du groupe, sous une forme courte : identifiant, pièce, nom, type.
+équipements du groupe, sous une forme courte : identifiant, pièce, nom, type. `groupType` vaut `0`
+pour un [groupe appairé](../home/groups/index.md#types), `1` pour un groupe libre. `pairedShades`
+n'est présent que pendant l'appairage d'un groupe libre : c'est un masque de bits, où le bit
+`shadeId - 1` désigne un équipement déjà appairé.
 
 <details markdown="1">
 <summary>Exemple de retour (liste raccourcie)</summary>
@@ -212,6 +215,7 @@ favorites…) : ce sont ceux de la fiche de l'équipement.
 ```json
 {
   "groupId": 1,
+  "groupType": 0,
   "roomId": 0,
   "name": "Rez-de-chaussée",
   "remoteAddress": 656313,
@@ -296,7 +300,8 @@ sont ignorés.
 
 ### /groupCommand { #groupcommand }
 
-Une commande à un groupe : une seule trame, reçue par tous ses moteurs. `GET`, `PUT` ou `POST`.
+Une commande à un groupe : une seule trame, reçue par tous ses moteurs, pour un groupe appairé ; une
+par équipement pour un groupe libre. `GET`, `PUT` ou `POST`.
 
 | Paramètre | Valeurs |
 |---|---|
@@ -305,6 +310,9 @@ Une commande à un groupe : une seule trame, reçue par tous ses moteurs. `GET`,
 | `target` | position de `0` à `100` |
 | `repeat` | absent : celui réglé sur le groupe ; `0` donne une seule répétition |
 | `stepSize` | comme pour `/shadeCommand` |
+
+Sur un groupe libre, `my` arrête les équipements en mouvement ou, si rien ne bouge, envoie chacun à
+sa position My ; il est ignoré dans les 2 secondes qui suivent un arrêt.
 
 ### /applyScene { #applyscene }
 
@@ -329,7 +337,8 @@ arrête tous les équipements visés.
 
 Comme `/shadeCommand` ou `/groupCommand` (avec `shadeId` ou `groupId`), pour une commande
 maintenue : si c'est la même que la précédente, l'appareil réémet la trame précédente au lieu
-d'en créer une nouvelle. Elle part tout de suite, sans passer par la file d'émission.
+d'en créer une nouvelle. Elle part tout de suite, sans passer par la file d'émission. Un groupe libre
+l'ignore.
 
 ### /setPositions { #setpositions }
 

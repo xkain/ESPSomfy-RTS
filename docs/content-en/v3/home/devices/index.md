@@ -1,5 +1,5 @@
 ---
-fr_source: 1ea4f308925a
+fr_source: f74d7972b901
 ---
 
 # Devices
@@ -35,8 +35,8 @@ several at once, the list's `Delete` block: see [Deleting several items](../inde
 
 | Case | What happens |
 |---|---|
-| The device is a member of a group | refused: *Cannot delete this device because it belongs to a group.* First remove it from the [group](../groups/edit.md#remove) |
-| Otherwise | **Delete "Roller shade"?** — *This cannot be undone.* —, with *2 schedule(s) targeting it will also be deleted.* if it is the target of schedules, *It will be removed from 1 scene(s).* if it belongs to [scenes](../scenes/index.md), and the reminder *If it is paired with a motor, unpair it first: otherwise its address stays in the motor's memory.* `Delete device` deletes it |
+| The device is paired with a group | refused: *Cannot delete this device because it belongs to a group.* First remove it from the [group](../groups/edit.md#remove) |
+| Otherwise | **Delete "Roller shade"?** — *This cannot be undone.* —, with *2 schedule(s) targeting it will also be deleted.* if it is the target of schedules, *It will be removed from 1 scene(s).* if it belongs to [scenes](../scenes/index.md), *It will be removed from 2 free group(s).* if it is in [free groups](../groups/index.md#free), and the reminder *If it is paired with a motor, unpair it first: otherwise its address stays in the motor's memory.* `Delete device` deletes it |
 
 !!! tip "Unpair before deleting"
 

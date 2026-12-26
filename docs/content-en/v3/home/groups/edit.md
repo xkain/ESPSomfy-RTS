@@ -1,5 +1,5 @@
 ---
-fr_source: 18d39fc531e2
+fr_source: 05e0baea54e8
 ---
 
 # Editing a group
@@ -22,11 +22,11 @@ The banner is on the left on a computer, at the top of the page on a tablet and 
 | **Title** | **Group** |
 | **Subtitle** | the room and the number of members: *Lounge · 3 device(s)* |
 | **Commands** | `Open`, **My**, `Close` and `Remote` |
-| **Chips** | the room, then the protocol, the frame length and the ID: *RTS · 56 bits · ID 123456* |
+| **Chips** | the room, the group's type with its link icon, then, for a paired group, the protocol, the frame length and the ID: *RTS · 56 bits · ID 123456* |
 | **Help** | on a phone (under 768 px), the **?** button (*Help on this page*) at the top right opens this documentation page |
 
-The commands send a single frame, with the group's address (see
-[What a group is](index.md#principle)). `Remote` opens the group's
+The commands of a paired group send a single frame; those of a free group, one per device (see
+[Paired group or free group](index.md#types)). `Remote` opens the group's
 [virtual remote](../../dashboard/virtual-remote.md). The four buttons are grayed out as long as
 the group has no member.
 
@@ -64,6 +64,9 @@ schedule is saved on its own confirmation.
 | **Communication** | **Protocol**, **Bit**, **Group ID** |
 | **Sensitive area** | **Rolling code** and deleting the group |
 
+A free group transmits nothing in its own name: its page has no **Behavior**, no **Communication**
+and no **Rolling code**. The direction, the repeats and the LED feedback are those of each device.
+
 ### Name and room { #name-room }
 
 | Setting | Effect |
@@ -96,9 +99,12 @@ them again.*
 |---|---|
 | **Rolling code** | *Last code sent: n.* *Each command increases it; motors ignore a code older than the last one received. Only use this to take over another controller's code.* Typing a value from 0 to 65535 enables `Set…` |
 | `Set…` | asks **Set the group's rolling code?** — *The code will go from old to new. If it is lower than the one the motors know, they will ignore the group until the counter passes it or until a new pairing.* —, then applies it with `Apply`, outside the save bar |
-| `Delete the group…` | *Deleting the group does not delete its devices: they stay controllable one by one. Remove them from the group first.* See [Deleting a group](index.md#delete) |
+| `Delete the group…` | *Deleting the group does not delete its devices: they stay controllable one by one. Remove them from the group first.* The last sentence only applies to a paired group. See [Deleting a group](index.md#delete) |
 
 ## Devices { #devices }
+
+This part describes the tab of a **paired** group; for a free group, see
+[The devices of a free group](#free-devices).
 
 *Pairing a device with the group teaches it the group's address: it must be in range, and the
 operation goes through its memory (Prog).*
@@ -178,6 +184,30 @@ For a wired device, there is no memory to clear: `Remove from the group` only as
     `I opened the memory another way` lets you open the memory with the device's original remote
     (long press on Prog), then carry on.
 
+### The devices of a free group { #free-devices }
+
+The `Choose devices` tile (*Add or remove, no pairing*) opens a single list, where the members are
+already ticked. Tick, untick, then `Save`: no radio command is sent. `Remove from the group`, in a
+member's ⋮ menu, removes it right away, without confirmation. A device deleted from the controller
+leaves its free groups on its own.
+
+### Pairing a free group { #pair-free }
+
+The `Pair this group` tile (*A single radio command, all start at the same time*) turns a free group
+into a paired group, without changing its name, its room or its schedules. It opens the wizard's
+[Pairing](create.md#pairing) and [Options](create.md#options) steps.
+
+* The group **stays free, and works, until the last device is paired**: it changes type at that
+  moment.
+* You can stop along the way. The tile then shows *2/5 paired* and picks up where you left off.
+* A device already paired is marked *paired* in the list. Removing it goes through the
+  [removal procedure](#remove), so that its motor forgets the group. As long as one remains, the
+  group cannot be deleted either.
+
+The tile is grayed out if the members cannot follow the same radio command: *Not possible with a dry
+contact or a one-button device*, or *Not possible: different protocols or frame lengths*. A paired
+group does not become free again: create a new group.
+
 ### Members of different types { #mixed-types }
 
 The page does not warn about a group that mixes device types. The difference shows elsewhere:
@@ -185,8 +215,8 @@ The page does not warn about a group that mixes device types. The difference sho
 * in the window of a [schedule](../schedules/index.md) targeting the group, a note warns that
   members without **My position** will ignore this action (*e.g. garage doors*), and that those
   without tilt will ignore a **Tilt only**;
-* a position as a percentage is sent to each member separately, each according to its own
-  travel.
+* a position as a percentage, other than 0 and 100 %, is sent to each member separately, each
+  according to its own travel (see [The paired group](index.md#principle)).
 
 ## Schedules { #schedules }
 

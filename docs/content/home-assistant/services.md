@@ -514,6 +514,16 @@ L'intégration ne fournit pas de déclencheur d'appareil.
 Un membre est dit inversé quand c'est un store banne ou que sa position est inversée dans
 ses réglages.
 
+En v3, un [groupe libre](../v3/home/groups/index.md#free) répond aux mêmes actions, mais l'appareil
+envoie une commande par membre. `stop_shade` arrête les équipements en mouvement ; si aucun ne bouge,
+chacun rejoint sa position My.
+
+!!! note "Un store banne parmi d'autres équipements"
+
+    Home Assistant commande alors chaque membre dans son propre sens : `close_shade` ferme les
+    équipements et **replie** le store. Le bouton `Fermer` de l'appareil, lui, **déploie** le store.
+    Un interrupteur du groupe n'est pas commandé dans ce cas : il n'est pas une entité `cover`.
+
 L'entité [Toute la maison](entities.md#whole-home) accepte `open_shade`, `close_shade` et
 `stop_shade`, envoyés en une commande à l'appareil ; les autres actions de cette page ne s'y
 appliquent pas.

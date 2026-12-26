@@ -1,5 +1,5 @@
 ---
-fr_source: b1f3cd69da1d
+fr_source: 3c7927835dfd
 ---
 
 # Anatomy of the backup file
@@ -100,7 +100,7 @@ from?".
 | `radio` | `enabled`, `proto`, `type`, `radioBoardType`, `SCKPin`, `CSNPin`, `MOSIPin`, `MISOPin`, `TXPin`, `RXPin`, `frequency`, `rxFrequency`, `rxBandwidth`, `txPower`, `txGap` (delay between two devices, in ms) |
 | `room` | `roomId`, `name`, `sortOrder` |
 | `shade` | `shadeId`, `paired`, `shadeType`, `remoteAddress`, `name`, `tiltType`, `proto`, `bitLength`, `upTime`, `downTime`, `tiltTimeUp`, `tiltTimeDown`, `tiltDeadTime`, `stepSize`, `flags`, `myPos`, `myTiltPos`, `currentPos`, `currentTiltPos`, `flipCommands`, `flipPosition`, `repeats`, `sortOrder`, `gpioUp`, `gpioDown`, `gpioMy`, `gpioFlags`, `roomId`, `ledFeedback`, `tiltFirstOnOpen`, `tiltFirstOnClose`, `slackUp`, `slackDown`, `upMidTime`, `downMidTime`, `outputMode`, `pulseTime`, `stateVocab`, `setupSteps`, `lastRollingCode`, `remoteModel` (only if a virtual remote is chosen), `linkedRemotes` (array of addresses, 15 at most), `favPos` and `favTilt` (favorite positions and tilts, 6 at most) |
-| `group` | `groupId`, `groupType`, `remoteAddress`, `name`, `proto`, `bitLength`, `repeats`, `sortOrder`, `flipCommands`, `roomId`, `ledFeedback`, `lastRollingCode`, `remoteModel` (same rule), `linkedShades` (array of device identifiers) |
+| `group` | `groupId`, `groupType`, `remoteAddress`, `name`, `proto`, `bitLength`, `repeats`, `sortOrder`, `flipCommands`, `roomId`, `ledFeedback`, `lastRollingCode`, `remoteModel` (same rule), `linkedShades` (array of device identifiers), `pairedShades` (only for a free group being paired). `groupType`: `0` paired, `1` free |
 | `remoteName` | `address`, `name`: one line per linked remote that has a name |
 | `repeater` | `address`, `name` (only if the repeater is named) |
 | `listener` | `address`, `name` |

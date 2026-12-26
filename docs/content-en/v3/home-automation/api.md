@@ -1,5 +1,5 @@
 ---
-fr_source: 8bd24ee22daa
+fr_source: 5d13dab3bf1d
 ---
 
 # REST API
@@ -207,7 +207,10 @@ positions…): they are those of the device's page.
 ### GET /groups and GET /group { #groups }
 
 `/groups` returns all the groups; `/group?groupId=1` a single one. `linkedShades` lists the
-group's devices, in a short form: identifier, room, name, type.
+group's devices, in a short form: identifier, room, name, type. `groupType` is `0` for a
+[paired group](../home/groups/index.md#types), `1` for a free group. `pairedShades` is only present
+while a free group is being paired: it is a bit mask, where bit `shadeId - 1` stands for a device
+already paired.
 
 <details markdown="1">
 <summary>Example response (list shortened)</summary>
@@ -215,6 +218,7 @@ group's devices, in a short form: identifier, room, name, type.
 ```json
 {
   "groupId": 1,
+  "groupType": 0,
   "roomId": 0,
   "name": "Ground floor",
   "remoteAddress": 656313,
@@ -299,7 +303,8 @@ are ignored.
 
 ### /groupCommand { #groupcommand }
 
-A command to a group: a single frame, received by all its motors. `GET`, `PUT` or `POST`.
+A command to a group: a single frame, received by all its motors, for a paired group; one per device
+for a free group. `GET`, `PUT` or `POST`.
 
 | Parameter | Values |
 |---|---|
@@ -308,6 +313,9 @@ A command to a group: a single frame, received by all its motors. `GET`, `PUT` o
 | `target` | position from `0` to `100` |
 | `repeat` | absent: the one set on the group; `0` gives a single repeat |
 | `stepSize` | as for `/shadeCommand` |
+
+On a free group, `my` stops the moving devices or, if nothing moves, sends each one to its My
+position; it is ignored for 2 seconds after a stop.
 
 ### /applyScene { #applyscene }
 
@@ -330,7 +338,8 @@ a gate, an awning or a dry contact. `stop` stops all the devices targeted.
 
 Like `/shadeCommand` or `/groupCommand` (with `shadeId` or `groupId`), for a held command: if it
 is the same as the previous one, the controller sends the previous frame again instead of
-building a new one. It goes out right away, without going through the transmit queue.
+building a new one. It goes out right away, without going through the transmit queue. A free group
+ignores it.
 
 ### /setPositions { #setpositions }
 

@@ -90,8 +90,8 @@ Certaines lignes restent grisées, sans case utilisable, avec leur raison :
 
 | Liste | Ligne grisée | Phrase sous la liste |
 |---|---|---|
-| **Équipements** | un équipement membre d'un groupe : *Appairé à un groupe* | *Un équipement appairé à un groupe ne peut pas être supprimé. Désappairez-le d'abord du groupe.* |
-| **Groupes** | un groupe qui a des membres : *5 équipement(s) appairé(s)* | *Un groupe auquel un équipement est appairé ne peut pas être supprimé. Désappairez d'abord les équipements du groupe.* |
+| **Équipements** | un équipement appairé à un groupe : *Appairé à un groupe* | *Un équipement appairé à un groupe ne peut pas être supprimé. Désappairez-le d'abord du groupe.* |
+| **Groupes** | un groupe qui a des équipements appairés : *5 équipement(s) appairé(s)* | *Un groupe auquel un équipement est appairé ne peut pas être supprimé. Désappairez d'abord les équipements du groupe.* |
 | **Pièces** | aucune : une pièce se supprime toujours | — |
 
 La phrase ne s'affiche que s'il y a des lignes grisées. Pour libérer un élément, voir
@@ -103,7 +103,7 @@ ce qui suivra :
 
 | Liste | Conséquences annoncées, s'il y a lieu |
 |---|---|
-| **Équipements** | *2 horaire(s) qui les visent seront aussi supprimés.* ; *Les équipements seront retirés de 1 scène(s).* ; *2 sur 2 sont appairés à un moteur : leur adresse reste dans la mémoire du moteur. Pour libérer ces places, désappairez-les d'abord, un par un.* |
+| **Équipements** | *2 horaire(s) qui les visent seront aussi supprimés.* ; *Les équipements seront retirés de 1 scène(s).* ; *Les équipements seront retirés de 2 groupe(s) libre(s).* ; *2 sur 2 sont appairés à un moteur : leur adresse reste dans la mémoire du moteur. Pour libérer ces places, désappairez-les d'abord, un par un.* |
 | **Groupes** | *3 horaire(s) qui les visent seront aussi supprimés.* |
 | **Pièces** | *4 équipement(s) passeront dans « Pas encore rangés ».* ; *1 groupe(s) passeront dans « Toute la maison ».* |
 
@@ -130,7 +130,7 @@ Dépliée, une carte liste ses groupes, puis ses équipements, dans leur ordre d
 
 | Ligne | Contenu |
 |---|---|
-| **Groupe** | son nom, puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groups/edit.md#devices) de sa fiche |
+| **Groupe** | son nom, son [type](groups/index.md#types) avec son maillon, puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groups/edit.md#devices) de sa fiche |
 | **Équipement** | son nom, et *Mise en service à finir* avec un point orange s'il reste une étape |
 
 Un clic sur une ligne ouvre la fiche de l'[équipement](devices/edit.md) ou du

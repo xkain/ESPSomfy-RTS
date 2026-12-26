@@ -1,5 +1,5 @@
 ---
-fr_source: 8d0f29e5d4af
+fr_source: fcc82b4a89b6
 ---
 
 # Published topics and commands
@@ -116,7 +116,7 @@ last state right away, without waiting for the next change.
 
 | Topic | Content |
 |---|---|
-| `groupId`, `name`, `remoteAddress`, `groupType` | Identity |
+| `groupId`, `name`, `remoteAddress`, `groupType` | Identity; `groupType` is `0` for a paired group, `1` for a free group |
 | `flipCommands` | Reverse setting |
 | `direction` | `-1`/`0`/`1`, as for a device |
 | `lastRollingCode` | The group's last rolling code |
@@ -198,7 +198,7 @@ misread.
 
 | Topic | Value | Effect |
 |---|---|---|
-| `direction/set` | `-1`, `0`, `1` | Up / My / Down, for all the members |
+| `direction/set` | `-1`, `0`, `1` | Up / My / Down, for all the members. On a [free group](../../home/groups/index.md#free), `0` only stops: at rest, nothing moves |
 | `target/set` | `0`-`100` | Moves all the members to X % |
 | `sunFlag/set`, `sunny/set`, `windy/set` | `0`/`1` | Same effects as a device, applied to the whole group |
 

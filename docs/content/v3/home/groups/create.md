@@ -4,9 +4,13 @@ Sur la page [Habitation](../index.md), le bloc `Ajouter Groupe` en tête de la l
 `Ajouter ici` d'une pièce, ouvre l'assistant **Créer un groupe**, déjà réglé sur cette pièce dans le
 second cas. La tuile **Groupes** du panneau
 [Créer et gérer](../../dashboard/index.md#create-manage) du tableau de bord l'ouvre aussi. Il
-mène en quatre étapes du nom du groupe à l'appairage de chacun de ses équipements, puis à ses
-options. Le groupe est **créé dès la fin de la deuxième étape** : l'appairage a besoin de son
-adresse.
+mène du nom du groupe au choix de ses équipements, puis à son [type](index.md#types).
+
+| Type choisi | Étapes |
+|---|---|
+| **Groupe libre** | trois : le nom, les équipements, le type. `Créer` termine |
+| **Groupe appairé** | cinq : s'y ajoutent l'appairage de chaque équipement et les options. Le groupe est **créé en quittant l'étape du type** : l'appairage a besoin de son adresse |
+| Tous les équipements cochés sont câblés | quatre : le type n'est pas demandé, il n'y a rien à appairer |
 
 Si les 14 groupes existent déjà, l'assistant ne s'ouvre pas : *Limite maximale de groupes
 atteinte. Veuillez en supprimer un avant d'en créer un nouveau.*
@@ -16,12 +20,12 @@ atteinte. Veuillez en supprimer un avant d'en créer un nouveau.*
 | Zone | Contenu |
 |---|---|
 | **Colonne d'identité** | le titre **Créer un groupe**, le nom saisi (*Nouveau groupe* tant qu'il est vide) et *2 équipement(s)* |
-| **Étapes** | **Nom et pièce**, **Équipements**, **Appairage**, **Options**, chacune avec son résumé : le nom (ou *À choisir*), *2 choisi(s)*, *1 sur 2* appairés, *Sens et portée* |
+| **Étapes** | **Nom et pièce**, **Équipements**, **Type**, **Appairage**, **Options**, chacune avec son résumé : le nom (ou *À choisir*), *2 choisi(s)*, *Groupe appairé*, *1 sur 2* appairés, *Sens et portée* |
 | **Pied** | l'indication de ce qui manque pour continuer, puis les boutons de l'étape |
 
 La disposition dépend de l'écran : sur ordinateur, les étapes sont listées dans la colonne de
 gauche ; sur tablette, elles passent en bandeau au-dessus du contenu, réduites à leur nom ; sur
-téléphone, la fenêtre occupe tout l'écran et le bandeau ne garde que l'étape en cours, par exemple *Étape 3 sur 4 ·
+téléphone, la fenêtre occupe tout l'écran et le bandeau ne garde que l'étape en cours, par exemple *Étape 4 sur 5 ·
 Appairage*, et une barre d'avancement.
 
 Tant que le groupe n'est pas créé, `Annuler` (ou la croix) ferme l'assistant sans rien créer. Une
@@ -49,8 +53,8 @@ premier libre. Il n'y a en général rien à changer ici.
 
 ![Étape 2 : les équipements à réunir](v3/img/groupes-etape-2){ .on-glb }
 
-**Quels équipements doit commander ce groupe ?** — *Chaque équipement coché sera appairé au groupe
-à l'étape suivante, un par un. Vous pourrez en ajouter d'autres plus tard.*
+**Quels équipements doit commander ce groupe ?** — *Cochez les équipements à commander
+ensemble. Vous pourrez en ajouter d'autres plus tard.*
 
 Chaque équipement s'affiche avec son icône, son nom, son type et sa pièce. Un clic le coche ou le
 décoche.
@@ -60,18 +64,31 @@ décoche.
 | Un équipement radio n'est pas appairé | il est grisé, marqué *non appairé* : il ne peut pas rejoindre un groupe tant que son moteur ne le connaît pas |
 | Un équipement câblé (`IO-Relay`, `IO_Remote`) | proposé comme les autres : il n'a pas d'appairage, et rejoint le groupe sans étape Prog |
 | Aucun équipement n'existe | *Aucun équipement à ajouter : créez d'abord un équipement.* : l'assistant ne peut pas aller plus loin |
+| Une porte de garage ou un portail coché | sa ligne le rappelle : *Cet équipement s'ouvrira et se fermera avec le groupe* |
+| Un store banne coché avec d'autres types | une note sous la liste : *Fermer déploiera aussi le store banne.* |
 | Le premier équipement coché | la longueur de trame du groupe prend la sienne (56 ou 80 bits) |
 
 `Continuer` reste grisé tant qu'aucun équipement n'est coché (*Choisissez au moins un
 équipement*). `Retour` revient au nom.
 
-`Continuer` **crée le groupe**. Avant, l'interface vérifie l'ID : un ID hors de 1 à 16777215, ou
-déjà porté par un équipement ou un autre groupe, est refusé avec un message qui nomme son
-propriétaire. Le groupe créé, il n'est plus possible de revenir aux deux premières étapes.
+## Étape 3 : le type { #type }
 
-## Étape 3 : l'appairage { #pairing }
+**Quel type de groupe ?** L'étape est absente si tous les équipements cochés sont câblés.
 
-![Étape 3 : l'appairage, un équipement après l'autre](v3/img/groupes-etape-3){ .on-glb }
+| Choix | Ce que dit la carte |
+|---|---|
+| **Groupe appairé** *(recommandé)*, choisi d'avance | *Une seule commande radio : tous partent en même temps. Chaque équipement est à appairer une fois.* |
+| **Groupe libre** | *Sans appairage, équipements modifiables à tout moment. Ils partent l'un après l'autre : environ 2 s entre le premier et le dernier.* Cette durée est calculée d'après le nombre d'équipements radio cochés et le réglage de la radio |
+
+Le bouton de l'étape **crée le groupe** : `Créer` pour un groupe libre, qui est aussitôt prêt et
+ferme l'assistant (*Ajouté avec succès*) ; `Continuer` pour un groupe appairé, qui passe à
+l'appairage. Avant, l'interface vérifie l'ID : un ID hors de 1 à 16777215, ou déjà porté par un
+équipement ou un autre groupe, est refusé avec un message qui nomme son propriétaire. Le groupe
+créé, il n'est plus possible de revenir aux étapes précédentes.
+
+## Étape 4 : l'appairage { #pairing }
+
+![Étape 4 : l'appairage, un équipement après l'autre](v3/img/groupes-etape-3){ .on-glb }
 
 Les équipements câblés cochés font partie du groupe dès sa création : ils apparaissent en tête de
 l'avancement, déjà marqués *appairé*. Les équipements radio cochés s'appairent ensuite **un par
@@ -139,9 +156,9 @@ En mode expert, l'équipement courant n'a plus que trois boutons, sans question 
     [équipement](../devices/index.md), mais ici c'est le **groupe** qui envoie Prog, avec sa
     propre adresse. Le moteur garde son adresse individuelle et ses télécommandes.
 
-## Étape 4 : les options { #options }
+## Étape 5 : les options { #options }
 
-![Étape 4 : les options du groupe](v3/img/groupes-etape-4){ .on-glb }
+![Étape 5 : les options du groupe](v3/img/groupes-etape-4){ .on-glb }
 
 Le titre dit le résultat : **« Cuisine » est prêt** — *Tous les équipements répondent au groupe.* —,
 ou **« Cuisine » est créé** si des équipements ont été passés : *Les équipements non appairés au groupe

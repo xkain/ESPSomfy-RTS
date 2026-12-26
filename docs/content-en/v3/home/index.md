@@ -1,5 +1,5 @@
 ---
-fr_source: 99d799815fcd
+fr_source: 20418eab1601
 ---
 
 # Home
@@ -94,8 +94,8 @@ Some lines stay grayed out, with no usable box, along with their reason:
 
 | List | Grayed-out line | Sentence under the list |
 |---|---|---|
-| **Devices** | a device that is a member of a group: *Paired with a group* | *A device paired with a group cannot be deleted. Unpair it from the group first.* |
-| **Groups** | a group that has members: *5 device(s) paired* | *A group with a paired device cannot be deleted. Unpair the group's devices first.* |
+| **Devices** | a device paired with a group: *Paired with a group* | *A device paired with a group cannot be deleted. Unpair it from the group first.* |
+| **Groups** | a group that has paired devices: *5 device(s) paired* | *A group with a paired device cannot be deleted. Unpair the group's devices first.* |
 | **Rooms** | none: a room can always be deleted | — |
 
 The sentence only shows if there are grayed-out lines. To free an item, see
@@ -106,7 +106,7 @@ items, then *and n more*, reminds you that *This cannot be undone.* and lists wh
 
 | List | Consequences announced, where relevant |
 |---|---|
-| **Devices** | *2 schedule(s) targeting them will also be deleted.*; *The devices will be removed from 1 scene(s).*; *2 of 2 are paired with a motor: their address stays in the motor's memory. To free these slots, unpair them first, one by one.* |
+| **Devices** | *2 schedule(s) targeting them will also be deleted.*; *The devices will be removed from 1 scene(s).*; *The devices will be removed from 2 free group(s).*; *2 of 2 are paired with a motor: their address stays in the motor's memory. To free these slots, unpair them first, one by one.* |
 | **Groups** | *3 schedule(s) targeting them will also be deleted.* |
 | **Rooms** | *4 device(s) will move to “Not sorted yet”.*; *1 group(s) will move to “Whole house”.* |
 
@@ -132,7 +132,7 @@ Expanded, a card lists its groups, then its devices, in their dashboard order:
 
 | Line | Content |
 |---|---|
-| **Group** | its name, then *Controls:* and one chip per controlled device (six at most, then *+n*). An empty group shows *Controls nothing yet:* and `Choose devices`, which opens the [Devices](groups/edit.md#devices) tab of its page |
+| **Group** | its name, its [type](groups/index.md#types) with its link icon, then *Controls:* and one chip per controlled device (six at most, then *+n*). An empty group shows *Controls nothing yet:* and `Choose devices`, which opens the [Devices](groups/edit.md#devices) tab of its page |
 | **Device** | its name, and *Setup to finish* with an orange dot if a step remains |
 
 A click on a line opens the page of the [device](devices/edit.md) or the [group](groups/edit.md).

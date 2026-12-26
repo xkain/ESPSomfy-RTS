@@ -1,5 +1,5 @@
 ---
-fr_source: 91f7290fcd3d
+fr_source: 0480b1bbdd59
 ---
 
 # Services
@@ -508,6 +508,16 @@ makes them immune to language and renames. The integration provides no device tr
 
 A member is said to be reversed when it is an awning or when its position is reversed in its
 settings.
+
+In v3, a [free group](../v3/home/groups/index.md#free) responds to the same actions, but the
+controller sends one command per member. `stop_shade` stops the moving devices; if none is moving,
+each one goes to its My position.
+
+!!! note "An awning among other devices"
+
+    Home Assistant then controls each member in its own direction: `close_shade` closes the devices
+    and **retracts** the awning. The controller's `Close` button, on the other hand, **extends** the
+    awning. A switch in the group is not controlled in that case: it is not a `cover` entity.
 
 The [Whole home](entities.md#whole-home) entity accepts `open_shade`, `close_shade` and
 `stop_shade`, sent as one command to the controller; the other actions of this page do not apply to
