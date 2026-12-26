@@ -185,7 +185,8 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
     SomfyGroup* group = somfy.getGroupById(atoi(entityId));
     if (group) {
       if(strcmp(command, "direction") == 0) {
-        radioJobs.groupCommand(group->getGroupId(), val < 0 ? somfy_commands::Up : val > 0 ? somfy_commands::Down : somfy_commands::My);
+        if(val == 0) radioJobs.groupStop(group->getGroupId());
+        else radioJobs.groupCommand(group->getGroupId(), val < 0 ? somfy_commands::Up : somfy_commands::Down);
       }
       else if(strcmp(command, "target") == 0) radioJobs.groupTarget(group->getGroupId(), (float)constrain(val, 0, 100), -1.0f);
       // `Flag` does p_sunFlag(false) and `SunFlag` does p_sunFlag(true) (SomfyDispatch.cpp), and the

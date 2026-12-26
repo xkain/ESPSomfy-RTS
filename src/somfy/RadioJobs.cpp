@@ -106,8 +106,8 @@ static bool memberTakes(const radio_job &job, SomfyShade *shade) {
   if(job.kind == radio_job_t::GroupHalt) return !shade->isDryContact() && !shade->isIdle();
   if(job.kind != radio_job_t::GroupEach) return true;
   switch(job.cmd) {
-    // My toggles a contact or a one-button gate: a group sent to My must not open or light anything.
-    case somfy_commands::My:
+    // My toggles a contact or a one-button gate, and stops a moving device: only the others go to My.
+    case somfy_commands::My: return shade->supportsMyPosition() && shade->isIdle();
     case somfy_commands::StepUp:
     case somfy_commands::StepDown: return shade->supportsMyPosition();
     case somfy_commands::SunFlag:

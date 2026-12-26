@@ -835,7 +835,8 @@ class _SomfySchedule {
         if (targetType === 'group') {
             const grp = (this.groups || []).find(g => g.groupId === targetId);
             const linked = (grp && grp.linkedShades) || [];
-            groupMyIncompatible = linked.some(s => this.noMyShadeTypes.includes(s.shadeType));
+            // A free group sends My only to the members that have one.
+            groupMyIncompatible = linked[groupSetup.isFree(grp) ? 'every' : 'some'](s => this.noMyShadeTypes.includes(s.shadeType));
             targetSupportsTilt = linked.some(ls => {
                 const full = (this.shades || []).find(s => s.shadeId === ls.shadeId);
                 return full && full.tiltType > 0;
