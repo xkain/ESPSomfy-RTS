@@ -148,7 +148,7 @@ namespace WebScenes {
     SomfyScene *scene = scenes.addScene();
     if(!scene) {
       scenes.unlock();
-      webServer.sendError(request, 500, "Maximum number of scenes exceeded.");
+      webServer.sendError(request, 500, "Maximum number of scenes reached.", "SCENE_LIMIT_REACHED");
       return;
     }
     int8_t rc = scene->fromJSON(obj);

@@ -568,8 +568,8 @@ namespace WebShadesRest {
       else {
         JsonObject obj = doc.as<JsonObject>();
         DBG_PRINTLN("Counting rooms");
-        if (somfy.roomCount() > SOMFY_MAX_ROOMS) {
-          webServer.sendError(request, 500, "Maximum number of rooms exceeded.");
+        if (somfy.getNextRoomId() == 0) {
+          webServer.sendError(request, 500, "Maximum number of rooms reached.", "ROOM_LIMIT_REACHED");
           return;
         }
         else {
@@ -611,8 +611,8 @@ namespace WebShadesRest {
       else {
         JsonObject obj = doc.as<JsonObject>();
         DBG_PRINTLN("Counting shades");
-        if (somfy.shadeCount() > SOMFY_MAX_SHADES) {
-          webServer.sendError(request, 500, "Maximum number of shades exceeded.");
+        if (somfy.getNextShadeId() == 255) {
+          webServer.sendError(request, 500, "Maximum number of shades reached.", "DEVICE_LIMIT_REACHED");
           return;
         }
         else {
@@ -661,8 +661,8 @@ namespace WebShadesRest {
       else {
         JsonObject obj = doc.as<JsonObject>();
         DBG_PRINTLN("Counting shades");
-        if (somfy.groupCount() > SOMFY_MAX_GROUPS) {
-          webServer.sendError(request, 500, "Maximum number of groups exceeded.");
+        if (somfy.getNextGroupId() == 255) {
+          webServer.sendError(request, 500, "Maximum number of groups reached.", "GROUP_LIMIT_REACHED");
           return;
         }
         else {
@@ -709,8 +709,8 @@ namespace WebShadesRest {
       }
       else {
         JsonObject obj = doc.as<JsonObject>();
-        if (schedule.scheduleCount() >= SOMFY_MAX_SCHEDULES) {
-          webServer.sendError(request, 500, "Maximum number of schedules exceeded.");
+        if (schedule.getNextScheduleId() == 255) {
+          webServer.sendError(request, 500, "Maximum number of schedules reached.", "SCHEDULE_LIMIT_REACHED");
           return;
         }
         else {
@@ -1170,7 +1170,7 @@ namespace WebShadesRest {
     SomfyShade* shade = somfy.getShadeById(shadeId);
     if (!shade) webServer.sendError(request, 500, "Shade with the specified id not found.");
     else if(shade->isInGroup()) {
-      webServer.sendError(request, 400, "This shade is a member of a group and cannot be deleted.");
+      webServer.sendError(request, 400, "This shade is a member of a group and cannot be deleted.", "DEVICE_IN_GROUP");
     }
     else {
       somfy.deleteShade(shadeId);
