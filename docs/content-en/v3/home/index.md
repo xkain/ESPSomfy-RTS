@@ -1,5 +1,5 @@
 ---
-fr_source: 20418eab1601
+fr_source: 95ce63a1ac10
 ---
 
 # Home
@@ -132,7 +132,7 @@ Expanded, a card lists its groups, then its devices, in their dashboard order:
 
 | Line | Content |
 |---|---|
-| **Group** | its name, its [type](groups/index.md#types) with its link icon, then *Controls:* and one chip per controlled device (six at most, then *+n*). An empty group shows *Controls nothing yet:* and `Choose devices`, which opens the [Devices](groups/edit.md#devices) tab of its page |
+| **Group** | its name, its [type](groups/index.md#types) in a pill (purple if paired, only outlined if free), then *Controls:* and one chip per controlled device (six at most, then *+n*). An empty group shows *Controls nothing yet:* and `Choose devices`, which opens the [Devices](groups/edit.md#devices) tab of its page |
 | **Device** | its name, and *Setup to finish* with an orange dot if a step remains |
 
 A click on a line opens the page of the [device](devices/edit.md) or the [group](groups/edit.md).

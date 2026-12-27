@@ -1,5 +1,5 @@
 ---
-fr_source: cd0cd1a231c7
+fr_source: ca7963632abd
 ---
 
 # Creating a group
@@ -80,8 +80,8 @@ Each device is shown with its icon, its name, its type and its room. A click tic
 
 | Choice | What the card says |
 |---|---|
-| **Paired group** *(recommended)*, chosen in advance | *A single radio command: all start at the same time. Each device has to be paired once.* |
-| **Free group** | *No pairing, devices can be changed at any time. They start one after the other: about 2 s between the first and the last.* This time is worked out from the number of radio devices ticked and the radio setting |
+| **Paired group** *(recommended)*, chosen in advance | *More efficient: a single radio command, all start at the same time. Each device has to be paired once.* |
+| **Free group** | *More flexible: no pairing, devices can be changed at any time. They start one after the other (about 2 s in all).* This time, from the first start to the last, is worked out from the number of radio devices ticked and the radio setting |
 
 The step's button **creates the group**: `Create` for a free group, which is ready at once and
 closes the wizard (*Added successfully*); `Continue` for a paired group, which moves on to pairing.

@@ -77,8 +77,8 @@ décoche.
 
 | Choix | Ce que dit la carte |
 |---|---|
-| **Groupe appairé** *(recommandé)*, choisi d'avance | *Une seule commande radio : tous partent en même temps. Chaque équipement est à appairer une fois.* |
-| **Groupe libre** | *Sans appairage, équipements modifiables à tout moment. Ils partent l'un après l'autre : environ 2 s entre le premier et le dernier.* Cette durée est calculée d'après le nombre d'équipements radio cochés et le réglage de la radio |
+| **Groupe appairé** *(recommandé)*, choisi d'avance | *Plus efficace : une seule commande radio, tous partent en même temps. Chaque équipement est à appairer une fois.* |
+| **Groupe libre** | *Plus modulable : sans appairage, équipements modifiables à tout moment. Ils partent l'un après l'autre (environ 2 s en tout).* Cette durée, du premier au dernier départ, est calculée d'après le nombre d'équipements radio cochés et le réglage de la radio |
 
 Le bouton de l'étape **crée le groupe** : `Créer` pour un groupe libre, qui est aussitôt prêt et
 ferme l'assistant (*Ajouté avec succès*) ; `Continuer` pour un groupe appairé, qui passe à

@@ -130,7 +130,7 @@ Dépliée, une carte liste ses groupes, puis ses équipements, dans leur ordre d
 
 | Ligne | Contenu |
 |---|---|
-| **Groupe** | son nom, son [type](groups/index.md#types) avec son maillon, puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groups/edit.md#devices) de sa fiche |
+| **Groupe** | son nom, son [type](groups/index.md#types) dans une pastille (violette s'il est appairé, simplement entourée s'il est libre), puis *Commande :* et une pastille par équipement commandé (six au plus, puis *+n*). Un groupe vide affiche *Ne commande encore rien :* et `Choisir des équipements`, qui ouvre l'onglet [Équipements](groups/edit.md#devices) de sa fiche |
 | **Équipement** | son nom, et *Mise en service à finir* avec un point orange s'il reste une étape |
 
 Un clic sur une ligne ouvre la fiche de l'[équipement](devices/edit.md) ou du

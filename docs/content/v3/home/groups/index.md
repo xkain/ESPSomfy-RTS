@@ -91,9 +91,10 @@ Deux sortes d'équipements se comportent à part :
 ![Liste des groupes](v3/img/groupes-liste){ .on-glb }
 
 L'entrée **Groupes** de la barre latérale ouvre la page [Habitation](../index.md) filtrée sur les
-groupes : une liste à plat, de A à Z. Chaque ligne montre le nom du groupe, sa pièce (ou **Toute
-la maison** s'il n'en a pas), son type avec son maillon, puis *Commande :* et ses membres en pastilles, six au plus, suivis de
-*+n* s'il en a davantage.
+groupes. Ils y sont réunis sous deux titres, **Groupes appairés** puis **Groupes libres**, avec leur
+nombre, et rangés de A à Z ; un titre sans groupe n'apparaît pas. Chaque ligne montre le nom du
+groupe, sa pièce (ou **Toute la maison** s'il n'en a pas), puis *Commande :* et ses membres en
+pastilles, six au plus, suivis de *+n* s'il en a davantage.
 
 | Clic sur | Effet |
 |---|---|

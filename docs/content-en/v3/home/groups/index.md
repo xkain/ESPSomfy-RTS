@@ -1,5 +1,5 @@
 ---
-fr_source: 73be44693d9e
+fr_source: ba330b384caa
 ---
 
 # Groups
@@ -91,9 +91,11 @@ Two kinds of devices behave differently:
 
 ![Group list](v3/img/groupes-liste){ .on-glb }
 
-The **Groups** entry of the sidebar opens the [Home](../index.md) page filtered on groups: a flat
-list, from A to Z. Each line shows the group's name, its room (or **Whole house** if it has
-none), its type with its link icon, then *Controls:* and its members as chips, six at most, followed by *+n* if it has more.
+The **Groups** entry of the sidebar opens the [Home](../index.md) page filtered on groups.
+They are gathered under two headings, **Paired groups** then **Free groups**, with their count, and
+sorted from A to Z; a heading without any group is not shown. Each line shows the group's name, its
+room (or **Whole house** if it has none), then *Controls:* and its members as chips, six at most,
+followed by *+n* if it has more.
 
 | Click on | Effect |
 |---|---|
