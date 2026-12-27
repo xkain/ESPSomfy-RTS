@@ -294,7 +294,9 @@ body.onboarding-active .toast[data-toast-id="langPrompt"] {
     position: relative; /* anchors the absolute sunrise/sunset icon */
     font-weight: 700;
     color: var(--color-text-main);
-    min-width: 42px;
+    box-sizing: border-box;
+    min-width: 50px;
+    padding-right: 15px; /* room for the icon, reserved even without one */
     flex-shrink: 0;
 }
 .schedule-popover-time .ampm {
