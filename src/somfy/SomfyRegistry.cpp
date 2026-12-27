@@ -670,6 +670,7 @@ void SomfyShadeController::loop() {
   }
   this->transceiver.loop();
   radioJobs.loop();
+  int8_t dirs[SOMFY_MAX_SHADES + 1] = {0};
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
     if(this->shades[i].getShadeId() != 255) {
       this->shades[i].checkMovement();
@@ -679,7 +680,20 @@ void SomfyShadeController::loop() {
       // throttled during a move (see SomfyExpose.cpp).
       this->shades[i].publishMovementState();
       this->shades[i].publishRemoteState();
+      if(this->shades[i].getShadeId() <= SOMFY_MAX_SHADES) dirs[this->shades[i].getShadeId()] = this->shades[i].direction;
     }
+  }
+  // A group has no movement of its own: its direction is the one its moving members share, else 0.
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
+    SomfyGroup &group = this->groups[i];
+    if(group.getGroupId() == 255) continue;
+    bool up = false, down = false;
+    for(uint8_t k = 0; k < SOMFY_MAX_GROUPED_SHADES && group.linkedShades[k] != 0; k++) {
+      const int8_t d = group.linkedShades[k] <= SOMFY_MAX_SHADES ? dirs[group.linkedShades[k]] : 0;
+      up |= d < 0;
+      down |= d > 0;
+    }
+    group.p_direction(up == down ? 0 : up ? -1 : 1);
   }
   // Only commit the file once per second.
   if(this->isDirty && millis() - this->lastCommit > 1000) {

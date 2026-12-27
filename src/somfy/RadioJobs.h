@@ -68,6 +68,7 @@ class RadioJobQueue {
     void insertAt(uint8_t at, const radio_job &job);
     void removeAt(uint8_t at);
     int8_t indexOf(uint16_t seq);
+    void cancelGroupStarts(uint32_t stopped);
     bool groupBusy(SomfyGroup *group);
     uint32_t nextAddress(radio_job &job, uint8_t &member);
     void run(radio_job &job, uint8_t member);

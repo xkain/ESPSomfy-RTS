@@ -116,7 +116,7 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 |---|---|
 | `groupId`, `name`, `remoteAddress`, `groupType` | Identité ; `groupType` vaut `0` pour un groupe appairé, `1` pour un groupe libre |
 | `flipCommands` | Réglage d'inversion |
-| `direction` | `-1`/`0`/`1`, comme pour un équipement |
+| `direction` | `-1`/`0`/`1` : le sens commun des membres en mouvement ; `0` si rien ne bouge ou si leurs sens diffèrent |
 | `lastRollingCode` | Dernier code tournant du groupe |
 | `flags`, `sunSensor`, `sunFlag`, `sunny`, `windy` | Mêmes capteurs qu'un équipement, agrégés sur le groupe |
 

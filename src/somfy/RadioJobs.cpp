@@ -31,9 +31,16 @@ static bool isTiltMove(const radio_job &j) {
 }
 static bool isGroupMove(const radio_job &j) {
   return j.kind == radio_job_t::GroupTarget || j.kind == radio_job_t::GroupTiltOnly
-    || (j.kind == radio_job_t::GroupEach && (isMove(j) || j.cmd == somfy_commands::StepUp || j.cmd == somfy_commands::StepDown));
+    || (j.kind == radio_job_t::GroupEach && (isMove(j) || j.cmd == somfy_commands::StepUp || j.cmd == somfy_commands::StepDown || j.cmd == somfy_commands::Toggle));
 }
 static bool isGroupFanOut(const radio_job &j) { return isGroupMove(j) || j.kind == radio_job_t::GroupEach || j.kind == radio_job_t::GroupHalt; }
+// Members of g that this pending job has yet to send to, as a mask of device ids.
+static uint32_t pendingMembers(const radio_job &j, SomfyGroup *g) {
+  uint32_t mask = 0;
+  for(uint8_t k = j.cursor; g && k < SOMFY_MAX_GROUPED_SHADES && g->linkedShades[k] != 0; k++)
+    if(!(j.skipMask & (1UL << k))) mask |= shadeBit(g->linkedShades[k]);
+  return mask;
+}
 static bool sameEntity(const radio_job &a, const radio_job &b) { return a.id == b.id && isGroupJob(a) == isGroupJob(b) && isSceneJob(a) == isSceneJob(b); }
 
 void RadioJobQueue::insertAt(uint8_t at, const radio_job &job) {
@@ -48,6 +55,16 @@ void RadioJobQueue::removeAt(uint8_t at) {
 int8_t RadioJobQueue::indexOf(uint16_t seq) {
   for(uint8_t i = 0; i < this->len; i++) if(this->items[i].seq == seq) return i;
   return -1;
+}
+// Mutex held by the caller. A paired group sends a single frame, so its pending start is dropped only
+// when every member is being stopped.
+void RadioJobQueue::cancelGroupStarts(uint32_t stopped) {
+  for(int16_t i = this->len - 1; i >= 0; i--) {
+    const radio_job &it = this->items[i];
+    if(it.kind != radio_job_t::GroupCmd || !isMove(it)) continue;
+    const uint32_t members = pendingMembers(it, somfy.getGroupById(it.id));
+    if(members != 0 && (members & ~stopped) == 0) this->removeAt(i);
+  }
 }
 uint8_t RadioJobQueue::pending() {
   portENTER_CRITICAL(&this->mux);
@@ -79,11 +96,24 @@ bool RadioJobQueue::push(const radio_job &src) {
         else if(grp) for(uint8_t k = 0; k < SOMFY_MAX_GROUPED_SHADES; k++) it.skipMask |= shadeBit(grp->linkedShades[k]);
       }
     }
+    if(grp) this->cancelGroupStarts(pendingMembers(radio_job(), grp));
     uint8_t at = 0;
     while(at < this->len && isStop(this->items[at])) at++;
     if(this->len >= RADIO_JOBS_MAX) { this->len--; this->droppedCount++; }
     if(at > this->len) at = this->len;
     this->insertAt(at, job);
+    // A group only partly stopped still sends its frame: stop again right after it.
+    if(job.kind == radio_job_t::GroupHalt && grp) {
+      const uint32_t members = pendingMembers(job, grp);
+      for(int16_t i = this->len - 1; i > at && this->len < RADIO_JOBS_MAX; i--) {
+        const radio_job &it = this->items[i];
+        if(it.kind != radio_job_t::GroupCmd || !isMove(it) || !(pendingMembers(it, somfy.getGroupById(it.id)) & members)) continue;
+        job.seq = this->nextSeq++;
+        if(this->nextSeq == 0) this->nextSeq = 1;
+        this->insertAt(i + 1, job);
+        break;
+      }
+    }
   }
   else {
     int8_t same = -1;
@@ -110,6 +140,7 @@ static bool memberTakes(const radio_job &job, SomfyShade *shade) {
     case somfy_commands::My: return shade->supportsMyPosition() && shade->isIdle();
     case somfy_commands::StepUp:
     case somfy_commands::StepDown: return shade->supportsMyPosition();
+    case somfy_commands::Toggle: return shade->isToggle() || shade->shadeType == shade_types::drycontact;
     case somfy_commands::SunFlag:
     case somfy_commands::Flag:
     case somfy_commands::Sensor: return shade->hasSunSensor();
@@ -200,11 +231,10 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
     SomfyShade *shade = somfy.getShadeById(group->linkedShades[member]);
     if(!shade) return;
     if(job.kind == radio_job_t::GroupTarget) shade->moveToTarget(memberTarget(group, shade, job.pos), shade->tiltType != tilt_types::none ? job.tilt : -1.0f);
-    else if(job.kind == radio_job_t::GroupHalt) { group->p_direction(0); shade->sendCommand(somfy_commands::My, shade->repeats); }
+    else if(job.kind == radio_job_t::GroupHalt) shade->sendCommand(somfy_commands::My, shade->repeats);
     else if(job.kind == radio_job_t::GroupEach) {
       const bool up = job.cmd == somfy_commands::Up;
       rep = job.repeat == RADIO_REPEAT_DEFAULT ? shade->repeats : job.repeat;
-      if(up || job.cmd == somfy_commands::Down) group->p_direction(up ? -1 : 1);
       if(job.cmd == somfy_commands::Sensor) { shade->sendSensorCommand(job.windy, job.sunny, rep); shade->emitState(); }
       else if((up || job.cmd == somfy_commands::Down) && (shade->isDryContact() || shade->isToggle())) shade->moveToTarget(memberTarget(group, shade, up ? 0.0f : 100.0f));
       else shade->sendCommand(job.cmd, rep, job.stepSize);
@@ -273,10 +303,21 @@ bool RadioJobQueue::shadeSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t 
   radio_job j; j.kind = radio_job_t::ShadeSensor; j.id = id; j.windy = windy; j.sunny = sunny; j.repeat = repeat;
   return this->push(j);
 }
+// Moving, or about to: the start may also come from the whole home, a scene, a device or another group.
 bool RadioJobQueue::groupBusy(SomfyGroup *group) {
   bool busy = false;
+  const uint32_t members = pendingMembers(radio_job(), group);
   portENTER_CRITICAL(&this->mux);
-  for(uint8_t i = 0; i < this->len; i++) if(this->items[i].id == group->getGroupId() && (isGroupMove(this->items[i]) || this->items[i].kind == radio_job_t::GroupHalt)) busy = true;
+  for(uint8_t i = 0; i < this->len && !busy; i++) {
+    const radio_job &it = this->items[i];
+    if(isSceneJob(it)) {
+      SomfyScene *scene = scenes.getSceneById(it.id);
+      for(uint8_t k = it.cursor; scene && k < SCENE_MAX_STEPS; k++) if(shadeBit(scene->steps[k].shadeId) & members & ~it.skipMask) busy = true;
+    }
+    else if(!isGroupJob(it)) busy = (isMove(it) || isTiltMove(it)) && (shadeBit(it.id) & members);
+    else if(it.id == group->getGroupId()) busy = isGroupMove(it) || it.kind == radio_job_t::GroupHalt;
+    else if(isGroupMove(it) || isMove(it)) busy = (pendingMembers(it, somfy.getGroupById(it.id)) & members) != 0;
+  }
   portEXIT_CRITICAL(&this->mux);
   for(uint8_t k = 0; !busy && k < SOMFY_MAX_GROUPED_SHADES && group->linkedShades[k] != 0; k++) {
     SomfyShade *shade = somfy.getShadeById(group->linkedShades[k]);
@@ -311,6 +352,7 @@ bool RadioJobQueue::groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat,
       case somfy_commands::Down:
       case somfy_commands::StepUp:
       case somfy_commands::StepDown:
+      case somfy_commands::Toggle:
       case somfy_commands::SunFlag:
       case somfy_commands::Flag: break;
       default: return true;
@@ -379,15 +421,21 @@ static bool isHomeType(shade_types t) {
 }
 uint8_t RadioJobQueue::homeCommand(somfy_commands cmd, uint8_t roomId) {
   uint8_t refused = 0;
+  uint32_t stopped = 0;
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
     SomfyShade &shade = somfy.shades[i];
     uint8_t id = shade.getShadeId();
     if(id == 255 || (roomId != 255 && shade.roomId != roomId)) continue;
     radio_job j; j.id = id;
-    if(cmd == somfy_commands::My) j.kind = radio_job_t::ShadeHalt;
+    if(cmd == somfy_commands::My) { j.kind = radio_job_t::ShadeHalt; stopped |= shadeBit(id); }
     else if(isHomeType(shade.shadeType)) { j.kind = radio_job_t::ShadeCmd; j.cmd = cmd; }
     else continue;
     if(!this->push(j)) refused++;
+  }
+  if(stopped != 0) {
+    portENTER_CRITICAL(&this->mux);
+    this->cancelGroupStarts(stopped);
+    portEXIT_CRITICAL(&this->mux);
   }
   return refused;
 }

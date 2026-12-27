@@ -1,5 +1,5 @@
 ---
-fr_source: fcc82b4a89b6
+fr_source: 10b25b18e124
 ---
 
 # Published topics and commands
@@ -118,7 +118,7 @@ last state right away, without waiting for the next change.
 |---|---|
 | `groupId`, `name`, `remoteAddress`, `groupType` | Identity; `groupType` is `0` for a paired group, `1` for a free group |
 | `flipCommands` | Reverse setting |
-| `direction` | `-1`/`0`/`1`, as for a device |
+| `direction` | `-1`/`0`/`1`: the direction shared by the moving members; `0` if nothing moves or if their directions differ |
 | `lastRollingCode` | The group's last rolling code |
 | `flags`, `sunSensor`, `sunFlag`, `sunny`, `windy` | Same sensors as a device, aggregated over the group |
 
