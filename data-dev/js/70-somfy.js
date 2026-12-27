@@ -4451,14 +4451,12 @@ class Somfy {
     openCardSheet(kind, id, tab) {
         const host = get('divHomePnl');
         if (!host) return;
-                let ov = host.querySelector('.side-panel-overlay:not([data-closing])');
+        let ov = host.querySelector('.side-panel-overlay:not([data-closing])');
         if (!ov) {
             ov = document.createElement('div');
             ov.className = 'side-panel-overlay';
             ov.onclick = (e) => { if (e.target === ov || e.target.closest('[data-close]')) this.closeCardSheet(); };
             host.appendChild(ov);
-            void ov.offsetHeight;
-            ov.classList.add('open');
         }
         if (!this._cardSheetKey) {
             this._cardSheetKey = (e) => { if (e.key === 'Escape') this.closeCardSheet(); };
@@ -4467,6 +4465,9 @@ class Somfy {
         coverCtl._my = null;
         this._cardSheet = { kind: kind, id: parseInt(id, 10), tab: tab || 0 };
         this.renderCardSheet();
+        if (!this._cardSheet) return;
+        void ov.offsetHeight;
+        ov.classList.add('open');
     }
     closeCardSheet() {
         this._cardSheet = null;
