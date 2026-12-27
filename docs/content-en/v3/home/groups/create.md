@@ -1,5 +1,5 @@
 ---
-fr_source: ca7963632abd
+fr_source: 56e4b46ad0b0
 ---
 
 # Creating a group
@@ -76,12 +76,14 @@ Each device is shown with its icon, its name, its type and its room. A click tic
 
 ## Step 3: the type { #type }
 
+![Step 3: the type of group](v3/img/groupes-etape-3){ .on-glb }
+
 **Which type of group?** The step is missing if all the ticked devices are wired.
 
 | Choice | What the card says |
 |---|---|
 | **Paired group** *(recommended)*, chosen in advance | *More efficient: a single radio command, all start at the same time. Each device has to be paired once.* |
-| **Free group** | *More flexible: no pairing, devices can be changed at any time. They start one after the other (about 2 s in all).* This time, from the first start to the last, is worked out from the number of radio devices ticked and the radio setting |
+| **Free group** | *More flexible: no pairing, devices can be changed at any time. They start one after the other (about 1 s in all).* This time, from the first start to the last, is worked out from the number of radio devices ticked and the radio setting |
 
 The step's button **creates the group**: `Create` for a free group, which is ready at once and
 closes the wizard (*Added successfully*); `Continue` for a paired group, which moves on to pairing.
@@ -91,7 +93,7 @@ previous steps can no longer be reached.
 
 ## Step 4: pairing { #pairing }
 
-![Step 4: pairing, one device after another](v3/img/groupes-etape-3){ .on-glb }
+![Step 4: pairing, one device after another](v3/img/groupes-etape-4){ .on-glb }
 
 The wired devices ticked are part of the group as soon as it is created: they appear at the top
 of the progress, already marked *paired*. The ticked radio devices are then paired **one by
@@ -161,7 +163,7 @@ In expert mode, the current device only has three buttons, with no question:
 
 ## Step 5: the options { #options }
 
-![Step 5: the group's options](v3/img/groupes-etape-4){ .on-glb }
+![Step 5: the group's options](v3/img/groupes-etape-5){ .on-glb }
 
 The title states the result: **“Kitchen” is ready** — *All devices respond to the group.* —, or
 **“Kitchen” has been created** if devices were skipped: *Devices not paired with the group are

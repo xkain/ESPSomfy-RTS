@@ -73,12 +73,14 @@ décoche.
 
 ## Étape 3 : le type { #type }
 
+![Étape 3 : le type du groupe](v3/img/groupes-etape-3){ .on-glb }
+
 **Quel type de groupe ?** L'étape est absente si tous les équipements cochés sont câblés.
 
 | Choix | Ce que dit la carte |
 |---|---|
 | **Groupe appairé** *(recommandé)*, choisi d'avance | *Plus efficace : une seule commande radio, tous partent en même temps. Chaque équipement est à appairer une fois.* |
-| **Groupe libre** | *Plus modulable : sans appairage, équipements modifiables à tout moment. Ils partent l'un après l'autre (environ 2 s en tout).* Cette durée, du premier au dernier départ, est calculée d'après le nombre d'équipements radio cochés et le réglage de la radio |
+| **Groupe libre** | *Plus modulable : sans appairage, équipements modifiables à tout moment. Ils partent l'un après l'autre (environ 1 s en tout).* Cette durée, du premier au dernier départ, est calculée d'après le nombre d'équipements radio cochés et le réglage de la radio |
 
 Le bouton de l'étape **crée le groupe** : `Créer` pour un groupe libre, qui est aussitôt prêt et
 ferme l'assistant (*Ajouté avec succès*) ; `Continuer` pour un groupe appairé, qui passe à
@@ -88,7 +90,7 @@ créé, il n'est plus possible de revenir aux étapes précédentes.
 
 ## Étape 4 : l'appairage { #pairing }
 
-![Étape 4 : l'appairage, un équipement après l'autre](v3/img/groupes-etape-3){ .on-glb }
+![Étape 4 : l'appairage, un équipement après l'autre](v3/img/groupes-etape-4){ .on-glb }
 
 Les équipements câblés cochés font partie du groupe dès sa création : ils apparaissent en tête de
 l'avancement, déjà marqués *appairé*. Les équipements radio cochés s'appairent ensuite **un par
@@ -158,7 +160,7 @@ En mode expert, l'équipement courant n'a plus que trois boutons, sans question 
 
 ## Étape 5 : les options { #options }
 
-![Étape 5 : les options du groupe](v3/img/groupes-etape-4){ .on-glb }
+![Étape 5 : les options du groupe](v3/img/groupes-etape-5){ .on-glb }
 
 Le titre dit le résultat : **« Cuisine » est prêt** — *Tous les équipements répondent au groupe.* —,
 ou **« Cuisine » est créé** si des équipements ont été passés : *Les équipements non appairés au groupe
