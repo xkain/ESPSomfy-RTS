@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Noch nicht eingeordnet",
     "HAB_ROOM_EMPTY": "Leer",
     "HAB_TODO_SHORT": "{N} abzuschließen",
+    "HAB_GROUPS_PAIRED": "Angelernte Gruppen",
+    "HAB_GROUPS_FREE": "Freie Gruppen",
     "HAB_COMMANDS": "Steuert:",
     "HAB_COMMANDS_NONE": "Steuert noch nichts:",
     "HAB_CHOOSE_MEMBERS": "Geräte auswählen",

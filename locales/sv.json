@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Inte placerad än",
     "HAB_ROOM_EMPTY": "Tomt",
     "HAB_TODO_SHORT": "Att slutföra: {N}",
+    "HAB_GROUPS_PAIRED": "Parkopplade grupper",
+    "HAB_GROUPS_FREE": "Fria grupper",
     "HAB_COMMANDS": "Styr:",
     "HAB_COMMANDS_NONE": "Styr ingenting ännu:",
     "HAB_CHOOSE_MEMBERS": "Välj enheter",

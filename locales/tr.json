@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Henüz yerleştirilmedi",
     "HAB_ROOM_EMPTY": "Boş",
     "HAB_TODO_SHORT": "Bitirilecek: {N}",
+    "HAB_GROUPS_PAIRED": "Eşleştirilmiş gruplar",
+    "HAB_GROUPS_FREE": "Serbest gruplar",
     "HAB_COMMANDS": "Kumanda ettikleri:",
     "HAB_COMMANDS_NONE": "Henüz hiçbir şeyi kumanda etmiyor:",
     "HAB_CHOOSE_MEMBERS": "Cihaz seç",

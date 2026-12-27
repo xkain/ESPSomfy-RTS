@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Non ancora sistemato",
     "HAB_ROOM_EMPTY": "Vuota",
     "HAB_TODO_SHORT": "{N} da completare",
+    "HAB_GROUPS_PAIRED": "Gruppi abbinati",
+    "HAB_GROUPS_FREE": "Gruppi liberi",
     "HAB_COMMANDS": "Comanda:",
     "HAB_COMMANDS_NONE": "Non comanda ancora nulla:",
     "HAB_CHOOSE_MEMBERS": "Scegli dei dispositivi",

@@ -95,7 +95,7 @@ const habitation = {
             const az = (a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base', numeric: true });
             let rows = '';
             if (this.kind === 'room') rows = m.rooms.filter(r => match(r.name)).sort(az).map(r => this.roomRow(r, m)).join('');
-            else if (this.kind === 'group') rows = m.groups.filter(hitGroup).sort(az).map(g => this.groupRow(g, -1)).join('');
+            else if (this.kind === 'group') rows = this.groupSections(m.groups.filter(hitGroup).sort(az));
             else rows = m.shades.filter(s => hitShade(s) && (!this.todo || m.todo(s))).sort(az).map(s => this.shadeRow(s, -1, m)).join('');
             const del = `<div class="hab-adds-btn hab-adds-del" role="button" tabindex="0" data-del aria-label="${escAttr(tr('BT_DELETE'))}" title="${escAttr(tr('BT_DELETE'))}"><svg><use href="#svg-trash"></use></svg><span>${tr('BT_DELETE')}</span></div>`;
             const adds = !plain || this.del ? '' : this.delItems().length ? `<div class="hab-adds is-pair">${add(this.kind)}${del}</div>` : `<div class="hab-adds">${add(this.kind)}</div>`;
@@ -156,8 +156,14 @@ const habitation = {
         const pills = !ms.length
             ? `<span class="hab-gp-text">${tr('HAB_COMMANDS_NONE')}</span><span class="dord-badge hab-gpill is-more" role="button" tabindex="0" data-members="${g.groupId}"><svg><use href="#svg-add"></use></svg><span>${tr('HAB_CHOOSE_MEMBERS')}</span></span>`
             : `<span class="hab-gp-text">${tr('HAB_COMMANDS')}</span>${ms.slice(0, 6).map(s => `<span class="dord-badge hab-gpill" role="button" tabindex="0" data-find="${s.shadeId}" data-from="${g.groupId}"><svg><use href="#${this.icon(s)}"></use></svg><span>${escHtml(s.name)}</span></span>`).join('')}${ms.length > 6 ? `<span class="dord-badge hab-gpill is-more" role="button" tabindex="0" data-open="group:${g.groupId}"><span>+${ms.length - 6}</span></span>` : ''}`;
-        const type = `<span class="hab-gp-text hab-gp-type"><svg><use href="#${groupSetup.typeIcon(g)}"></use></svg>${groupSetup.typeName(g)} ·</span>`;
+        const type = sec === -1 ? '' : `<span class="hab-gp-type${groupSetup.isFree(g) ? ' is-free' : ''}"><svg><use href="#${groupSetup.typeIcon(g)}"></use></svg>${groupSetup.typeName(g)}</span>`;
         return this.node('group', g.groupId, g.name, 'svg-group', type + where + pills, { pills: true, cat: 'groupe' });
+    },
+    groupSections(groups) {
+        return [0, 1].map(groupType => {
+            const gs = groups.filter(g => groupSetup.isFree(g) === !!groupType);
+            return gs.length ? `<h3 class="hab-gp-head${groupType ? ' is-free' : ''}"><svg><use href="#${groupSetup.typeIcon({ groupType })}"></use></svg>${tr(groupType ? 'HAB_GROUPS_FREE' : 'HAB_GROUPS_PAIRED')}<span>${gs.length}</span></h3>${gs.map(g => this.groupRow(g, -1)).join('')}` : '';
+        }).join('');
     },
     roomRow(r, m) {
         const meta = tr('LIST_ROOM_STATS').replace('{S}', m.shades.filter(s => s.roomId === r.roomId).length).replace('{G}', m.groups.filter(g => g.roomId === r.roomId).length);

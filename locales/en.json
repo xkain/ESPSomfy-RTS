@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Not sorted yet",
     "HAB_ROOM_EMPTY": "Empty",
     "HAB_TODO_SHORT": "{N} to finish",
+    "HAB_GROUPS_PAIRED": "Paired groups",
+    "HAB_GROUPS_FREE": "Free groups",
     "HAB_COMMANDS": "Controls:",
     "HAB_COMMANDS_NONE": "Controls nothing yet:",
     "HAB_CHOOSE_MEMBERS": "Choose devices",

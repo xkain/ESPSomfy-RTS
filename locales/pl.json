@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Jeszcze nieprzypisane",
     "HAB_ROOM_EMPTY": "Puste",
     "HAB_TODO_SHORT": "Do dokończenia: {N}",
+    "HAB_GROUPS_PAIRED": "Grupy sparowane",
+    "HAB_GROUPS_FREE": "Grupy swobodne",
     "HAB_COMMANDS": "Steruje:",
     "HAB_COMMANDS_NONE": "Jeszcze niczym nie steruje:",
     "HAB_CHOOSE_MEMBERS": "Wybierz urządzenia",

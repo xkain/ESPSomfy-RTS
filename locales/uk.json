@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Ще не розподілений",
     "HAB_ROOM_EMPTY": "Порожньо",
     "HAB_TODO_SHORT": "Незавершено: {N}",
+    "HAB_GROUPS_PAIRED": "Сполучені групи",
+    "HAB_GROUPS_FREE": "Вільні групи",
     "HAB_COMMANDS": "Керує:",
     "HAB_COMMANDS_NONE": "Поки нічим не керує:",
     "HAB_CHOOSE_MEMBERS": "Вибрати пристрої",

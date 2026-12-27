@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Még nincs besorolva",
     "HAB_ROOM_EMPTY": "Üres",
     "HAB_TODO_SHORT": "Befejezendő: {N}",
+    "HAB_GROUPS_PAIRED": "Párosított csoportok",
+    "HAB_GROUPS_FREE": "Szabad csoportok",
     "HAB_COMMANDS": "Vezérli:",
     "HAB_COMMANDS_NONE": "Még semmit sem vezérel:",
     "HAB_CHOOSE_MEMBERS": "Eszközök kiválasztása",

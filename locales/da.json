@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Ikke placeret endnu",
     "HAB_ROOM_EMPTY": "Tomt",
     "HAB_TODO_SHORT": "Mangler: {N}",
+    "HAB_GROUPS_PAIRED": "Parrede grupper",
+    "HAB_GROUPS_FREE": "Frie grupper",
     "HAB_COMMANDS": "Styrer:",
     "HAB_COMMANDS_NONE": "Styrer endnu intet:",
     "HAB_CHOOSE_MEMBERS": "Vælg enheder",

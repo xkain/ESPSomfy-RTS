@@ -6,7 +6,7 @@ class GroupSetup {
     hasLed() { return typeof window.__ledPin === 'number' && window.__ledPin >= 0; }
     wired(sh) { return !!sh && sh.proto >= 8; }
     isFree(g) { return !!g && g.groupType === 1; }
-    typeIcon(g) { return this.isFree(g) ? 'svg-unlink' : 'svg-link'; }
+    typeIcon(g) { return this.isFree(g) ? 'svg-linkOff' : 'svg-link'; }
     typeName(g) { return tr(this.isFree(g) ? 'GROUP_FREE' : 'GROUP_PAIRED'); }
     isPaired(g, id) { return !this.isFree(g) || (((g.pairedShades || 0) >>> (id - 1)) & 1) === 1; }
     pairedIds(g) { return (g.linkedShades || []).map(x => x.shadeId).filter(id => this.isPaired(g, id)); }
@@ -122,7 +122,7 @@ class GroupSetup {
             const radio = c.members.filter(id => !this.wired(shadeOf(id))).length;
             const secs = Math.max(1, Math.round((radio - 1) * ((somfy._radioApplied?.txGap ?? 100) + 370) / 1000));
             const card = (free, desc, tag = '') => `<button type="button" class="wiz-check wiz-type${c.free === free ? ' on' : ''}" aria-pressed="${c.free === free}" onclick="groupSetup.setFree(${free})">
-                <span class="wiz-check-icon"><svg><use href="#${free ? 'svg-unlink' : 'svg-link'}"></use></svg></span>
+                <span class="wiz-check-icon"><svg><use href="#${free ? 'svg-linkOff' : 'svg-link'}"></use></svg></span>
                 <span class="wiz-check-text"><b>${tr(free ? 'GROUP_FREE' : 'GROUP_PAIRED')}${tag ? ` <em>${tag}</em>` : ''}</b><small>${desc}</small></span>
                 <span class="wiz-check-box"><svg><use href="#svg-check"></use></svg></span></button>`;
             main.innerHTML = `${head(tr('GSETUP_TYPE_Q'))}<div class="wiz-grid">${card(false, tr('GSETUP_TYPE_PAIRED_DESC'), tr('WELCOME_RECOMMENDED'))}${card(true, tr('GSETUP_TYPE_FREE_DESC') + (radio > 1 ? ' ' + tr('GSETUP_TYPE_FREE_DELAY').replace('{N}', secs) : ''))}</div>`;

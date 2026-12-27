@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Nog niet ingedeeld",
     "HAB_ROOM_EMPTY": "Leeg",
     "HAB_TODO_SHORT": "{N} af te ronden",
+    "HAB_GROUPS_PAIRED": "Gekoppelde groepen",
+    "HAB_GROUPS_FREE": "Vrije groepen",
     "HAB_COMMANDS": "Bedient:",
     "HAB_COMMANDS_NONE": "Bedient nog niets:",
     "HAB_CHOOSE_MEMBERS": "Apparaten kiezen",

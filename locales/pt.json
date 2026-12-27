@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Ainda por arrumar",
     "HAB_ROOM_EMPTY": "Vazia",
     "HAB_TODO_SHORT": "{N} por concluir",
+    "HAB_GROUPS_PAIRED": "Grupos emparelhados",
+    "HAB_GROUPS_FREE": "Grupos livres",
     "HAB_COMMANDS": "Comanda:",
     "HAB_COMMANDS_NONE": "Ainda não comanda nada:",
     "HAB_CHOOSE_MEMBERS": "Escolher equipamentos",

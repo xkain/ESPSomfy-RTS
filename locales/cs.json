@@ -901,6 +901,8 @@
     "HAB_LOOSE_ONE": "Zatím nezařazené",
     "HAB_ROOM_EMPTY": "Prázdná",
     "HAB_TODO_SHORT": "K dokončení: {N}",
+    "HAB_GROUPS_PAIRED": "Spárované skupiny",
+    "HAB_GROUPS_FREE": "Volné skupiny",
     "HAB_COMMANDS": "Ovládá:",
     "HAB_COMMANDS_NONE": "Zatím nic neovládá:",
     "HAB_CHOOSE_MEMBERS": "Vybrat zařízení",
