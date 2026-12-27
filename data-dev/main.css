@@ -3498,7 +3498,8 @@ html[data-feedback-commands="off"] .rcpack [data-press] { display: none; }
 .vr-step-size .slider-progress { border-radius: var(--radius-md); }
 .vr-step-size input { width: 100%; margin: 0; cursor: pointer; }
 #divVRContent[data-bitlength="56"] .vr-80bit,
-#divVRContent[data-drycontact="yes"] :is(.vr-combos, .vr-sensor) { display: none; }
+#divVRContent[data-drycontact="yes"] :is(.vr-combos, .vr-sensor),
+#divVRContent[data-free="yes"] :is(.vr-combos, .vr-row:has(.vr-fav-btn), .vr-hold-hint) { display: none; }
 
 .vr-overlay { --vr-radio-color: var(--color-accent); }
 .vr-overlay[data-radio="off"] { --vr-radio-color: var(--color-danger); }

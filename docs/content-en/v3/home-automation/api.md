@@ -1,5 +1,5 @@
 ---
-fr_source: 5d13dab3bf1d
+fr_source: d6777cf2052e
 ---
 
 # REST API
@@ -315,7 +315,8 @@ for a free group. `GET`, `PUT` or `POST`.
 | `stepSize` | as for `/shadeCommand` |
 
 On a free group, `my` stops the moving devices or, if nothing moves, sends each one to its My
-position; it is ignored for 2 seconds after a stop.
+position; it is ignored for 2 seconds after a stop. `Toggle` only acts on one-key devices. `Stop`,
+`Favorite` and the simultaneous presses (`MyUp`, `MyDown`, `UpDown`, `MyUpDown`) are ignored.
 
 ### /applyScene { #applyscene }
 

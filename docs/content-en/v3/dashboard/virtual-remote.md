@@ -1,5 +1,5 @@
 ---
-fr_source: 8374c49f7460
+fr_source: 15f73b63864e
 ---
 
 # Virtual remote
@@ -125,6 +125,10 @@ functions, without the remote.
 
 Each combination is a separate button: it sends in one frame the code of the simultaneous press,
 as the remote would. They are absent for a switch, as is the sensor.
+
+A [free group](../home/groups/index.md#free) sends nothing in its own name: its remote has no
+**Prog**, no simultaneous presses and no `Favorite`. To pair it, see
+[Pair a free group](../home/groups/edit.md#pair-free).
 
 `Sun` and the sun flag only show if the device has a **Sun sensor**. The boxes take the device's
 real state at each opening; for a group, they start unticked.

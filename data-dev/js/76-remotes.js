@@ -139,7 +139,7 @@ const remotePacks = {
         svg.setAttribute('aria-label', tr('SUBTAB_VIRTUAL_REMOTE_L'));
         for (const el of [...svg.querySelectorAll('[data-key]')]) {
             const k = res.keys.get(el.getAttribute('data-key'));
-            if (k.when && !ctx.when[k.when]) { el.remove(); continue; }
+            if ((k.when && !ctx.when[k.when]) || (ctx.noProg && k.cmd === 'Prog')) { el.remove(); continue; }
             el.setAttribute('role', 'button');
             el.setAttribute('tabindex', '0');
             if (k.does === 'wheel') {

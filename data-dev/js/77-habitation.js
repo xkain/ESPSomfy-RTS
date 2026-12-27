@@ -288,10 +288,10 @@ const habitation = {
         somfy.updateScheduleList(async () => {
             const sch = kind === 'room' ? 0 : (somfy.schedules || []).filter(sc => sc.targetType === kind && ids.includes(sc.targetId)).length;
             const scn = (somfy.scenes || []).filter(sc => kind === 'shade' ? sc.steps.some(st => ids.includes(st.shadeId)) : kind === 'room' && ids.includes(sc.roomId)).length;
+            const grp = kind === 'shade' ? (somfy.groups || []).filter(g => (g.linkedShades || []).some(x => ids.includes(x.shadeId))).length : 0;
             const cons = sch ? [tr('PROMPT_DELETE_TARGETS_SCHEDULES').replace('{n}', sch)] : [];
             if (kind === 'shade') {
                 if (scn) cons.push(tr('PROMPT_DELETE_SHADES_SCENES').replace('{n}', scn));
-                const grp = (somfy.groups || []).filter(g => (g.linkedShades || []).some(x => ids.includes(x.shadeId))).length;
                 if (grp) cons.push(tr('PROMPT_DELETE_SHADES_GROUPS').replace('{n}', grp));
                 const paired = objs.filter(o => o.paired).length;
                 if (paired) cons.push(tr('PROMPT_DELETE_DEVICES_PAIRED').replace('{n}', paired).replace('{total}', n));
@@ -315,7 +315,7 @@ const habitation = {
             if (err) ui.serviceError(err);
             this.del = false;
             this.picked.clear();
-            ({ shade: () => somfy.updateShadeList(), group: () => somfy.updateGroupList(), room: () => somfy.updateRoomsList() })[kind]();
+            ({ shade: () => somfy.updateShadeList(() => { if (grp) somfy.updateGroupList(); }), group: () => somfy.updateGroupList(), room: () => somfy.updateRoomsList() })[kind]();
             if (sch) somfy.updateScheduleList();
             if (scn) somfy.updateSceneList();
             this.render();

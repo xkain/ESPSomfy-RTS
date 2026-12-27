@@ -312,7 +312,9 @@ par équipement pour un groupe libre. `GET`, `PUT` ou `POST`.
 | `stepSize` | comme pour `/shadeCommand` |
 
 Sur un groupe libre, `my` arrête les équipements en mouvement ou, si rien ne bouge, envoie chacun à
-sa position My ; il est ignoré dans les 2 secondes qui suivent un arrêt.
+sa position My ; il est ignoré dans les 2 secondes qui suivent un arrêt. `Toggle` n'agit que sur les
+équipements à une touche. `Stop`, `Favorite` et les appuis simultanés (`MyUp`, `MyDown`, `UpDown`,
+`MyUpDown`) sont ignorés.
 
 ### /applyScene { #applyscene }
 

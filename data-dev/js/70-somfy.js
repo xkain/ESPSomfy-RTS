@@ -2426,6 +2426,7 @@ class Somfy {
         this.syncVRCoque(info, impulse);
         content.setAttribute('data-kind', impulse ? 'impulse' : 'standard');
         content.setAttribute('data-drycontact', this.vrIsDryContact(info) ? 'yes' : 'no');
+        content.setAttribute('data-free', groupSetup.isFree(info.group) ? 'yes' : 'no');
         this.setVRSunFlag((info.shade || info.group).flags);
         this.setVRSunSensor(!!(info.shade || info.group).sunSensor);
         content.setAttribute('data-tilt', this.vrTiltUsable(info) ? 'yes' : 'no');
@@ -2441,12 +2442,14 @@ class Somfy {
         const id = remotePacks.pickId(target.remoteModel, impulse);
         const my = info.shade ? info.shade.myTiltPos : -1;
         const when = { sunSensor: !!target.sunSensor, tiltMy: typeof my === 'number' && my >= 0, bits80: info.bitLength === 80 };
-        const key = id + ':' + Object.values(when).map(Number).join('');
+        // A free group is paired from its sheet: a Prog sent here would go unrecorded.
+        const noProg = groupSetup.isFree(info.group);
+        const key = id + ':' + [...Object.values(when), noProg].map(Number).join('');
         if (host.dataset.pack === key && host.firstChild) return;
         host.dataset.pack = key;
         remotePacks.mount(host, id, {
             onPress: (el, evt, opts) => this.sendVRCommand(el, evt, opts),
-            when,
+            when, noProg,
             state: { sunFlag: ((target.flags || 0) & 0x01) === 0x01 }
         });
         const name = this.vrEl('vrModelName'), pack = remotePacks.get(id);
@@ -5484,7 +5487,7 @@ class Somfy {
                     putJSONSync('/deleteShade', { shadeId: shadeId }, (err) => {
                         if (err) ui.serviceError(err);
                         else if (get('spanShadeId').innerText === String(shadeId)) this.showEditShade(false);
-                        this.updateShadeList();
+                        this.updateShadeList(() => { if (groupCount > 0) this.updateGroupList(); });
                         if (scheduleCount > 0) this.updateScheduleList();
                         if (sceneCount > 0) this.updateSceneList();
                     });
