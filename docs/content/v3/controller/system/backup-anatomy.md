@@ -43,7 +43,7 @@ faite sur une v2.x.x se restaure telle quelle. Sa description est conservée plu
 {"rec":"meta","fmt":1,"fw":"v3.0.0","serverId":"A1B2C3","chip":"ESP32-D0WD-V3","profile":"GENERIC","created":"2026-11-17T21:14:45.492+0000"}
 {"rec":"settings","hostname":"ESPSomfyRTS","ntpServer":"pool.ntp.org","posixZone":"CET-1CEST,M3.5.0,M10.5.0/3","accentColor":"#2563eb","catColors":"","ssdpBroadcast":true,"checkForUpdate":true,"language":"fr","headerMobileDisplay":0,"showRadioActivity":false,"themeMode":0,"showMovementIndicator":true,"ledPin":2,"ledActiveLow":false,"ledAddressable":false,"ledColorOrder":0,"ledColorActivity":"#ffffff","ledRfBlink":true,"dashCompact":0,"dashOrder":0,"sidebarMode":0,"dashLayout":4,"dashHideS":0,"dashHideG":0,"homeName":"Ma maison","geoLat":48.85,"geoLon":2.35,"arMode":0,"arHour":3,"arMinute":30,"arDays":7,"arHeapKb":20}
 {"rec":"room","roomId":1,"name":"Salon","sortOrder":0}
-{"rec":"shade","shadeId":1,"paired":true,"shadeType":4,"remoteAddress":100101,"name":"Baie salon","tiltType":0,"proto":0,"bitLength":56,"upTime":30000,"downTime":26300,"tiltTimeUp":7000,"tiltTimeDown":7000,"tiltDeadTime":0,"stepSize":100,"flags":0,"myPos":-1,"myTiltPos":-1,"currentPos":0,"currentTiltPos":0,"flipCommands":false,"flipPosition":false,"repeats":1,"sortOrder":0,"gpioUp":0,"gpioDown":0,"gpioMy":0,"gpioFlags":0,"roomId":1,"ledFeedback":true,"tiltFirstOnOpen":true,"tiltFirstOnClose":true,"slackUp":400,"slackDown":250,"upMidTime":17200,"downMidTime":11000,"outputMode":0,"pulseTime":200,"stateVocab":0,"setupSteps":7,"lastRollingCode":247,"linkedRemotes":[200301],"favPos":[25,50,75],"favTilt":[]}
+{"rec":"shade","shadeId":1,"paired":true,"shadeType":4,"remoteAddress":100101,"name":"Baie salon","tiltType":0,"proto":0,"bitLength":56,"upTime":30000,"downTime":26300,"tiltTimeUp":7000,"tiltTimeDown":7000,"tiltDeadTime":0,"tiltSteps":0,"tiltExtraSteps":0,"stepSize":100,"flags":0,"myPos":-1,"myTiltPos":-1,"currentPos":0,"currentTiltPos":0,"flipCommands":false,"flipPosition":false,"repeats":1,"sortOrder":0,"gpioUp":0,"gpioDown":0,"gpioMy":0,"gpioFlags":0,"roomId":1,"ledFeedback":true,"tiltFirstOnOpen":true,"tiltFirstOnClose":true,"slackUp":400,"slackDown":250,"upMidTime":17200,"downMidTime":11000,"outputMode":0,"pulseTime":200,"stateVocab":0,"setupSteps":7,"lastRollingCode":247,"linkedRemotes":[200301],"favPos":[25,50,75],"favTilt":[]}
 {"rec":"group","groupId":1,"groupType":0,"remoteAddress":100201,"name":"Rez-de-chaussée","proto":0,"bitLength":56,"repeats":1,"sortOrder":0,"flipCommands":false,"roomId":0,"ledFeedback":false,"lastRollingCode":18,"linkedShades":[1]}
 {"rec":"remoteName","address":200301,"name":"Télécommande salon"}
 {"rec":"schedule","scheduleId":1,"name":"Fermeture soir","dayMask":127,"hour":21,"minute":30,"targetType":0,"targetId":1,"targetPos":100,"targetTilt":-1,"enabled":true,"retries":1,"positionMode":0,"timeRef":0,"sunOffset":0}
@@ -97,7 +97,7 @@ fichier ? ».
 | `mqtt` | `enabled`, `hostname`, `port`, `pubDisco`, `rootTopic`, `discoTopic`, `clientId` |
 | `radio` | `enabled`, `proto`, `type`, `radioBoardType`, `SCKPin`, `CSNPin`, `MOSIPin`, `MISOPin`, `TXPin`, `RXPin`, `frequency`, `rxFrequency`, `rxBandwidth`, `txPower`, `txGap` (délai entre deux équipements, en ms) |
 | `room` | `roomId`, `name`, `sortOrder` |
-| `shade` | `shadeId`, `paired`, `shadeType`, `remoteAddress`, `name`, `tiltType`, `proto`, `bitLength`, `upTime`, `downTime`, `tiltTimeUp`, `tiltTimeDown`, `tiltDeadTime`, `stepSize`, `flags`, `myPos`, `myTiltPos`, `currentPos`, `currentTiltPos`, `flipCommands`, `flipPosition`, `repeats`, `sortOrder`, `gpioUp`, `gpioDown`, `gpioMy`, `gpioFlags`, `roomId`, `ledFeedback`, `tiltFirstOnOpen`, `tiltFirstOnClose`, `slackUp`, `slackDown`, `upMidTime`, `downMidTime`, `outputMode`, `pulseTime`, `stateVocab`, `setupSteps`, `lastRollingCode`, `remoteModel` (seulement si une télécommande virtuelle est choisie), `linkedRemotes` (tableau d'adresses, 15 au plus), `favPos` et `favTilt` (positions et inclinaisons favorites, 6 au plus) |
+| `shade` | `shadeId`, `paired`, `shadeType`, `remoteAddress`, `name`, `tiltType`, `proto`, `bitLength`, `upTime`, `downTime`, `tiltTimeUp`, `tiltTimeDown`, `tiltDeadTime`, `tiltSteps`, `tiltExtraSteps`, `stepSize`, `flags`, `myPos`, `myTiltPos`, `currentPos`, `currentTiltPos`, `flipCommands`, `flipPosition`, `repeats`, `sortOrder`, `gpioUp`, `gpioDown`, `gpioMy`, `gpioFlags`, `roomId`, `ledFeedback`, `tiltFirstOnOpen`, `tiltFirstOnClose`, `slackUp`, `slackDown`, `upMidTime`, `downMidTime`, `outputMode`, `pulseTime`, `stateVocab`, `setupSteps`, `lastRollingCode`, `remoteModel` (seulement si une télécommande virtuelle est choisie), `linkedRemotes` (tableau d'adresses, 15 au plus), `favPos` et `favTilt` (positions et inclinaisons favorites, 6 au plus) |
 | `group` | `groupId`, `groupType`, `remoteAddress`, `name`, `proto`, `bitLength`, `repeats`, `sortOrder`, `flipCommands`, `roomId`, `ledFeedback`, `lastRollingCode`, `remoteModel` (même règle), `linkedShades` (tableau d'identifiants d'équipements) |
 | `remoteName` | `address`, `name` : une ligne par télécommande liée qui porte un nom |
 | `repeater` | `address`, `name` (seulement si le répéteur est nommé) |
@@ -338,7 +338,7 @@ Longueur totale : **76 octets**.
 | Longueur de l'en-tête | 3 | La longueur totale de l'en-tête, en octets (76) | 1+ |
 | Longueur d'un enregistrement Pièce | 5 | 29 | 19+ |
 | Nombre d'enregistrements Pièce | 3 | | 19+ |
-| Longueur d'un enregistrement Équipement | 5 | 477 dans les dernières sauvegardes version 27, 352 à 444 dans les plus anciennes, 530 dans `/shades.cfg`. Codée sur 3 caractères avant la version 13 | 1+ |
+| Longueur d'un enregistrement Équipement | 5 | 477 dans les dernières sauvegardes version 27, 352 à 444 dans les plus anciennes, 538 dans `/shades.cfg`. Codée sur 3 caractères avant la version 13 | 1+ |
 | Nombre d'enregistrements Équipement | 3 | | 1+ |
 | Longueur d'un enregistrement Groupe | 5 | 239 dans les dernières sauvegardes version 27, 206 dans les plus anciennes. Codée sur 3 caractères avant la version 13 | 11+ |
 | Nombre d'enregistrements Groupe | 3 | | 11+ |
@@ -393,8 +393,8 @@ Voir [Pièces](../../home/rooms.md).
 
 Un enregistrement par équipement configuré (jusqu'à 32, dont 30 réellement atteignables
 depuis l'interface — voir la note plus haut). Longueur totale : **477 octets** dans les
-dernières sauvegardes ; `/shades.cfg` en est à **530**, avec la vitesse variable (499), les
-favoris (524) puis le délai avant pivotement. Les champs ajoutés après coup ne sont lus que si la longueur annoncée les inclut,
+dernières sauvegardes ; `/shades.cfg` en est à **538**, avec la vitesse variable (499), les
+favoris (524), le délai avant pivotement (530) puis les pas de pivotement. Les champs ajoutés après coup ne sont lus que si la longueur annoncée les inclut,
 voir la note plus bas.
 
 | Nom | Longueur | Commentaire | Depuis la version |
@@ -445,6 +445,8 @@ voir la note plus bas.
 | Mi-course (descente) | 10 | En ms depuis le départ du moteur en butée haute, 0 = vitesse constante | 27+ |
 | Favoris | 24 | 12 valeurs hexadécimales de 2 chiffres : 6 positions puis 6 inclinaisons favorites, `FF` = emplacement vide. Seulement dans `/shades.cfg` (524 octets) | 27+ |
 | Délai avant pivotement | 5 | En ms, 0 à 5 000, 0 par défaut — voir [le délai avant pivotement](../../home/devices/calibration.md#tilt-delay). Seulement dans `/shades.cfg` (530 octets) | 27+ |
+| Pas de pivotement | 3 | Pas de lames ouvertes à fermées, 0 à 127, 0 par défaut = pivotement au temps. Pris en compte pour un équipement RTS 80 bits à mécanisme intégré (`tiltType` `2`) seulement. Seulement dans `/shades.cfg` (538 octets) | 27+ |
+| Pas supplémentaires | 3 | Pas vers le haut après une descente qui ne font pas encore pivoter les lames, 0 par défaut ; pas de pivotement et pas supplémentaires 127 au plus | 27+ |
 
 #### Indicateurs capteurs { #sensor-flags }
 
@@ -489,7 +491,7 @@ n'indique ce qui a été fait, et l'interface n'affiche alors aucun état.
     nouveau numéro de version. Le lecteur ne lit les étapes de mise en service qu'à partir de
     356 octets, les télécommandes 8 à 15 à partir de 444, le modèle de télécommande à partir de
     477, la mi-course à partir de 499, les favoris à partir de 524 et le délai avant pivotement à
-partir de 530. Un enregistrement de
+partir de 530 et les pas de pivotement à partir de 538. Un enregistrement de
     352 octets, produit par une version de développement antérieure, s'arrête ainsi au
     vocabulaire d'état sans que le lecteur morde sur l'enregistrement suivant.
 

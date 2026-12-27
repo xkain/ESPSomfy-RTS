@@ -24,7 +24,7 @@ static bool isMove(const radio_job &j) {
   return (j.kind == radio_job_t::ShadeCmd || j.kind == radio_job_t::GroupCmd) && (j.cmd == somfy_commands::Up || j.cmd == somfy_commands::Down);
 }
 static bool isTiltMove(const radio_job &j) {
-  if(j.kind == radio_job_t::ShadeTiltTarget || j.kind == radio_job_t::GroupTiltOnly) return true;
+  if(j.kind == radio_job_t::ShadeTiltTarget || j.kind == radio_job_t::ShadeTiltStep || j.kind == radio_job_t::GroupTiltOnly) return true;
   return j.kind == radio_job_t::ShadeTilt && (j.cmd == somfy_commands::Up || j.cmd == somfy_commands::Down);
 }
 static bool sameEntity(const radio_job &a, const radio_job &b) { return a.id == b.id && isGroupJob(a) == isGroupJob(b) && isSceneJob(a) == isSceneJob(b); }
@@ -85,7 +85,10 @@ bool RadioJobQueue::push(const radio_job &src) {
         if(sameEntity(it, job) && isMove(it) == isMove(job) && isTiltMove(it) == isTiltMove(job)) { same = i; break; }
       }
     }
-    if(same >= 0) this->items[same] = job;
+    // A tilt by steps that waited for its motor is older than any tilt job of the same shade still
+    // waiting: that job wins, and clears the waiting tilt when it runs.
+    if(same >= 0 && job.kind == radio_job_t::ShadeTiltStep) {}
+    else if(same >= 0) this->items[same] = job;
     else if(this->len >= RADIO_JOBS_MAX) { this->droppedCount++; ok = false; }
     else this->items[this->len++] = job;
   }
@@ -115,7 +118,12 @@ uint32_t RadioJobQueue::nextAddress(radio_job &job, uint8_t &member) {
   }
   if(!isGroupJob(job)) {
     SomfyShade *shade = somfy.getShadeById(job.id);
-    if(!shade || (job.kind == radio_job_t::ShadeHalt && shade->isIdle())) return 0;
+    if(!shade) return 0;
+    // A Stop also drops a tilt by steps waiting for the motor, and must not transmit when the motor
+    // is at rest: a My would send it to its favorite position.
+    if(job.kind == radio_job_t::ShadeHalt) shade->clearTiltStepPending();
+    if(job.kind == radio_job_t::ShadeHalt && shade->isIdle()) return 0;
+    if(job.kind == radio_job_t::ShadeTiltStep && !shade->hasPendingTiltStep()) return 0;
     return shade->getRemoteAddress();
   }
   SomfyGroup *group = somfy.getGroupById(job.id);
@@ -160,6 +168,7 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
       case radio_job_t::ShadeTarget: shade->moveToTarget(job.pos < 0.0f ? shade->currentPos : job.pos, job.tilt); break;
       case radio_job_t::ShadeTilt: shade->sendTiltCommand(job.cmd); break;
       case radio_job_t::ShadeTiltTarget: shade->moveToTiltTarget(job.pos); break;
+      case radio_job_t::ShadeTiltStep: shade->sendPendingTiltStep(); break;
       case radio_job_t::ShadeSensor: shade->sendSensorCommand(job.windy, job.sunny, rep); shade->emitState(); break;
       case radio_job_t::ShadeHalt: if(!shade->isIdle()) shade->sendCommand(somfy_commands::My, rep); break;
       default: break;
@@ -229,6 +238,10 @@ bool RadioJobQueue::shadeTilt(uint8_t id, somfy_commands cmd) {
 }
 bool RadioJobQueue::shadeTiltTarget(uint8_t id, float tilt) {
   radio_job j; j.kind = radio_job_t::ShadeTiltTarget; j.id = id; j.pos = tilt;
+  return this->push(j);
+}
+bool RadioJobQueue::shadeTiltStep(uint8_t id) {
+  radio_job j; j.kind = radio_job_t::ShadeTiltStep; j.id = id;
   return this->push(j);
 }
 bool RadioJobQueue::shadeSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat) {

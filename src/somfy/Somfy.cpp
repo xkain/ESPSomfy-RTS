@@ -14,6 +14,7 @@
 #include "ConfigFile.h"
 #include "FwInfo.h"
 #include "StatusLed.h"
+#include "RadioJobs.h"
 
 extern SomfyShadeController somfy;
 extern SocketEmitter sockEmit;
@@ -319,6 +320,12 @@ bool SomfyShade::p_sunny(bool val) {
 }
 int8_t SomfyShade::p_direction(int8_t dir) {
   int8_t old = this->direction;
+  // After a lift move down, the first tiltExtraSteps steps up don't turn the slats yet. After a
+  // lift move up there are none. The steps up use them up in stepTargets(). Not reset by
+  // p_tiltDirection(): checkMovement() passes it the tilt target's direction on every tick of a lift
+  // move before it sets it to 0, so a move down with a tilt target would lose them.
+  if(dir > 0) this->tiltExtraLeft = this->hasTiltSteps() ? this->tiltExtraSteps : 0;
+  else if(dir < 0) this->tiltExtraLeft = 0;
   if(old != dir) {
     this->direction = dir;
     this->publish("direction", this->direction, true);
@@ -503,6 +510,12 @@ int8_t SomfyShade::transformPosition(float fpos) {
   if(fpos < 0) return -1;
   return static_cast<int8_t>(this->flipPosition && fpos >= 0.00f ? floor(100.0f - fpos) : floor(fpos)); 
 }
+// Tilt by motor steps: needs a step count in the frame (80 bits), the RTS radio and slats driven by
+// the lift motor. Any other device tilts by time, as before.
+bool SomfyShade::hasTiltSteps() const {
+  const uint8_t bl = this->bitLength != 0 ? this->bitLength : somfy.transceiver.config.type;
+  return this->tiltSteps > 0 && this->tiltType == tilt_types::integrated && bl == 80 && this->proto == radio_proto::RTS;
+}
 bool SomfyShade::isIdle() { 
   return this->isAtTarget() && this->direction == 0 && this->tiltDirection == 0; 
 }
@@ -655,6 +668,9 @@ void SomfyRemote::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSi
     DBG_PRINT(" REPEAT:");
     DBG_PRINTLN(repeat);
     somfy.sendFrame(this->lastFrame, repeat);
+    // Frames sent outside the radio queue (the My that ends a timed move, sent by checkMovement())
+    // still count for its gap: the next job for another device waits after them.
+    radioJobs.frameSent(this->lastFrame.remoteAddress);
   }
   somfy.processFrame(this->lastFrame, true);
 }

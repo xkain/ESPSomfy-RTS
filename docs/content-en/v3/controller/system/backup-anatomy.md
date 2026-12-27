@@ -46,7 +46,7 @@ v2.x.x restores as is. Its description is kept further down, in
 {"rec":"meta","fmt":1,"fw":"v3.0.0","serverId":"A1B2C3","chip":"ESP32-D0WD-V3","profile":"GENERIC","created":"2026-11-17T21:14:45.492+0000"}
 {"rec":"settings","hostname":"ESPSomfyRTS","ntpServer":"pool.ntp.org","posixZone":"CET-1CEST,M3.5.0,M10.5.0/3","accentColor":"#2563eb","catColors":"","ssdpBroadcast":true,"checkForUpdate":true,"language":"en","headerMobileDisplay":0,"showRadioActivity":false,"themeMode":0,"showMovementIndicator":true,"ledPin":2,"ledActiveLow":false,"ledAddressable":false,"ledColorOrder":0,"ledColorActivity":"#ffffff","ledRfBlink":true,"dashCompact":0,"dashOrder":0,"sidebarMode":0,"dashLayout":4,"dashHideS":0,"dashHideG":0,"homeName":"My home","geoLat":48.85,"geoLon":2.35,"arMode":0,"arHour":3,"arMinute":30,"arDays":7,"arHeapKb":20}
 {"rec":"room","roomId":1,"name":"Lounge","sortOrder":0}
-{"rec":"shade","shadeId":1,"paired":true,"shadeType":4,"remoteAddress":100101,"name":"Lounge bay window","tiltType":0,"proto":0,"bitLength":56,"upTime":30000,"downTime":26300,"tiltTimeUp":7000,"tiltTimeDown":7000,"tiltDeadTime":0,"stepSize":100,"flags":0,"myPos":-1,"myTiltPos":-1,"currentPos":0,"currentTiltPos":0,"flipCommands":false,"flipPosition":false,"repeats":1,"sortOrder":0,"gpioUp":0,"gpioDown":0,"gpioMy":0,"gpioFlags":0,"roomId":1,"ledFeedback":true,"tiltFirstOnOpen":true,"tiltFirstOnClose":true,"slackUp":400,"slackDown":250,"upMidTime":17200,"downMidTime":11000,"outputMode":0,"pulseTime":200,"stateVocab":0,"setupSteps":7,"lastRollingCode":247,"linkedRemotes":[200301],"favPos":[25,50,75],"favTilt":[]}
+{"rec":"shade","shadeId":1,"paired":true,"shadeType":4,"remoteAddress":100101,"name":"Lounge bay window","tiltType":0,"proto":0,"bitLength":56,"upTime":30000,"downTime":26300,"tiltTimeUp":7000,"tiltTimeDown":7000,"tiltDeadTime":0,"tiltSteps":0,"tiltExtraSteps":0,"stepSize":100,"flags":0,"myPos":-1,"myTiltPos":-1,"currentPos":0,"currentTiltPos":0,"flipCommands":false,"flipPosition":false,"repeats":1,"sortOrder":0,"gpioUp":0,"gpioDown":0,"gpioMy":0,"gpioFlags":0,"roomId":1,"ledFeedback":true,"tiltFirstOnOpen":true,"tiltFirstOnClose":true,"slackUp":400,"slackDown":250,"upMidTime":17200,"downMidTime":11000,"outputMode":0,"pulseTime":200,"stateVocab":0,"setupSteps":7,"lastRollingCode":247,"linkedRemotes":[200301],"favPos":[25,50,75],"favTilt":[]}
 {"rec":"group","groupId":1,"groupType":0,"remoteAddress":100201,"name":"Ground floor","proto":0,"bitLength":56,"repeats":1,"sortOrder":0,"flipCommands":false,"roomId":0,"ledFeedback":false,"lastRollingCode":18,"linkedShades":[1]}
 {"rec":"remoteName","address":200301,"name":"Lounge remote"}
 {"rec":"schedule","scheduleId":1,"name":"Evening closing","dayMask":127,"hour":21,"minute":30,"targetType":0,"targetId":1,"targetPos":100,"targetTilt":-1,"enabled":true,"retries":1,"positionMode":0,"timeRef":0,"sunOffset":0}
@@ -99,7 +99,7 @@ from?".
 | `mqtt` | `enabled`, `hostname`, `port`, `pubDisco`, `rootTopic`, `discoTopic`, `clientId` |
 | `radio` | `enabled`, `proto`, `type`, `radioBoardType`, `SCKPin`, `CSNPin`, `MOSIPin`, `MISOPin`, `TXPin`, `RXPin`, `frequency`, `rxFrequency`, `rxBandwidth`, `txPower`, `txGap` (delay between two devices, in ms) |
 | `room` | `roomId`, `name`, `sortOrder` |
-| `shade` | `shadeId`, `paired`, `shadeType`, `remoteAddress`, `name`, `tiltType`, `proto`, `bitLength`, `upTime`, `downTime`, `tiltTimeUp`, `tiltTimeDown`, `tiltDeadTime`, `stepSize`, `flags`, `myPos`, `myTiltPos`, `currentPos`, `currentTiltPos`, `flipCommands`, `flipPosition`, `repeats`, `sortOrder`, `gpioUp`, `gpioDown`, `gpioMy`, `gpioFlags`, `roomId`, `ledFeedback`, `tiltFirstOnOpen`, `tiltFirstOnClose`, `slackUp`, `slackDown`, `upMidTime`, `downMidTime`, `outputMode`, `pulseTime`, `stateVocab`, `setupSteps`, `lastRollingCode`, `remoteModel` (only if a virtual remote is chosen), `linkedRemotes` (array of addresses, 15 at most), `favPos` and `favTilt` (favorite positions and tilts, 6 at most) |
+| `shade` | `shadeId`, `paired`, `shadeType`, `remoteAddress`, `name`, `tiltType`, `proto`, `bitLength`, `upTime`, `downTime`, `tiltTimeUp`, `tiltTimeDown`, `tiltDeadTime`, `tiltSteps`, `tiltExtraSteps`, `stepSize`, `flags`, `myPos`, `myTiltPos`, `currentPos`, `currentTiltPos`, `flipCommands`, `flipPosition`, `repeats`, `sortOrder`, `gpioUp`, `gpioDown`, `gpioMy`, `gpioFlags`, `roomId`, `ledFeedback`, `tiltFirstOnOpen`, `tiltFirstOnClose`, `slackUp`, `slackDown`, `upMidTime`, `downMidTime`, `outputMode`, `pulseTime`, `stateVocab`, `setupSteps`, `lastRollingCode`, `remoteModel` (only if a virtual remote is chosen), `linkedRemotes` (array of addresses, 15 at most), `favPos` and `favTilt` (favorite positions and tilts, 6 at most) |
 | `group` | `groupId`, `groupType`, `remoteAddress`, `name`, `proto`, `bitLength`, `repeats`, `sortOrder`, `flipCommands`, `roomId`, `ledFeedback`, `lastRollingCode`, `remoteModel` (same rule), `linkedShades` (array of device identifiers) |
 | `remoteName` | `address`, `name`: one line per linked remote that has a name |
 | `repeater` | `address`, `name` (only if the repeater is named) |
@@ -324,7 +324,7 @@ A single record, always on the first line of the file, entirely fixed-width. Tot
 | Header length | 3 | The total length of the header, in bytes (76) | 1+ |
 | Room record length | 5 | 29 | 19+ |
 | Number of Room records | 3 | | 19+ |
-| Device record length | 5 | 477 in the last version 27 backups, 352 to 444 in the older ones, 530 in `/shades.cfg`. Coded on 3 characters before version 13 | 1+ |
+| Device record length | 5 | 477 in the last version 27 backups, 352 to 444 in the older ones, 538 in `/shades.cfg`. Coded on 3 characters before version 13 | 1+ |
 | Number of Device records | 3 | | 1+ |
 | Group record length | 5 | 239 in the last version 27 backups, 206 in the older ones. Coded on 3 characters before version 13 | 11+ |
 | Number of Group records | 3 | | 11+ |
@@ -376,7 +376,8 @@ See [Rooms](../../home/rooms.md).
 
 One record per configured device (up to 32, of which 30 are actually reachable from the
 interface — see the note above). Total length: **477 bytes** in the last backups; `/shades.cfg`
-is at **530**, with the variable speed (499), the favorites (524) then the delay before tilting.
+is at **538**, with the variable speed (499), the favorites (524), the delay before tilting (530)
+then the tilt steps.
 Fields added later are only read
 if the announced length includes them, see the note further down.
 
@@ -428,6 +429,8 @@ if the announced length includes them, see the note further down.
 | Halfway (down) | 10 | In ms from the motor's start at the top end stop, 0 = constant speed | 27+ |
 | Favorites | 24 | 12 two-digit hexadecimal values: 6 favorite positions then 6 favorite tilts, `FF` = empty slot. Only in `/shades.cfg` (524 bytes) | 27+ |
 | Delay before tilting | 5 | In ms, 0 to 5,000, 0 by default — see [the delay before tilting](../../home/devices/calibration.md#tilt-delay). Only in `/shades.cfg` (530 bytes) | 27+ |
+| Tilt steps | 3 | Steps from open to closed slats, 0 to 127, 0 by default = tilt by time. Only used on an 80-bit RTS device with integrated tilt (`tiltType` `2`). Only in `/shades.cfg` (538 bytes) | 27+ |
+| Extra tilt steps | 3 | Steps up after a lift move down that don't turn the slats yet, 0 by default; tilt steps plus extra steps 127 at most | 27+ |
 
 #### Sensor flags { #sensor-flags }
 
@@ -469,8 +472,8 @@ done, and the interface then shows no state.
     In block 27, the fields that follow the state vocabulary are guarded by the record's **size**
     rather than by the version: they appeared after the others without a new version number. The
     reader only reads the setup steps from 356 bytes, remotes 8 to 15 from 444, the remote model
-    from 477, the halfway point from 499, the favorites from 524 and the delay before tilting
-    from 530. A 352-byte record, produced
+    from 477, the halfway point from 499, the favorites from 524, the delay before tilting
+    from 530 and the tilt steps from 538. A 352-byte record, produced
     by an earlier development build, thus stops at the state vocabulary without the reader
     biting into the next record.
 
