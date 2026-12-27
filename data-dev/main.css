@@ -6746,6 +6746,9 @@ body.dash-house-off .mobile-house { display: none !important; }
     .cfg-tile-add small { display: none; }
     .sched-tiles .cfg-tile { --tile-minh: 0; }
     .sched-tiles .cfg-tile-add { flex-direction: row; min-height: 72px; }
+    #divShadeRemotes .cfg-tiles { grid-template-columns: minmax(0, 1fr); }
+    #divShadeRemotes .cfg-tile { --tile-minh: 0; }
+    #divShadeRemotes .cfg-tile-add { flex-direction: row; min-height: 72px; }
     .cfg-empty-title { font-size: var(--fs-5); }
 }
 
