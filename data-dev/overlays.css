@@ -1703,7 +1703,7 @@ button.is-busy::before {
 #divHomePnl.dash-compact-groups .gcard .dcard-kb svg { width: 19px; height: 19px; }
 #divHomePnl.dash-compact-groups .gcard .dcard-sun-btn { display: none !important; }
 #divHomePnl:not(.dash-compact-groups) .gcard .cc-sunb { display: none; }
-.gc-link { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+.gc-link { width: 13px; height: 13px; margin: -2px 5px -2px 0; vertical-align: -2px; }
 .groupctl-name .cc-sunb { position: static; width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; filter: none; }
 .groupctl-name .cc-sunb svg { width: 14px; height: 14px; }
 .groupctl-name .cc-sunb[data-on="true"] { display: inline-grid; }
