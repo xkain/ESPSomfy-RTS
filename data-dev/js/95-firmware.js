@@ -839,9 +839,7 @@ class Firmware {
     }
 
     // Steps: 1 = download from Pages, 2 = send to /updateFirmware, 3 = reboot then language packs.
-    // Removing genmod-task turns the full-screen mobile window into a bottom sheet.
     renderGitInstallProgress(div, verName) {
-        div.classList.remove('genmod-task');
         if (div.getAttribute('data-mode') !== 'dev') div.removeAttribute('data-mode');
         const step = (n, k, d) => `<div class="genmod-step git-istep" data-istep="${n}">
             <div class="genmod-step-rail"><span class="genmod-step-num">${n}</span><span class="genmod-step-line"></span></div>

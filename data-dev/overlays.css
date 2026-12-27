@@ -2171,22 +2171,21 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     .genmod-head .genmod-close { display: none; }
 }
 
-/* Mobile: the .message-content bottom sheet already does most of the work
-   (slideUp, 90vh, top corners, handle); only the differences are written here. */
+/* Mobile: every genmod- window is a full-screen page. The task windows (genmod-task) keep their
+   description and state band; the others fit the header on one line. */
 @media (max-width: 767px) {
     .genmod-overlay::before { inset: 0; }
     .message-content.genmod-window {
         margin: 0;
-        align-self: flex-end;
-        width: 100%;
-        max-height: 90vh;
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(0, 1fr);
-        border-radius: var(--r-5) var(--r-5) 0 0;
+        border-radius: 0;
+        box-shadow: none;
+        /* .message-content starts at translateY(100%) and rises through the animation: without
+           it, the offset must be cancelled too, or the window stays below the screen. */
+        animation: none;
+        transform: none;
     }
-    .genmod-side { gap: 8px 12px; padding: 14px 16px; }
-    .genmod-overlay:not(.genmod-task) .genmod-side.hero-skin { border-top: 2px solid color-mix(in srgb, var(--g), #ffffff 40%); }
-    :root[data-theme="dark"] .genmod-overlay:not(.genmod-task) .genmod-side.hero-skin { border-top-color: color-mix(in srgb, var(--g), #ffffff 25%); }
+    .genmod-main { border-radius: 0; }
+    .genmod-side { gap: 8px 12px; padding: 14px 16px; border-radius: 0; }
     .genmod-side-icon { width: 40px; height: 40px; padding: 9px; box-shadow: 0 0 0 3px var(--hero-ring); }
     /* Badge, title and close on one row, description below. order: the close button
        follows the description in the DOM and would fall under it. */
@@ -2199,11 +2198,10 @@ html:not([data-show-movement="off"]) .somfyGroupCtl[data-moving="true"]::after {
     .genmod-side:has(.pair-mode-menu) { grid-template-columns: auto minmax(0, 1fr) auto auto; overflow: visible; z-index: 2; }
     .genmod-side .pair-mode-menu { grid-column: 3; order: 0; }
     .genmod-side:has(.pair-mode-menu) > .genmod-close { grid-column: 4; }
-    /* Schedule badge on the right of the state band (row 3), with margins to be
-       centred like it. */
-    .genmod-side:has(> .overlayHeader-state) > .genmod-state,
-    .genmod-side > .overlayHeader-state { grid-row: 3; }
-    .genmod-side > .overlayHeader-state { grid-column: 3; justify-self: end; z-index: 1; margin: 2px 0 -14px; }
+    .genmod-overlay:not(.genmod-task) .genmod-side { display: flex; flex-direction: row; padding: 10px 16px; }
+    .genmod-overlay:not(.genmod-task) :is(.genmod-side-desc, .genmod-state) { display: none; }
+    .genmod-overlay:not(.genmod-task) .genmod-side-title { flex: 1; min-width: 0; }
+    .genmod-overlay:not(.genmod-task) .genmod-side > .genmod-close { order: 3; }
     .genmod-state { gap: 8px; margin: 2px -16px -14px; padding: 8px 16px; }
     .genmod-state-val { font-size: var(--fs-4); }
     .genmod-head { display: none; }
@@ -2377,23 +2375,8 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
     .genmod-state:has(.genmod-seg) .genmod-state-note { flex-basis: 100%; }
     .genmod-seg { align-self: auto; }
 }
-/* Mobile: full screen, no sheet, handle or slide-up. */
 @media (max-width: 767px) {
-    .genmod-task .message-content.genmod-window {
-        align-self: stretch;
-        height: 100%;
-        max-height: none;
-        border-radius: 0;
-        /* The mobile sheet starts at translateY(100%) and rises through the animation: without
-           it, the offset must be cancelled too, or the window stays below the screen. */
-        animation: none;
-        transform: none;
-        box-shadow: none;
-    }
-    .genmod-task .genmod-side { border-radius: 0; padding-top: 14px; }
     .genmod-task .genmod-backup { flex: none; }
-    /* Compact footer: buttons side by side, and no rounded bottom corners on full screen. */
-    .genmod-task .genmod-main { border-radius: 0; }
     .genmod-task button.genmod-backup { padding: 8px 12px; }
     /* GitHub: the channel moves into the ⋮ menu of the title block. */
     #divGitInstall .genmod-state:has(.genmod-seg) { display: none; }
@@ -2479,8 +2462,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 }
 @media (max-width: 767px) {
     #divLedOverlay .genmod-side-icon { display: block; }
-    #divLedOverlay :is(.genmod-state, #btnLedTest) { grid-row: 3; }
-    #divLedOverlay #btnLedTest { grid-column: 3; justify-self: end; align-self: center; z-index: 1; margin: 2px 0 -14px; min-height: 0; height: 30px; padding: 0 10px; gap: 6px; font-size: var(--fs-1); }
+    #divLedOverlay #btnLedTest { min-height: 40px; padding: 0 12px; gap: 6px; font-size: var(--fs-1); }
     #divLedOverlay #btnLedTest svg { width: 14px; height: 14px; }
 }
 .lang-catalog-code {
@@ -3087,7 +3069,7 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
         border-top: 1px solid var(--color-border);
         width: 100%;
         max-width: 100%;
-        max-height: 90vh;
+        max-height: 90%;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         border-radius: 24px 24px 0 0;

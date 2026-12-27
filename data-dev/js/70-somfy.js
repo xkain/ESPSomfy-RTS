@@ -4451,14 +4451,12 @@ class Somfy {
     openCardSheet(kind, id, tab) {
         const host = get('divHomePnl');
         if (!host) return;
-                let ov = host.querySelector('.side-panel-overlay:not([data-closing])');
+        let ov = host.querySelector('.side-panel-overlay:not([data-closing])');
         if (!ov) {
             ov = document.createElement('div');
             ov.className = 'side-panel-overlay';
             ov.onclick = (e) => { if (e.target === ov || e.target.closest('[data-close]')) this.closeCardSheet(); };
             host.appendChild(ov);
-            void ov.offsetHeight;
-            ov.classList.add('open');
         }
         if (!this._cardSheetKey) {
             this._cardSheetKey = (e) => { if (e.key === 'Escape') this.closeCardSheet(); };
@@ -4467,6 +4465,9 @@ class Somfy {
         coverCtl._my = null;
         this._cardSheet = { kind: kind, id: parseInt(id, 10), tab: tab || 0 };
         this.renderCardSheet();
+        if (!this._cardSheet) return;
+        void ov.offsetHeight;
+        ov.classList.add('open');
     }
     closeCardSheet() {
         this._cardSheet = null;
@@ -4668,7 +4669,7 @@ class Somfy {
         const rows = [row(tr('NAME_AND_ROOM'), this.sheetRoomName(shade), edit(0))];
         if (typeof shade.lastSentAgo === 'number') {
             if (typeof shade._sentAt !== 'number') shade._sentAt = shade.lastSentAgo >= 0 ? Date.now() - shade.lastSentAgo * 1000 : 0;
-            rows.push(row(tr('SHADE_ACT_SENT'), shade._sentAt ? `${escHtml(this.sentCommandLabel(shade, shade.lastSentCmd))} · <span class="card-ago" data-at="${shade._sentAt}">${this.cardAgoText(shade._sentAt)}</span>` : tr('SHADE_ACT_NEVER')));
+            rows.push(row(tr('SHADE_ACT_SENT'), shade._sentAt ? `<span class="sheet-cmd">${escHtml(this.sentCommandLabel(shade, shade.lastSentCmd))}</span><span class="card-ago" data-at="${shade._sentAt}">${this.cardAgoText(shade._sentAt)}</span>` : tr('SHADE_ACT_NEVER')));
         }
         if (this.shadeTypeSupportsMy(type)) rows.push(row(tr('SETMYPOS_TITLE'), escHtml(this.myBadgeText(shade).replace(/^ · My /, '')) || tr('CARD_MY_NONE'), 'somfy.cardSheetTab(1);'));
         const remotes = (shade.linkedRemotes || []).map((r, i) => {
