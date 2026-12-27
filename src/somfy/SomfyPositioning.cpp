@@ -45,6 +45,9 @@ static float travelFrac(float pos, bool slots) { return slots && pos > 98.0f ? m
 
 void SomfyShade::checkMovement() {
   if(this->txHold) return;
+  // Read before the move's end clears it: only a move the board started to a position (with
+  // settingPos) leaves a tilt for the steps to finish.
+  const bool settingPosAtStart = this->settingPos;
   // Tilt by steps: once the motor is at rest, the waiting tilt goes to the radio queue, so it keeps
   // the gap to other devices and a Stop can still cancel it.
   if(this->tiltStepBusy && (int32_t)(millis() - this->tiltStepBusyUntil) >= 0) this->tiltStepBusy = false;
@@ -379,9 +382,9 @@ void SomfyShade::checkMovement() {
     if(this->currentPos == 0.0f || this->currentPos == 100.0f) {
       // Signed: moveStart may have been set by another task after curTime was taken.
       const int32_t moved = max((int32_t)0, (int32_t)(curTime - this->moveStart));
-      this->stepTiltAfter(TILT_STEP_END_PAUSE_MS + (uint32_t)moved * TILT_STEP_END_SHARE / 100);
+      this->stepTiltAfter(TILT_STEP_END_PAUSE_MS + (uint32_t)moved * TILT_STEP_END_SHARE / 100, settingPosAtStart);
     }
-    else this->stepTiltAfter(TILT_STEP_PAUSE_MS);
+    else this->stepTiltAfter(TILT_STEP_PAUSE_MS, settingPosAtStart);
   }
   if(this->settingMyPos && this->isAtTarget() && this->tiltStepPending < 0.0f && !this->tiltStepBusy) {
     delay(200);
@@ -618,9 +621,9 @@ void SomfyShade::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSiz
   // External entry point; SomfyRemote::sendCommand is the internal one.
   if(this->bitLength == 0) this->bitLength = somfy.transceiver.config.type;
   if(this->hasTiltSteps()) {
-    // Any command replaces a tilt waiting for the motor. A My (Stop) then must not transmit if the
-    // motor is at rest or about to be: it would send it to its favorite position.
-    const bool waiting = this->tiltStepPending >= 0.0f || this->tiltStepBusy;
+    // Any command replaces a tilt waiting for the motor. A My (Stop) with a tilt waiting and the
+    // motor at rest then must not transmit: it would send it to its favorite position.
+    const bool waiting = this->tiltStepPending >= 0.0f;
     this->clearTiltStepPending();
     if(cmd == somfy_commands::My && waiting && this->isIdle()) {
       this->p_target(this->currentPos);
@@ -793,12 +796,16 @@ uint32_t SomfyShade::tiltStepMs() {
   return max((uint32_t)this->stepSize, this->tiltSteps > 0 ? this->tiltTimeDown / this->tiltSteps : (uint32_t)0);
 }
 // A lift move just ended on a step shade: the motor needs a moment to come to rest before it can
-// take steps. A tilt still to do waits for it; checkMovement() then hands it to the radio queue.
-void SomfyShade::stepTiltAfter(uint32_t pause) {
+// take steps. If the board started the move to a position (ownMove), a tilt still to do waits for
+// it; checkMovement() then hands it to the radio queue. Any other move only sets the wait, and the
+// tilt target stays: after a My to a favorite or a remote command the motor turns the slats by
+// itself, and steps that also moved the lift have already been sent.
+void SomfyShade::stepTiltAfter(uint32_t pause, bool ownMove) {
   // Never shortens a wait already running (steps that also moved the lift end here too).
   const uint32_t until = millis() + pause;
   if(!this->tiltStepBusy || (int32_t)(until - this->tiltStepBusyUntil) > 0) this->tiltStepBusyUntil = until;
   this->tiltStepBusy = true;
+  if(!ownMove) return;
   if(this->tiltStepPending < 0.0f && fabsf(this->tiltTarget - this->currentTiltPos) > 0.0001f) this->tiltStepPending = this->tiltTarget;
   this->settingTiltPos = false;
   this->p_tiltTarget(this->currentTiltPos);

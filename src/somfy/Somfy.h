@@ -256,7 +256,7 @@ class SomfyShade : public SomfyRemote {
     // The lift move in progress comes from steps (more steps than the slats take), not from a lift
     // command: a step frame then adds to it instead of stopping it.
     bool stepMove = false;
-    void stepTiltAfter(uint32_t pause);
+    void stepTiltAfter(uint32_t pause, bool ownMove);
     void stepToTiltTarget(float target);
     uint32_t tiltStepMs();
   public:

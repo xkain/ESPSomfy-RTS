@@ -162,7 +162,9 @@ bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
       left -= idle;
       // Straight into the position (a few steps, well under 1 %), not as a lift move: a move up
       // would make checkMovement() call p_direction(-1), which clears the extra steps still left.
-      if(this->stepSize > 0 && this->upTime > 0)
+      // At the bottom the position stays at 100, so that the blind still reads as closed: the next
+      // move down runs to the end stop anyway.
+      if(this->stepSize > 0 && this->upTime > 0 && this->currentPos < 100.0f)
         this->p_currentPos(max(0.0f, this->currentPos - (float)idle * (float)this->stepSize * 100.0f / (float)this->usefulUpTime()));
     }
     const float end = dir > 0 ? 100.0f : 0.0f;
@@ -172,7 +174,13 @@ bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
     if(tilt != end && left > 0.0f) {
       const float need = fabsf(end - tilt) / perStep;
       if(left <= need) { tilt += dir * left * perStep; left = 0.0f; }
-      else { tilt = end; left -= need; }
+      else {
+        tilt = end;
+        left -= need;
+        // The step beyond open that stepToTiltTarget() adds as a margin, plus up to half a step of
+        // rounding: at the bottom they don't take the position off 100 either.
+        if(dir < 0 && pos >= 100.0f) left = max(0.0f, left - 1.5f);
+      }
     }
     this->p_target(pos);
     this->p_tiltTarget(min(100.0f, max(0.0f, tilt)));
