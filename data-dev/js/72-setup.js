@@ -874,11 +874,10 @@ class ShadeSetup {
         if (!a || !box || box.style.display) return;
         const sh = this.editShade && this.editShade.shadeId === a.shadeId ? this.editShade : { shadeId: a.shadeId, shadeType: a.shadeType };
         const cmd = somfy.sentCommandLabel(sh, a.sentCmd);
-        get('valShadeSent').textContent = a.sentAt ? `${this.agoText(a.sentAt)} · ${cmd}` : tr('SHADE_ACT_NEVER');
-        get('dotShadeSent').classList.toggle('ok', !!a.sentAt);
+        const val = (at, pill) => at ? `${pill ? `<span class="ed-pill">${escHtml(pill)}</span>` : ''}<span class="ed-ago">${this.agoText(at)}</span>` : tr('SHADE_ACT_NEVER');
+        get('valShadeSent').innerHTML = val(a.sentAt, cmd);
         get('rowShadeHeard').style.display = a.remotes.length ? '' : 'none';
-        get('valShadeHeard').textContent = a.heardAt ? `${this.agoText(a.heardAt)}${typeof a.heardRssi === 'number' && a.heardRssi > -128 ? ` · ${a.heardRssi} dBm` : ''}` : tr('SHADE_ACT_NEVER');
-        get('dotShadeHeard').classList.toggle('ok', !!a.heardAt);
+        get('valShadeHeard').innerHTML = val(a.heardAt, typeof a.heardRssi === 'number' && a.heardRssi > -128 ? `${a.heardRssi} dBm` : '');
     }
     onRemoteHeard(frame) {
         const sh = this.editShade, addr = Number(frame.address);

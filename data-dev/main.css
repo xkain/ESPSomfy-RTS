@@ -6423,6 +6423,10 @@ body.dash-house-off .mobile-house { display: none !important; }
 #divHomePnl .sheet-sig.sig-medium { color: var(--color-signal-medium); }
 #divHomePnl .sheet-sig.sig-bad { color: var(--color-signal-bad); }
 #divHomePnl .sheet-sig.sig-unknown { color: var(--text-3); }
+#divHomePnl .sheet-cmd { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: .9em; font-weight: 700; white-space: nowrap; }
+#divHomePnl .sheet-state-row:has(.sheet-cmd) > span { flex-shrink: 9999; min-width: 9.2em; }
+#divHomePnl .sheet-state-row b:has(.sheet-cmd) { flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
+#divHomePnl .sheet-state-row .card-ago { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { #divHomePnl .cover-dir g { animation: none; } }
 #divHomePnl .card-sheet-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 #divHomePnl .card-sheet-hero > .dcard-art { width: 140px; height: 140px; }
@@ -6491,8 +6495,11 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-ro > span { color: var(--text-3); }
 .ed-ro > b { display: inline-flex; align-items: center; gap: 8px; text-align: right; color: var(--text); }
 .ed-ro > b.is-ok { color: var(--ok); }
-.ed-dot { flex: none; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--text-3); }
-.ed-dot.ok { background: var(--ok); }
+#divShadeActivity .ed-ro { align-items: center; }
+#divShadeActivity .ed-ro > span { flex-shrink: 9999; min-width: 9.2em; }
+#divShadeActivity .ed-ro > b { flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
+.ed-pill { flex: none; padding: 2px 9px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .9em; white-space: nowrap; }
+.ed-ago { white-space: nowrap; }
 .ed-slider-ends { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-2); color: var(--text-3); }
 /* Settings tab: commissioning steps, travel time, favourite position. */
 .ed-steps { display: flex; flex-direction: column; }

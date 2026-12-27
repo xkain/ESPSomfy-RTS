@@ -4668,7 +4668,7 @@ class Somfy {
         const rows = [row(tr('NAME_AND_ROOM'), this.sheetRoomName(shade), edit(0))];
         if (typeof shade.lastSentAgo === 'number') {
             if (typeof shade._sentAt !== 'number') shade._sentAt = shade.lastSentAgo >= 0 ? Date.now() - shade.lastSentAgo * 1000 : 0;
-            rows.push(row(tr('SHADE_ACT_SENT'), shade._sentAt ? `${escHtml(this.sentCommandLabel(shade, shade.lastSentCmd))} · <span class="card-ago" data-at="${shade._sentAt}">${this.cardAgoText(shade._sentAt)}</span>` : tr('SHADE_ACT_NEVER')));
+            rows.push(row(tr('SHADE_ACT_SENT'), shade._sentAt ? `<span class="sheet-cmd">${escHtml(this.sentCommandLabel(shade, shade.lastSentCmd))}</span><span class="card-ago" data-at="${shade._sentAt}">${this.cardAgoText(shade._sentAt)}</span>` : tr('SHADE_ACT_NEVER')));
         }
         if (this.shadeTypeSupportsMy(type)) rows.push(row(tr('SETMYPOS_TITLE'), escHtml(this.myBadgeText(shade).replace(/^ · My /, '')) || tr('CARD_MY_NONE'), 'somfy.cardSheetTab(1);'));
         const remotes = (shade.linkedRemotes || []).map((r, i) => {
