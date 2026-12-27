@@ -141,6 +141,16 @@ bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
     // Tilt by steps: counted in steps, not in ms. A step down turns the slats by 100/tiltSteps, a
     // step up by tiltTimeDown/tiltTimeUp of that; the steps beyond the end of the tilt go to the
     // lift, with stepSize.
+    if(this->direction != 0 && !this->stepMove) {
+      // A step frame during a lift move, from a remote, the board or a group: the motor stops where
+      // it is and the slats don't turn (seen on Somfy J4 RTS), so it only stops the estimate.
+      this->p_target(this->currentPos);
+      this->p_tiltTarget(this->currentTiltPos);
+      return true;
+    }
+    // While the motor still runs from earlier steps, new steps add to where those take it, or two
+    // quick frames would lose part of the first one.
+    const bool stepping = this->direction != 0 || this->tiltDirection != 0;
     float left = steps == 0 ? 1.0f : (float)steps;
     if(dir < 0 && this->tiltExtraLeft > 0) {
       // After a lift move down, the first steps up don't turn the slats yet, but they do lift the
@@ -157,17 +167,19 @@ bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
     }
     const float end = dir > 0 ? 100.0f : 0.0f;
     const float perStep = 100.0f / this->tiltSteps * (dir > 0 ? 1.0f : (float)this->tiltTimeDown / (float)this->tiltTimeUp);
-    float tilt = this->currentTiltPos;
+    float tilt = stepping ? this->tiltTarget : this->currentTiltPos;
+    const float pos = stepping ? this->target : this->currentPos;
     if(tilt != end && left > 0.0f) {
       const float need = fabsf(end - tilt) / perStep;
       if(left <= need) { tilt += dir * left * perStep; left = 0.0f; }
       else { tilt = end; left -= need; }
     }
-    this->p_target(this->currentPos);
+    this->p_target(pos);
     this->p_tiltTarget(min(100.0f, max(0.0f, tilt)));
     const uint32_t liftTime = dir > 0 ? this->usefulDownTime() : this->usefulUpTime();
     if(left > 0.0f && this->stepSize > 0 && (dir > 0 ? this->downTime : this->upTime) > 0)
-      this->p_target(min(100.0f, max(0.0f, this->currentPos + dir * left * (float)this->stepSize * 100.0f / (float)liftTime)));
+      this->p_target(min(100.0f, max(0.0f, pos + dir * left * (float)this->stepSize * 100.0f / (float)liftTime)));
+    this->stepMove = this->target != this->currentPos;
     return true;
   }
   if(this->stepSize == 0) return false;
@@ -231,6 +243,8 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
   }
   else if(this->isIdle()) this->settingPos = this->settingTiltPos = false;
   somfy_commands cmd = this->transformCommand(frame.cmd);
+  // Any other command takes over the lift: a step frame during its move is a stop again.
+  if(cmd != somfy_commands::StepUp && cmd != somfy_commands::StepDown && cmd != somfy_commands::Sensor) this->stepMove = false;
   // At this point we are not processing the combo buttons
   // will need to see what the shade does when you press both.
   switch(cmd) {
@@ -517,6 +531,7 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat, uint
   this->startPos = this->currentPos;
   this->startTiltPos = this->currentTiltPos;
   if(this->isIdle()) this->settingPos = this->settingTiltPos = false;
+  if(cmd != somfy_commands::StepUp && cmd != somfy_commands::StepDown) this->stepMove = false;
   switch(cmd) {
     case somfy_commands::Up:
       if(this->tiltType == tilt_types::tiltmotor) {

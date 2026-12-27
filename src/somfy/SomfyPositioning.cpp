@@ -115,6 +115,7 @@ void SomfyShade::checkMovement() {
   int8_t currDir = this->direction;
   int8_t currTiltDir = this->tiltDirection;
   this->p_direction(this->currentPos == this->target ? 0 : this->currentPos > this->target ? -1 : 1);
+  if(this->direction == 0) this->stepMove = false;
   bool tilt_first = this->tiltType == tilt_types::integrated &&
     ((this->direction == -1 && this->tiltFirstOnOpen && this->currentTiltPos != 0.0f) ||
      (this->direction == 1 && this->tiltFirstOnClose && this->currentTiltPos != 100.0f));
