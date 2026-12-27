@@ -136,6 +136,7 @@ void SomfyShade::processWaitingFrame() {
 // Targets of a step command. An integrated motor uses the steps on the tilt first, then on the lift.
 // Returns false when there is nothing to move or no time configured.
 bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
+  this->settingPos = this->settingTiltPos = false;
   if(this->stepSize == 0) return false;
   const float ms = (float)this->stepSize * (steps == 0 ? 1 : steps);
   const float end = dir > 0 ? 100.0f : 0.0f;
