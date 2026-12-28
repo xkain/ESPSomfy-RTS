@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Geen samendrukken in deze richting",
     "SETUP_MARK_SET": "Markering gezet op {t} — {what}",
     "SETUP_MID_Q": "Fijnafstelling: verandert de snelheid onderweg?",
-    "SETUP_MID_EXPLAIN": "Een doek die op een as wordt opgerold, beweegt niet met constante snelheid: de rol wordt dikker tijdens het oprollen, dus het apparaat gaat sneller als het bijna {open} is. Stopt een opdracht van 50 % het niet halverwege, time dan het halverwegepunt in elke richting.",
+    "SETUP_MID_EXPLAIN": "Een rolluik, een doek of de optrekbanden van een lamellenjaloezie worden op een as gerold: de rol wordt dikker, dus het apparaat gaat sneller als het bijna {open} is. Stopt een opdracht van 50 % het niet halverwege, time dan het halverwegepunt in elke richting.",
     "SETUP_MID_LATER": "Optioneel: je kunt er altijd op terugkomen via de apparaatpagina, regel Looptijd.",
     "SETUP_MID_CUR": "Halverwegepunt ingesteld: {up} / {down}",
     "SETUP_MID_YES": "Ja, meten",

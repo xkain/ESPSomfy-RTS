@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Nessun compattamento in questo senso",
     "SETUP_MARK_SET": "Riferimento posto a {t} — {what}",
     "SETUP_MID_Q": "Regolazione fine: la sua velocità cambia durante la corsa?",
-    "SETUP_MID_EXPLAIN": "Un telo che si avvolge su un rullo non avanza a velocità costante: il rotolo si ingrossa avvolgendosi, quindi il dispositivo va più veloce quando è quasi {open}. Se un comando al 50 % non lo ferma a metà corsa, cronometra il passaggio a metà corsa in ciascun senso.",
+    "SETUP_MID_EXPLAIN": "Un telo, una tapparella o i nastri di una veneziana si avvolgono su un rullo: il rotolo si ingrossa, quindi il dispositivo va più veloce quando è quasi {open}. Se un comando al 50 % non lo ferma a metà corsa, cronometra il passaggio a metà corsa in ciascun senso.",
     "SETUP_MID_LATER": "Facoltativo: potrai tornarci in qualsiasi momento dalla pagina del dispositivo, riga Tempo di corsa.",
     "SETUP_MID_CUR": "Metà corsa impostata: {up} / {down}",
     "SETUP_MID_YES": "Sì, misurala",

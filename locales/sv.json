@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Ingen hoppackning i den här riktningen",
     "SETUP_MARK_SET": "Markering satt vid {t} — {what}",
     "SETUP_MID_Q": "Finjustering: ändras hastigheten under vägen?",
-    "SETUP_MID_EXPLAIN": "En väv som rullas upp på ett rör rör sig inte med konstant hastighet: rullen blir tjockare när den rullas upp, så enheten går fortare när den är nästan {open}. Om ett kommando på 50 % inte stoppar den halvvägs, ta tid på halvvägspunkten i varje riktning.",
+    "SETUP_MID_EXPLAIN": "En jalusi, en väv eller banden i en persienn rullas upp på ett rör: rullen blir tjockare, så enheten går fortare när den är nästan {open}. Om ett kommando på 50 % inte stoppar den halvvägs, ta tid på halvvägspunkten i varje riktning.",
     "SETUP_MID_LATER": "Valfritt: du kan återkomma till det när som helst från enhetens sida, raden Gångtid.",
     "SETUP_MID_CUR": "Halvvägspunkt inställd: {up} / {down}",
     "SETUP_MID_YES": "Ja, mät den",

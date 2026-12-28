@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Sem compactação neste sentido",
     "SETUP_MARK_SET": "Marca colocada a {t} — {what}",
     "SETUP_MID_Q": "Ajuste fino: a velocidade muda pelo caminho?",
-    "SETUP_MID_EXPLAIN": "Um avental que se enrola num eixo não avança a velocidade constante: o rolo engrossa ao enrolar, por isso o equipamento anda mais depressa quando está quase {open}. Se um comando a 50 % não o para a meio do curso, cronometre a passagem a meio do curso em cada sentido.",
+    "SETUP_MID_EXPLAIN": "Uma persiana, uma tela ou as fitas de um estore de lâminas enrolam-se num eixo: o rolo engrossa, por isso o equipamento anda mais depressa quando está quase {open}. Se um comando a 50 % não o para a meio do curso, cronometre a passagem a meio do curso em cada sentido.",
     "SETUP_MID_LATER": "Opcional: pode voltar a isto a qualquer momento a partir da ficha do equipamento, linha Tempo de curso.",
     "SETUP_MID_CUR": "Meio do curso definido: {up} / {down}",
     "SETUP_MID_YES": "Sim, medir",

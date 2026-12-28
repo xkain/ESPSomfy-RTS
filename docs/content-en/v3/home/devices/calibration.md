@@ -1,5 +1,5 @@
 ---
-fr_source: 7578021c5f52
+fr_source: 13724f022791
 ---
 
 # Travel time and slats
@@ -44,7 +44,7 @@ real movement -- measurement ignored, try again.*
 If you **already know the times**, `I already know the times`, from the introduction, opens the
 entry: from **0.5 to 180 seconds** per direction. Under the two times, two fine settings are set
 with `Yes` / `No`: **Slat packing** (Shutter type) and **Variable speed** (Shutter, Roller shade,
-Awning). On `Yes`, their fields appear; they are described below. `Confirm` saves.
+Awning, Blind). On `Yes`, their fields appear; they are described below. `Confirm` saves.
 
 ![Travel time: entering the times, with slat packing and variable speed](v3/img/calibration-course-5){ .on-glb }
 
@@ -113,13 +113,13 @@ goes back to 0, the button disappears.
 
 ### Variable speed { #variable-speed }
 
-An apron that winds onto a tube does not move at a constant speed: the motor turns at a fixed
-speed, but **the bigger the roll, the faster the device moves**. It therefore goes down fast at
-first and slows down as it nears the bottom; on the way up, it starts slowly and speeds up. With a
+An apron, a fabric or the lift tapes of a slatted blind wind onto a tube and do not move at a
+constant speed: the motor turns at a fixed speed, but **the bigger the roll, the faster the device
+moves**. It therefore goes down fast at first and slows down as it nears the bottom; on the way up, it starts slowly and speeds up. With a
 speed assumed constant, a 50 % target stops it too low.
 
-For a **Shutter**, a **Roller shade** or an **Awning**, the wizard asks one last, **optional**
-question: **Fine tuning: does its speed change along the way?**
+For a **Shutter**, a **Roller shade**, an **Awning** or a **Blind**, the wizard asks one
+last, **optional** question: **Fine tuning: does its speed change along the way?**
 
 ![Variable speed: the question](v3/img/calibration-vitesse-1){ .on-glb }
 

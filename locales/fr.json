@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Pas de tassement dans ce sens",
     "SETUP_MARK_SET": "Repère posé à {t} — {what}",
     "SETUP_MID_Q": "Réglage fin : sa vitesse change-t-elle en cours de route ?",
-    "SETUP_MID_EXPLAIN": "Un tablier qui s’enroule sur un axe n’avance pas à vitesse constante : le rouleau grossit en s’enroulant, l’équipement va donc plus vite quand il est presque {open}. Si une consigne à 50 % ne l’arrête pas à mi-course, chronométrez le passage à mi-course dans chaque sens.",
+    "SETUP_MID_EXPLAIN": "Un tablier, une toile ou les rubans d’un store à lames s’enroulent sur un axe : le rouleau grossit, l’équipement va donc plus vite quand il est presque {open}. Si une consigne à 50 % ne l’arrête pas à mi-course, chronométrez le passage à mi-course dans chaque sens.",
     "SETUP_MID_LATER": "Facultatif : vous pourrez y revenir à tout moment depuis la fiche de l’équipement, ligne Temps de course.",
     "SETUP_MID_CUR": "Mi-course réglée : {up} / {down}",
     "SETUP_MID_YES": "Oui, la mesurer",

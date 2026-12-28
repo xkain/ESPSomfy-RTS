@@ -42,8 +42,8 @@ courte pour un mouvement réel -- mesure ignorée, recommencez.*
 Si vous **connaissez déjà les temps**, `Je connais déjà les temps`, dès l'introduction, ouvre la
 saisie : de **0,5 à 180 secondes** par sens. Sous les deux temps, deux réglages fins se règlent
 par `Oui` / `Non` : **Tassement des lames** (type Volet) et **Vitesse variable** (Volet, Store
-enrouleur, Store banne). Sur `Oui`, leurs champs apparaissent ; ils sont décrits ci-dessous.
-`Valider` enregistre.
+enrouleur, Store banne, Store vénitien). Sur `Oui`, leurs champs apparaissent ; ils sont décrits
+ci-dessous. `Valider` enregistre.
 
 ![Temps de course : la saisie des temps, avec tassement et vitesse variable](v3/img/calibration-course-5){ .on-glb }
 
@@ -111,13 +111,14 @@ manque ou revient à 0, le bouton disparaît.
 
 ### La vitesse variable { #variable-speed }
 
-Un tablier qui s'enroule sur un axe n'avance pas à vitesse constante : le moteur tourne à vitesse
-fixe, mais **plus le rouleau est gros, plus l'équipement va vite**. Il descend donc vite au départ
-et ralentit en approchant du bas ; à la montée, il démarre lentement et accélère. Avec une vitesse
+Un tablier, une toile ou les rubans d'un store à lames s'enroulent sur un axe et n'avancent pas à
+vitesse constante : le moteur tourne à vitesse fixe, mais **plus le rouleau est gros, plus
+l'équipement va vite**. Il descend donc vite au départ et ralentit en approchant du bas ; à la montée, il démarre lentement et accélère. Avec une vitesse
 supposée constante, une consigne à 50 % l'arrête trop bas.
 
-Pour un **Volet**, un **Store enrouleur** ou un **Store banne**, l'assistant pose une dernière
-question, **facultative** : **Réglage fin : sa vitesse change-t-elle en cours de route ?**
+Pour un **Volet**, un **Store enrouleur**, un **Store banne** ou un **Store vénitien**, l'assistant
+pose une dernière question, **facultative** : **Réglage fin : sa vitesse change-t-elle en cours de
+route ?**
 
 ![Vitesse variable : la question](v3/img/calibration-vitesse-1){ .on-glb }
 

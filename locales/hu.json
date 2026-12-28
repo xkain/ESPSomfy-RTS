@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Ebben az irányban nincs tömörülés",
     "SETUP_MARK_SET": "Jelölő elhelyezve: {t} — {what}",
     "SETUP_MID_Q": "Finomhangolás: változik a sebessége menet közben?",
-    "SETUP_MID_EXPLAIN": "Egy tengelyre tekeredő lap nem állandó sebességgel halad: a tekercs tekeredés közben vastagodik, így az eszköz gyorsabban mozog, amikor már majdnem {open} van. Ha egy 50 %-os parancs nem állítja meg félúton, mérd meg a félút elérését mindkét irányban.",
+    "SETUP_MID_EXPLAIN": "A redőnylap, a vászon vagy a reluxa emelőszalagjai tengelyre tekerednek: a tekercs vastagodik, így az eszköz gyorsabban mozog, amikor már majdnem {open} van. Ha egy 50 %-os parancs nem állítja meg félúton, mérd meg a félút elérését mindkét irányban.",
     "SETUP_MID_LATER": "Nem kötelező: bármikor visszatérhetsz rá az eszköz adatlapján, a Mozgási idő sorban.",
     "SETUP_MID_CUR": "Félút beállítva: {up} / {down}",
     "SETUP_MID_YES": "Igen, mérjük meg",

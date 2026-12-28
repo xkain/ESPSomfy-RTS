@@ -12,8 +12,9 @@ const SETUP_BIT = { pair: 1, dir: 2, cal: 4, tilt: 8, order: 16, opts: 32 };
 const SETUP_INIT = { pair: 'pret', unpair: 'pret', remote: 'listen', dir: 'test', cal: 'intro', tilt: 'tup', order: 'open', opts: 'q' };
 const TILT_STEPS_MAX = 127;
 const SETUP_MIN_MS = 500, SETUP_MAX_MS = 180000, SETUP_LISTEN_MS = 30000;
-// Rolled types (roller shade, awning, roller shutter): the only ones offering the mid-travel point.
-const SETUP_CURVE_TYPES = [0, 3, 4];
+// Types whose curtain or lift tapes wind onto a tube (roller shade, blind, awning, roller shutter):
+// the only ones offering the mid-travel point.
+const SETUP_CURVE_TYPES = [0, 1, 3, 4];
 // Slat compaction at the bottom end of travel: roller shutters only.
 const SETUP_SLACK_TYPES = [4];
 // Reaction time subtracted from the "It stopped" click when learning My.
@@ -1291,9 +1292,9 @@ class ShadeSetup {
         if (sub === 'dzup') this.go('dzdown');
         else this.afterDz();
     }
-    // ---------- Fine tuning: mid-travel point (variable speed of a rolled type) ----------
-    curveOk() { return SETUP_CURVE_TYPES.includes(this.s.shade.shadeType); }
-    // A slack already saved stays visible on any type: it must remain removable.
+    // ---------- Fine tuning: mid-travel point (variable speed) ----------
+    // A curve or slack already saved stays visible on any type: it must remain removable.
+    curveOk() { const sh = this.s.shade; return SETUP_CURVE_TYPES.includes(sh.shadeType) || !!(sh.upMidTime || sh.downMidTime); }
     slackOk() { const sh = this.s.shade; return SETUP_SLACK_TYPES.includes(sh.shadeType) || !!(sh.slackUp || sh.slackDown); }
     afterDz() { if (this.curveOk()) this.go('midq'); else this.finishCal(); }
     // Range where the mid-travel point makes sense, in ms from motor start: the useful travel.

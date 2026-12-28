@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Kein Zusammenschieben in dieser Richtung",
     "SETUP_MARK_SET": "Marke bei {t} gesetzt — {what}",
     "SETUP_MID_Q": "Feineinstellung: Ändert sich die Geschwindigkeit unterwegs?",
-    "SETUP_MID_EXPLAIN": "Ein Behang, der sich auf eine Welle wickelt, fährt nicht mit konstanter Geschwindigkeit: Die Rolle wird beim Aufwickeln dicker, das Gerät fährt also schneller, wenn es fast {open} ist. Hält ein Befehl auf 50 % es nicht auf halbem Weg an, stoppen Sie den Durchgang durch die Wegmitte in jeder Richtung.",
+    "SETUP_MID_EXPLAIN": "Ein Behang, ein Tuch oder die Aufzugsbänder einer Jalousie wickeln sich auf eine Welle: Die Rolle wird dicker, das Gerät fährt also schneller, wenn es fast {open} ist. Hält ein Befehl auf 50 % es nicht auf halbem Weg an, stoppen Sie den Durchgang durch die Wegmitte in jeder Richtung.",
     "SETUP_MID_LATER": "Optional: Sie können jederzeit über die Geräteseite, Zeile Laufzeit, darauf zurückkommen.",
     "SETUP_MID_CUR": "Wegmitte eingestellt: {up} / {down}",
     "SETUP_MID_YES": "Ja, messen",

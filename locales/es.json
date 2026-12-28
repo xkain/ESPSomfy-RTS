@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Sin juntado de lamas en este sentido",
     "SETUP_MARK_SET": "Marca puesta a {t} — {what}",
     "SETUP_MID_Q": "Ajuste fino: ¿cambia su velocidad durante el recorrido?",
-    "SETUP_MID_EXPLAIN": "Una persiana que se enrolla en un eje no avanza a velocidad constante: el rollo engorda al enrollarse, así que el dispositivo va más rápido cuando está casi {open}. Si una orden al 50 % no lo detiene a mitad de recorrido, cronometre el paso por la mitad en cada sentido.",
+    "SETUP_MID_EXPLAIN": "Una persiana, una lona o las cintas de un estor de lamas se enrollan en un eje: el rollo engorda, así que el dispositivo va más rápido cuando está casi {open}. Si una orden al 50 % no lo detiene a mitad de recorrido, cronometre el paso por la mitad en cada sentido.",
     "SETUP_MID_LATER": "Opcional: puede volver a ello en cualquier momento desde la ficha del dispositivo, línea Tiempo de recorrido.",
     "SETUP_MID_CUR": "Mitad de recorrido ajustada: {up} / {down}",
     "SETUP_MID_YES": "Sí, medirla",

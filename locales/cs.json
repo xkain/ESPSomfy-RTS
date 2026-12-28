@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "V tomto směru bez sesednutí",
     "SETUP_MARK_SET": "Značka v čase {t} — {what}",
     "SETUP_MID_Q": "Jemné doladění: mění se jeho rychlost během chodu?",
-    "SETUP_MID_EXPLAIN": "Pancíř navíjený na hřídel se nepohybuje stálou rychlostí: navíjením role roste, takže zařízení jede rychleji, když je téměř {open}. Pokud ho povel na 50 % nezastaví v polovině, změřte průjezd polovinou chodu v každém směru.",
+    "SETUP_MID_EXPLAIN": "Pancíř, látka nebo textilní pásky žaluzie se navíjejí na hřídel: role roste, takže zařízení jede rychleji, když je téměř {open}. Pokud ho povel na 50 % nezastaví v polovině, změřte průjezd polovinou chodu v každém směru.",
     "SETUP_MID_LATER": "Volitelné: kdykoli se k tomu můžete vrátit z karty zařízení, řádek Doba chodu.",
     "SETUP_MID_CUR": "Polovina chodu nastavena: {up} / {down}",
     "SETUP_MID_YES": "Ano, změřit",

@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Bu yönde sıkışma yok",
     "SETUP_MARK_SET": "İşaret konuldu: {t} — {what}",
     "SETUP_MID_Q": "İnce ayar: hızı yol boyunca değişiyor mu?",
-    "SETUP_MID_EXPLAIN": "Bir mile sarılan perde sabit hızla ilerlemez: rulo sarıldıkça kalınlaşır, bu yüzden cihaz neredeyse {open} olduğunda daha hızlı gider. yüzde 50 komutu onu yolun ortasında durdurmuyorsa, her iki yönde orta noktadan geçişi ölçün.",
+    "SETUP_MID_EXPLAIN": "Panjur, kumaş veya jaluzinin kaldırma şeritleri bir mile sarılır: rulo kalınlaşır, bu yüzden cihaz neredeyse {open} olduğunda daha hızlı gider. yüzde 50 komutu onu yolun ortasında durdurmuyorsa, her iki yönde orta noktadan geçişi ölçün.",
     "SETUP_MID_LATER": "İsteğe bağlı: buna istediğiniz an cihazın kartındaki Hareket süresi satırından dönebilirsiniz.",
     "SETUP_MID_CUR": "Orta nokta ayarlandı: {up} / {down}",
     "SETUP_MID_YES": "Evet, ölç",

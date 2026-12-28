@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Ingen sammenpakning i denne retning",
     "SETUP_MARK_SET": "Mærke sat ved {t} — {what}",
     "SETUP_MID_Q": "Finjustering: ændrer hastigheden sig undervejs?",
-    "SETUP_MID_EXPLAIN": "Et forhæng, der rulles op på en aksel, bevæger sig ikke med konstant hastighed: rullen vokser, mens den rulles op, så enheden kører hurtigere, når den er næsten {open}. Hvis en kommando på 50 % ikke stopper den halvvejs, så tag tid på halvvejspunktet i hver retning.",
+    "SETUP_MID_EXPLAIN": "Et rullegardin, en dug eller båndene i en persienne rulles op på en aksel: rullen vokser, så enheden kører hurtigere, når den er næsten {open}. Hvis en kommando på 50 % ikke stopper den halvvejs, så tag tid på halvvejspunktet i hver retning.",
     "SETUP_MID_LATER": "Valgfrit: du kan vende tilbage til det når som helst fra enhedens side, linjen Køretid.",
     "SETUP_MID_CUR": "Halvvejspunkt indstillet: {up} / {down}",
     "SETUP_MID_YES": "Ja, mål det",

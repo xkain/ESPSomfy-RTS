@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "No slat packing in this direction",
     "SETUP_MARK_SET": "Mark set at {t} — {what}",
     "SETUP_MID_Q": "Fine tuning: does its speed change along the way?",
-    "SETUP_MID_EXPLAIN": "A curtain that winds onto a tube does not move at a constant speed: the roll grows as it winds, so the device moves faster when it is nearly {open}. If a 50 % command does not stop it halfway, time the halfway point in each direction.",
+    "SETUP_MID_EXPLAIN": "A curtain, a fabric or the lift tapes of a slatted blind wind onto a tube: the roll grows, so the device moves faster when it is nearly {open}. If a 50 % command does not stop it halfway, time the halfway point in each direction.",
     "SETUP_MID_LATER": "Optional: you can come back to it at any time from the device page, Travel time line.",
     "SETUP_MID_CUR": "Halfway point set: {up} / {down}",
     "SETUP_MID_YES": "Yes, measure it",

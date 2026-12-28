@@ -643,7 +643,7 @@
     "SETUP_NO_DZ": "Brak dociskania w tym kierunku",
     "SETUP_MARK_SET": "Znacznik ustawiony na {t} — {what}",
     "SETUP_MID_Q": "Dokładne ustawienie: czy jego prędkość zmienia się w trakcie ruchu?",
-    "SETUP_MID_EXPLAIN": "Pancerz nawijany na wał nie porusza się ze stałą prędkością: nawijając się, rolka rośnie, więc urządzenie jedzie szybciej, gdy jest prawie {open}. Jeśli polecenie 50 % nie zatrzymuje go w połowie, zmierz czas dojścia do połowy w każdym kierunku.",
+    "SETUP_MID_EXPLAIN": "Pancerz, tkanina lub taśmy żaluzji nawijają się na wał: rolka rośnie, więc urządzenie jedzie szybciej, gdy jest prawie {open}. Jeśli polecenie 50 % nie zatrzymuje go w połowie, zmierz czas dojścia do połowy w każdym kierunku.",
     "SETUP_MID_LATER": "Opcjonalne: możesz do tego wrócić w każdej chwili na stronie urządzenia, w wierszu Czas przejazdu.",
     "SETUP_MID_CUR": "Połowa ustawiona: {up} / {down}",
     "SETUP_MID_YES": "Tak, zmierz",
