@@ -10,6 +10,7 @@
 // bit in setupSteps: quitting midway loses nothing.
 const SETUP_BIT = { pair: 1, dir: 2, cal: 4, tilt: 8, order: 16, opts: 32 };
 const SETUP_INIT = { pair: 'pret', unpair: 'pret', remote: 'listen', dir: 'test', cal: 'intro', tilt: 'tup', order: 'open', opts: 'q' };
+const TILT_STEPS_MAX = 127;
 const SETUP_MIN_MS = 500, SETUP_MAX_MS = 180000, SETUP_LISTEN_MS = 30000;
 // Rolled types (roller shade, awning, roller shutter): the only ones offering the mid-travel point.
 const SETUP_CURVE_TYPES = [0, 3, 4];
@@ -227,7 +228,7 @@ class ShadeSetup {
             const fam = this.familyOf(m.shadeType);
             const obj = { name: `${fam ? tr(fam.label) : m.name} ${(somfy.shades || []).filter(x => x.shadeType === m.shadeType).length + 1}`.slice(0, 20),
                           roomId: 0, remoteAddress: c.addr };
-            ['shadeType', 'bitLength', 'flipCommands', 'flipPosition', 'upTime', 'downTime', 'slackUp', 'slackDown', 'upMidTime', 'downMidTime', 'tiltType', 'tiltTimeUp', 'tiltTimeDown', 'tiltDeadTime',
+            ['shadeType', 'bitLength', 'flipCommands', 'flipPosition', 'upTime', 'downTime', 'slackUp', 'slackDown', 'upMidTime', 'downMidTime', 'tiltType', 'tiltTimeUp', 'tiltTimeDown', 'tiltDeadTime', 'tiltSteps', 'tiltExtraSteps',
              'tiltFirstOnOpen', 'tiltFirstOnClose', 'stepSize', 'sunSensor', 'repeats', 'ledFeedback', 'stateVocab', 'outputMode', 'pulseTime']
                 .forEach(k => { if (m[k] !== undefined) obj[k] = m[k]; });
             obj.proto = m.proto < 8 ? m.proto : c.proto;
@@ -537,13 +538,14 @@ class ShadeSetup {
     }
     // A single task outside the flow (device sheet, unpairing). The other setupSteps bits are kept
     // as is: the task only rewrites its own.
-    runTask(shadeId, taskId, onDone) {
+    runTask(shadeId, taskId, onDone, sub) {
         getJSONSync(`/shade?shadeId=${shadeId}`, (err, shade) => {
             if (err) return ui.serviceError(err);
             this.mountTask();
             // "Set the favourite position": the only My question of the Options task.
             this.startSetup(shade, false, taskId === 'my' ? 'opts' : taskId, onDone);
             if (taskId === 'my' && this.s) { this.s.myOnly = true; this.render(); }
+            if (sub && this.s) this.go(sub);
         });
     }
     startSetup(shade, hadRemote, only, onDone, all) {
@@ -555,7 +557,7 @@ class ShadeSetup {
             supportsMy: !somfy.noMyShadeTypes.includes(shade.shadeType), isDry: somfy.dryContactShadeTypes.includes(shade.shadeType),
             isToggle: somfy.toggleShadeTypes.includes(shade.shadeType) || somfy.dryContactShadeTypes.includes(shade.shadeType),
             byNotice: ['garage', 'gate', 'switch'].includes(famId), isRx: famId === 'switch',
-            tasks: this.tasksFor(shade).concat(['unpair', 'remote'].includes(only) ? [only] : []).map(id => ({ id, sub: SETUP_INIT[id], state: (steps & SETUP_BIT[id]) ? 'done' : null })),
+            tasks: this.tasksFor(shade).concat(['unpair', 'remote'].includes(only) ? [only] : []).map(id => ({ id, sub: this.initSub(id, shade), state: (steps & SETUP_BIT[id]) ? 'done' : null })),
             single: !!only, onDone,
             cur: 0, hist: {}, marks: {}, timer: null, t0: 0, sent: false, inter: null, err: '', flip: !!shade.flipCommands, dzManual: false,
             my: null, sun: null, myMode: null, myStep: null, myPos: 0, myEl: 0, myRaw: 0, myWarn: '', myTarget: 50,
@@ -631,7 +633,7 @@ class ShadeSetup {
     remeasure() {
         const s = this.s, cal = s.tasks[s.cur].id === 'cal';
         (cal ? ['up', 'down', 'dzup', 'dzdown'] : ['tup', 'tdown']).forEach(k => delete s.marks[k]);
-        this.go(cal ? 'up' : 'tup');
+        this.go(cal ? 'up' : this.initSub('tilt', s.shade));
     }
     orderSave() {
         const s = this.s, word = v => tr(v ? 'SETUP_S_SLATS_FIRST' : 'SETUP_S_TRAVEL_FIRST');
@@ -702,7 +704,7 @@ class ShadeSetup {
         s.hist[k] = [];
         if (this.w) this.w.justCreated = false;
         const T = s.tasks[k];
-        T.sub = SETUP_INIT[T.id];
+        T.sub = this.initSub(T.id, s.shade);
         // Going back in the wizard: a done task opens on its current settings.
         if (this.w && T.state === 'done' && (['dir', 'cal', 'tilt', 'order'].includes(T.id) || (s.all && T.id === 'pair'))) {
             this.prefillMarks(s.shade);
@@ -739,7 +741,8 @@ class ShadeSetup {
             case 'pair': return `${tr('SETUP_S_PAIRED')}<span class="setup-hint"> · ${tr('SETUP_S_PAIRED_HINT')}</span>`;
             case 'dir': return tr(toggle ? 'SETUP_S_RESPONDS' : shade.flipCommands ? 'SETUP_V_DIR_FLIPPED' : 'SETUP_V_DIR_NORMAL');
             case 'cal': return `${f(shade.upTime)}${dz(shade.slackUp)} / ${f(shade.downTime)}${dz(shade.slackDown)}${shade.upMidTime || shade.downMidTime ? ' · ' + tr('SETUP_S_MIDCURVE') : ''}`;
-            case 'tilt': return `${f(shade.tiltTimeUp)} / ${f(shade.tiltTimeDown)}${shade.tiltType === 2 && shade.tiltDeadTime ? ' · ' + this.t('SETUP_S_TILT_DELAY', { t: f(shade.tiltDeadTime) }) : ''}`;
+            case 'tilt': if (this.byStep(shade)) return this.stepNote(this.stepsOf(shade));
+                return `${f(shade.tiltTimeUp)} / ${f(shade.tiltTimeDown)}${shade.tiltType === 2 && shade.tiltDeadTime ? ' · ' + this.t('SETUP_S_TILT_DELAY', { t: f(shade.tiltDeadTime) }) : ''}`;
             case 'order': return `${first(shade.tiltFirstOnOpen)} / ${first(shade.tiltFirstOnClose)}`;
             case 'opts': {
                 const st = somfy.shadeTypes.find(x => x.type === shade.shadeType) || {}, parts = [];
@@ -910,9 +913,9 @@ class ShadeSetup {
         if (s && s.single && s.tasks[s.cur]?.id === 'remote' && s.shade.shadeId === shade.shadeId) { s.shade = shade; this.render(); }
     }
     // The sheet is reloaded after the task, which saved its own fields.
-    fromEdit(shadeId, taskId) {
+    fromEdit(shadeId, taskId, sub) {
         const back = () => somfy._openEditShade(shadeId);
-        const run = () => taskId ? this.runTask(shadeId, taskId, back) : this.resume(shadeId, true, back);
+        const run = () => taskId ? this.runTask(shadeId, taskId, back, sub) : this.resume(shadeId, true, back);
         // Sheet modified (type changed, for example): save it first, so the task starts from the right
         // type and a later save does not overwrite what it measured.
         if (isDirty) return somfy.saveShade(() => { somfy._openEditShade(shadeId); run(); });
@@ -974,7 +977,7 @@ class ShadeSetup {
             title.insertAdjacentHTML('afterend', pairMode.menu('shadeSetup.setPairMode'));
             if (pairMode.expert()) this.$('#taskWinState').insertAdjacentHTML('afterend', pairMode.badge());
         } else title.classList.remove('pair-mode-title');
-        this.$('.genmod-side-desc').innerHTML = side ? tr(side[1]) : tr({ dir: 'SETUP_TW_DESC_DIR', cal: 'SETUP_TW_DESC_CAL', tilt: 'SETUP_TW_DESC_TILT', order: 'SETUP_TW_DESC_ORDER', opts: 'SETUP_TW_DESC_OPTS' }[id]);
+        this.$('.genmod-side-desc').innerHTML = side ? tr(side[1]) : tr({ dir: 'SETUP_TW_DESC_DIR', cal: 'SETUP_TW_DESC_CAL', tilt: this.byStep(s.shade) || s.tasks[s.cur].sub[0] === 's' ? 'DEVICE_TILT_STEPS_DESC' : 'SETUP_TW_DESC_TILT', order: 'SETUP_TW_DESC_ORDER', opts: 'SETUP_TW_DESC_OPTS' }[id]);
         const stateVal = remote ? `${n}/${max}` : ['pair', 'unpair'].includes(id) ? tr(s.shade.paired ? 'SETUP_PILL_PAIRED' : 'DEVICE_NOT_PAIRED')
             : id === 'my' ? (s.shade.myPos >= 0 ? `${s.shade.myPos} %` : tr('CARD_MY_NONE')) : T.state === 'done' ? this.valueFor(s.shade, id) : tr('SETUP_S_TODO');
         this.$('#taskWinState').innerHTML = genModalState(escHtml(s.shade.name), escHtml(stateVal));
@@ -1369,6 +1372,8 @@ class ShadeSetup {
 
     // ---------- Slats ----------
     bodyTilt(T) {
+        if (T.sub === 'view' && this.byStep(this.s.shade)) { this.s.steps = this.stepsOf(this.s.shade); return this.bodyStep('sview'); }
+        if (T.sub[0] === 's') return this.bodyStep(T.sub);
         const s = this.s, M = s.marks, up = T.sub === 'tup', k = M[T.sub], run = !!s.timer, integ = s.tt === 2;
         const instr = tr(up ? (integ ? 'CAL_TILT_UP_INSTRUCTION_INTEGRATED' : 'CAL_TILT_UP_INSTRUCTION') : (integ ? 'CAL_TILT_DOWN_INSTRUCTION_INTEGRATED' : 'CAL_TILT_DOWN_INSTRUCTION'));
         const dead = integ && T.sub === 'view' && s.tdManual && s.tdead ? `<div>${tr('DEVICE_TILT_DEADTIME')}<b>${this.fmt(s.tdead)}</b></div>` : '';
@@ -1433,7 +1438,109 @@ class ShadeSetup {
         const s = this.s, M = s.marks, integ = s.tt === 2, dead = integ && s.tdManual ? s.tdead : 0;
         const fields = { tiltTimeUp: M.tup.final, tiltTimeDown: M.tdown.final };
         if (integ) fields.tiltDeadTime = dead;
+        if (s.shade.tiltSteps) fields.tiltSteps = fields.tiltExtraSteps = 0;
         this.complete(fields, `${this.fmt(M.tup.final)} / ${this.fmt(M.tdown.final)}${dead ? ' · ' + this.t('SETUP_S_TILT_DELAY', { t: this.fmt(dead) }) : ''}`);
+    }
+    // ---------- Slats by motor steps: presses are counted, the tilt times follow from them ----------
+    canStep(shade) {
+        const bits = shade.bitLength || somfy.transceiver?.config?.type;
+        return shade.tiltType === 2 && !shade.proto && bits === 80 && !!somfy.shadeTypes.find(x => x.type === shade.shadeType)?.tilt;
+    }
+    byStep(shade) { return shade.tiltSteps > 0 && this.canStep(shade); }
+    initSub(id, shade) { return id === 'tilt' && this.canStep(shade) ? 'stry' : SETUP_INIT[id]; }
+    stepsOf(shade) {
+        const n = shade.tiltSteps || 0;
+        return { n, m: shade.tiltTimeDown > 0 ? Math.round(n * shade.tiltTimeUp / shade.tiltTimeDown) : n, x: shade.tiltExtraSteps || 0 };
+    }
+    // A step up turns the slats less than a step down: the ratio of the two tilt times carries it.
+    stepFields(k, ms) { return { tiltSteps: k.n, tiltExtraSteps: k.x, tiltTimeDown: k.n * ms, tiltTimeUp: k.m * ms }; }
+    stepsValid(k) { return [k.n, k.m, k.x].every(Number.isInteger) && k.n > 0 && k.m > 0 && k.x >= 0 && Math.max(k.n, k.m) + k.x <= TILT_STEPS_MAX; }
+    stepNote(k) { return this.t('SETUP_S_STEPS', { n: k.n, x: k.x }); }
+    // Counted at the press and taken back on error. Updated in place: a redraw would drop the
+    // keyboard focus between two presses.
+    sendStep(up, n, count) {
+        const s = this.s, T = s.tasks[s.cur], sub = T.sub;
+        const add = d => { if (count && this.s === s && T.sub === sub) { s.cnt += d; this.paintStep(); } };
+        add(n);
+        putJSON('/shadeCommand', { shadeId: this.shadeId, command: up ? 'StepUp' : 'StepDown', stepSize: n }, err => { if (err) { add(-n); ui.serviceError(err); } });
+        if (sub === 'stry' && !s.sent) { s.sent = true; this.render(); }
+    }
+    paintStep() {
+        const n = this.s.cnt;
+        this.$('#setupStepCnt').textContent = n;
+        this.$('.setup-step-done').disabled = n < 1;
+        const undo = this.$('#setupStepUndo');
+        if (undo) undo.hidden = n < 1;
+    }
+    stepUndo() { this.s.cnt--; this.paintStep(); }
+    // Back never returns to a finished count: the slats have moved since.
+    stepGo(sub) {
+        const s = this.s;
+        s.cnt = 0;
+        this.go(sub);
+        s.hist[s.cur] = s.hist[s.cur].filter(x => !['sclose', 'sopen', 'sextra'].includes(x));
+    }
+    stepNext() {
+        const s = this.s, sub = s.tasks[s.cur].sub, k = s.steps = s.steps || {};
+        if (sub === 'sclose') { k.n = s.cnt; return this.stepGo('sopen'); }
+        if (sub === 'sopen') { k.m = s.cnt; return this.stepGo('sdown'); }
+        k.x = s.cnt - 1;
+        this.stepGo('sview');
+    }
+    stepStart() { this.s.steps = {}; this.stepGo('sclose'); }
+    // The motor ignores steps: a device still set to them would tilt by steps while being timed.
+    stepNo() {
+        const s = this.s, go = () => { if (this.s === s) this.go('tup'); };
+        delete s.marks.tup;
+        delete s.marks.tdown;
+        if (s.shade.tiltSteps) this.save({ tiltSteps: 0, tiltExtraSteps: 0 }, go); else go();
+    }
+    stepStop() { this.sendCmd('My'); this.stepGo('sextra'); }
+    stepManual() {
+        const v = id => Number(this.$(id).value || NaN), k = { n: v('#setupStepN'), m: v('#setupStepM'), x: Number(this.$('#setupStepX').value) };
+        if (!this.stepsValid(k)) { this.$('#setupManErr').textContent = shadeSetup.t('ERR_TILT_STEPS_INVALID', { MAX: TILT_STEPS_MAX }); return; }
+        this.s.steps = k;
+        this.finishSteps();
+    }
+    finishSteps() {
+        const k = this.s.steps;
+        if (!this.stepsValid(k)) return ui.errorMessage(shadeSetup.t('ERR_TILT_STEPS_INVALID', { MAX: TILT_STEPS_MAX }));
+        this.complete(this.stepFields(k, this.s.shade.stepSize || 100), this.stepNote(k));
+    }
+    bodyStep(sub) {
+        const s = this.s, k = s.steps || {}, W = s.W, val = v => v >= 0 ? v : '—';
+        const p = (key, sm) => `<p class="setup-p${sm ? ' sub' : ''}">${tr(key)}</p>`;
+        const btn = (label, call, line) => `<button class="btn" type="button"${line ? ' line' : ''} onclick="shadeSetup.${call}">${label}</button>`;
+        const link = (key, call) => `<button type="button" class="setup-link setup-start" onclick="shadeSetup.${call}">${tr(key)}</button>`;
+        const row = (...b) => `<div class="setup-actions">${b.join('')}</div>`;
+        const lift = () => p('SETUP_STEP_LIFT') + row(btn(`▲ ${W.up}`, "sendCmd('Up')", 1), btn(`■ ${tr('BT_STOP')}`, "sendCmd('My')", 1), btn(`▼ ${W.down}`, "sendCmd('Down')", 1));
+        const cell = (id, key, v) => `<div class="${id === sub ? 'cur' : ''}">${tr(key)}<b>${val(v)}</b></div>`;
+        const cells = `<div class="setup-meas setup-meas-steps">${cell('sclose', 'BT_CLOSE', k.n)}${cell('sopen', 'SETUP_STEP_C_OPEN', k.m)}${cell(sub === 'sdown' ? 'sdown' : 'sextra', 'SETUP_STEP_C_IDLE', k.x)}</div>`;
+        const count = (up, done, undo) => `<div class="setup-chrono"><span id="setupStepCnt">${s.cnt}</span> <small>${tr('UNIT_STEPS')}</small></div>
+            <button class="btn setup-step-btn" type="button" onclick="shadeSetup.sendStep(${up}, 1, true)">${up ? '▲' : '▼'} ${tr('SETUP_STEP_ONE')}</button>
+            <button class="btn setup-step-done" type="button" line${s.cnt < 1 ? ' disabled' : ''} onclick="shadeSetup.stepNext()">${tr(done)}</button>
+            ${undo ? `<button type="button" id="setupStepUndo" class="setup-link setup-start"${s.cnt < 1 ? ' hidden' : ''} onclick="shadeSetup.stepUndo()">${tr('SETUP_STEP_UNDO')}</button>` : ''}`;
+        switch (sub) {
+            case 'stry': return `${p('SETUP_STEP_TRY_INTRO', 1)}${lift()}${p('SETUP_STEP_TRY')}
+                ${row(btn(`▲ ${tr('SETUP_STEP_THREE')}`, 'sendStep(true, 3)', s.sent), btn(`▼ ${tr('SETUP_STEP_THREE')}`, 'sendStep(false, 3)', s.sent))}
+                ${s.sent ? `<p class="setup-p"><b>${tr('SETUP_STEP_TRY_Q')}</b></p>${row(btn(tr('BT_NO'), 'stepNo()', 1), btn(tr('BT_YES'), "stepGo('sflat')"))}${p('SETUP_STEP_TRY_NO', 1)}` : ''}
+                ${link('SETUP_STEP_KNOWN', "go('sman')")}`;
+            case 'sflat': return `${(s.hist[s.cur] || []).includes('stry') ? '' : lift()}${p('SETUP_STEP_FLAT')}
+                ${row(btn(`▲ ${tr('SETUP_STEP_OPEN_BTN')}`, 'sendStep(true, 10)', 1), btn(tr('SETUP_STEP_IS_FLAT'), 'stepStart()'))}`;
+            case 'sclose': return `${cells}${p('SETUP_STEP_CLOSE')}${count(false, 'SETUP_STEP_IS_CLOSED', true)}`;
+            case 'sopen': return `${cells}${p('SETUP_STEP_REOPEN')}${p('SETUP_STEP_REOPEN_NOTE', 1)}${count(true, 'SETUP_STEP_IS_FLAT', true)}`;
+            case 'sdown': return `${cells}${p('SETUP_STEP_LOWER')}
+                ${row(btn(`▼ ${W.down}`, "cmd('Down')", s.sent), s.sent ? btn(`■ ${tr('BT_STOP')}`, 'stepStop()') : '')}`;
+            case 'sextra': return `${cells}${p('SETUP_STEP_IDLE')}${count(true, 'SETUP_STEP_MOVED')}`;
+            case 'sman': {
+                const f = (id, key, v) => `<div class="gen-field"><label class="gen-field-label" for="${id}">${tr(key)}</label><div class="gen-input-box"><input id="${id}" class="gen-input" type="number" min="0" max="${TILT_STEPS_MAX}" step="1" value="${v || ''}"><span class="gen-input-unit">${tr('UNIT_STEPS')}</span></div></div>`;
+                return `<div class="setup-fields">${f('setupStepN', 'DEVICE_STEPS_CLOSE', k.n)}${f('setupStepM', 'DEVICE_STEPS_OPEN', k.m)}${f('setupStepX', 'DEVICE_STEPS_IDLE', k.x)}</div>
+                <div class="setup-err" id="setupManErr"></div>${row(btn(tr('SETUP_VALIDATE'), 'stepManual()'))}`;
+            }
+        }
+        const saved = s.tasks[s.cur].sub === 'view';
+        return `${cells}${p('SETUP_STEP_RESULT', 1)}
+            ${row(btn(tr('SETUP_STEP_RECOUNT'), "stepGo('sflat')", !saved), saved ? '' : btn(tr('SETUP_VALIDATE'), 'finishSteps()'))}${link('SETUP_STEP_EDIT', "go('sman')")}`;
     }
     bodyOrder(T) {
         const s = this.s, open = T.sub === 'open', verb = open ? s.W.up : s.W.down;

@@ -48,6 +48,7 @@
   "13.1": "DEVICE_TILE_IDENTITY",
   "13.10": "SUBTAB_VIRTUAL_REMOTE_L",
   "13.11": "TILE_DANGER",
+  "13.12": "SETUP_T_TILT",
   "13.2": "DEVICE_TILE_SUMMARY",
   "13.3": "ACTIVITY",
   "13.4": "#shdSetupTitle",

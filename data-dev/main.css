@@ -3401,6 +3401,7 @@ button.fw-act:hover .fw-act-chev {
 #somfyShade[data-proto="9"] #divStepSettings,
 #somfyShade[data-proto="8"] #divGPIOMy,
 #somfyShade[data-bitlength="56"] #divStepSettings,
+#somfyShade[data-tiltsteps] #divStepSettings,
 #somfyShade[data-shadetype="5"] #divStepSettings,
 #somfyShade[data-shadetype="14"] #divStepSettings,
 #somfyShade[data-shadetype="15"] #divStepSettings,
@@ -6517,7 +6518,8 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-step-go { flex: none; width: 18px; height: 18px; fill: currentColor; color: var(--text-3); }
 .ed-step:hover, .ed-step:active { background: transparent; }
 .ed-step:hover .ed-step-t b { color: var(--color-accent); }
-#divShadeTimings > .gen-btn, #divShadeMyTile > .gen-btn { align-self: flex-start; margin-top: auto; }
+#shdTiltSteps { align-items: end; }
+#divShadeTimings > .gen-btn, #divShadeTilt > .gen-btn, #divShadeMyTile > .gen-btn { align-self: flex-start; margin-top: auto; }
 .ed-cmd:last-child { flex: 0 0 56px; }
 .ed-cmd svg { width: 26px; height: 26px; fill: currentColor; }
 .hero-media.ed-art { width: calc(var(--hero-media) * 4 / 3); border-radius: var(--r-4); overflow: hidden; }
