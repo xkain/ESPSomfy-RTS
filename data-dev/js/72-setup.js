@@ -1450,11 +1450,11 @@ class ShadeSetup {
     initSub(id, shade) { return id === 'tilt' && this.canStep(shade) ? 'stry' : SETUP_INIT[id]; }
     stepsOf(shade) {
         const n = shade.tiltSteps || 0;
-        return { n, m: shade.tiltTimeDown > 0 ? Math.round(n * shade.tiltTimeUp / shade.tiltTimeDown) : n, x: shade.tiltExtraSteps || 0 };
+        return { n, m: shade.tiltTimeDown > 0 ? Math.round(10 * n * shade.tiltTimeUp / shade.tiltTimeDown) / 10 : n, x: shade.tiltExtraSteps || 0 };
     }
     // A step up turns the slats less than a step down: the ratio of the two tilt times carries it.
-    stepFields(k, ms) { return { tiltSteps: k.n, tiltExtraSteps: k.x, tiltTimeDown: k.n * ms, tiltTimeUp: k.m * ms }; }
-    stepsValid(k) { return [k.n, k.m, k.x].every(Number.isInteger) && k.n > 0 && k.m > 0 && k.x >= 0 && Math.max(k.n, k.m) + k.x <= TILT_STEPS_MAX; }
+    stepFields(k, ms) { return { tiltSteps: k.n, tiltExtraSteps: k.x, tiltTimeDown: k.n * ms, tiltTimeUp: Math.round(k.m * ms) }; }
+    stepsValid(k) { return [k.n, k.x].every(Number.isInteger) && k.n > 0 && k.m >= 1 && k.x >= 0 && Math.max(k.n, k.m) + k.x <= TILT_STEPS_MAX; }
     stepNote(k) { return this.t('SETUP_S_STEPS', { n: k.n, x: k.x }); }
     // Counted at the press and taken back on error. Updated in place: a redraw would drop the
     // keyboard focus between two presses.
@@ -1508,7 +1508,7 @@ class ShadeSetup {
         this.complete(this.stepFields(k, this.s.shade.stepSize || 100), this.stepNote(k));
     }
     bodyStep(sub) {
-        const s = this.s, k = s.steps || {}, W = s.W, val = v => v >= 0 ? v : '—';
+        const s = this.s, k = s.steps || {}, W = s.W, val = v => v >= 0 ? v.toLocaleString(document.documentElement.lang || undefined) : '—';
         const p = (key, sm) => `<p class="setup-p${sm ? ' sub' : ''}">${tr(key)}</p>`;
         const btn = (label, call, line) => `<button class="btn" type="button"${line ? ' line' : ''} onclick="shadeSetup.${call}">${label}</button>`;
         const link = (key, call) => `<button type="button" class="setup-link setup-start" onclick="shadeSetup.${call}">${tr(key)}</button>`;
@@ -1522,7 +1522,7 @@ class ShadeSetup {
             ${undo ? `<button type="button" id="setupStepUndo" class="setup-link setup-start"${s.cnt < 1 ? ' hidden' : ''} onclick="shadeSetup.stepUndo()">${tr('SETUP_STEP_UNDO')}</button>` : ''}`;
         switch (sub) {
             case 'stry': return `${p('SETUP_STEP_TRY_INTRO', 1)}${lift()}${p('SETUP_STEP_TRY')}
-                ${row(btn(`▲ ${tr('SETUP_STEP_THREE')}`, 'sendStep(true, 3)', s.sent), btn(`▼ ${tr('SETUP_STEP_THREE')}`, 'sendStep(false, 3)', s.sent))}
+                ${row(btn(`▲ ${tr('SETUP_STEP_SIX')}`, 'sendStep(true, 6)', s.sent), btn(`▼ ${tr('SETUP_STEP_SIX')}`, 'sendStep(false, 6)', s.sent))}
                 ${s.sent ? `<p class="setup-p"><b>${tr('SETUP_STEP_TRY_Q')}</b></p>${row(btn(tr('BT_NO'), 'stepNo()', 1), btn(tr('BT_YES'), "stepGo('sflat')"))}${p('SETUP_STEP_TRY_NO', 1)}` : ''}
                 ${link('SETUP_STEP_KNOWN', "go('sman')")}`;
             case 'sflat': return `${(s.hist[s.cur] || []).includes('stry') ? '' : lift()}${p('SETUP_STEP_FLAT')}
@@ -1533,8 +1533,8 @@ class ShadeSetup {
                 ${row(btn(`▼ ${W.down}`, "cmd('Down')", s.sent), s.sent ? btn(`■ ${tr('BT_STOP')}`, 'stepStop()') : '')}`;
             case 'sextra': return `${cells}${p('SETUP_STEP_IDLE')}${count(true, 'SETUP_STEP_MOVED')}`;
             case 'sman': {
-                const f = (id, key, v) => `<div class="gen-field"><label class="gen-field-label" for="${id}">${tr(key)}</label><div class="gen-input-box"><input id="${id}" class="gen-input" type="number" min="0" max="${TILT_STEPS_MAX}" step="1" value="${v || ''}"><span class="gen-input-unit">${tr('UNIT_STEPS')}</span></div></div>`;
-                return `<div class="setup-fields">${f('setupStepN', 'DEVICE_STEPS_CLOSE', k.n)}${f('setupStepM', 'DEVICE_STEPS_OPEN', k.m)}${f('setupStepX', 'DEVICE_STEPS_IDLE', k.x)}</div>
+                const f = (id, key, v, step = 1) => `<div class="gen-field"><label class="gen-field-label" for="${id}">${tr(key)}</label><div class="gen-input-box"><input id="${id}" class="gen-input" type="number" min="0" max="${TILT_STEPS_MAX}" step="${step}" value="${v || ''}"><span class="gen-input-unit">${tr('UNIT_STEPS')}</span></div></div>`;
+                return `<div class="setup-fields">${f('setupStepN', 'DEVICE_STEPS_CLOSE', k.n)}${f('setupStepM', 'DEVICE_STEPS_OPEN', k.m, 0.1)}${f('setupStepX', 'DEVICE_STEPS_IDLE', k.x)}</div>
                 <div class="setup-err" id="setupManErr"></div>${row(btn(tr('SETUP_VALIDATE'), 'stepManual()'))}`;
             }
         }
