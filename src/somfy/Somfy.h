@@ -106,6 +106,15 @@ enum class gpio_flags_t : byte {
 #define SWITCH_PULSE_MIN_MS 50
 #define SWITCH_PULSE_MAX_MS 10000
 #define TILT_DEAD_MAX_MS 5000
+// Tilt by motor steps (80-bit RTS, integrated tilt): a step frame carries at most 127 steps.
+#define TILT_STEPS_MAX 127
+// Pause after a lift move before the first step frame, so that the motor is at rest when the
+// steps arrive. Without it, a step frame in the other direction while the motor still runs
+// would stop the motor and reverse it, and part of the steps would be lost.
+#define TILT_STEP_PAUSE_MS 500       // after a stop with My
+#define TILT_STEP_END_PAUSE_MS 1500  // after the motor ran to its end position and stopped by itself
+#define TILT_STEP_END_SHARE 25       // ... plus this share (%) of the move's time, for a short estimate
+#define TILT_STEP_MARGIN_MS 300      // added to the time a step move takes
 enum class switch_output_t : byte {
   latching = 0x00,
   pulse = 0x01
@@ -239,6 +248,19 @@ class SomfyShade : public SomfyRemote {
     bool settingTiltPos = false;
     volatile bool txHold = false;
     uint32_t awaitMy = 0;
+    // Tilt by steps, runtime only. While the motor is busy with steps or still coming to rest after
+    // a lift move, a tilt request is kept in tiltStepPending (-1 = none); checkMovement() hands it to
+    // the radio queue once the motor is at rest.
+    bool tiltStepBusy = false;
+    uint32_t tiltStepBusyUntil = 0;
+    float tiltStepPending = -1.0f;
+    bool tiltStepQueued = false; // a ShadeTiltStep job for tiltStepPending is in the radio queue
+    // The lift move in progress comes from steps (more steps than the slats take), not from a lift
+    // command: a step frame then adds to it instead of stopping it.
+    bool stepMove = false;
+    void stepTiltAfter(uint32_t pause, bool ownMove);
+    void stepToTiltTarget(float target);
+    uint32_t tiltStepMs();
   public:
     SomfyLastSent lastSent;
     void markSent(somfy_commands cmd) override { this->lastSent.mark(cmd); }
@@ -318,6 +340,31 @@ class SomfyShade : public SomfyRemote {
     bool tiltFirstOnOpen = true;
     bool tiltFirstOnClose = true;
     uint16_t stepSize = 100;
+    // Tilt by motor steps, for 80-bit RTS motors with integrated tilt (hasTiltSteps()). A tilt target
+    // is reached with one StepUp/StepDown frame instead of a timed move stopped by My.
+    //   tiltSteps:      steps from fully open to fully closed slats. 0 = off, tilt by time.
+    //   tiltExtraSteps: steps up that don't turn the slats yet, on the first tilt up after a lift
+    //                   move down (they only start to turn after these). They do lift the blind,
+    //                   like any step, and count for the lift. tiltSteps + tiltExtraSteps <= 127.
+    // One tilt step turns the slats by 100/tiltSteps going down, and by tiltTimeDown/tiltTimeUp of
+    // that going up: a step is a fixed stretch of motor running time, and the motor turns less in it
+    // going up. stepSize stays the duration of a step for the lift.
+    uint8_t tiltSteps = 0;
+    uint8_t tiltExtraSteps = 0;
+    // Extra steps still to take up, set by a lift move down, cleared by a lift move up or by
+    // slats that open. Runtime only.
+    uint8_t tiltExtraLeft = 0;
+    bool hasTiltSteps() const;
+    // Every write goes through here (API, backup, shades.cfg): both fit one step frame together.
+    void setTiltSteps(int32_t steps, int32_t extra) {
+      this->tiltSteps = (uint8_t)constrain(steps, (int32_t)0, (int32_t)TILT_STEPS_MAX);
+      this->tiltExtraSteps = (uint8_t)constrain(extra, (int32_t)0, (int32_t)(TILT_STEPS_MAX - this->tiltSteps));
+    }
+    // A Stop, a lift command or a frame from a remote: the waiting tilt no longer applies.
+    void clearTiltStepPending() { this->tiltStepPending = -1.0f; this->tiltStepQueued = false; }
+    bool hasPendingTiltStep() const { return this->tiltStepPending >= 0.0f; }
+    // Radio queue, job ShadeTiltStep: sends the waiting tilt, if there still is one.
+    void sendPendingTiltStep();
     // Switches only (drycontact, drycontact2); ignored by every other type.
     switch_output_t outputMode = switch_output_t::latching;
     uint16_t pulseTime = 200;

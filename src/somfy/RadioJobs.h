@@ -12,7 +12,10 @@
 
 enum class radio_job_t : uint8_t {
   ShadeCmd, ShadeTarget, ShadeTilt, ShadeTiltTarget, ShadeSensor, ShadeHalt, RawFrame,
-  GroupCmd, GroupTarget, GroupTiltOnly, GroupEach, GroupHalt, GroupSensor, SceneApply
+  GroupCmd, GroupTarget, GroupTiltOnly, GroupEach, GroupHalt, GroupSensor, SceneApply,
+  // Tilt by steps that waited for the motor to come to rest (SomfyShade::checkMovement()). Carries
+  // no target: it sends what the shade still has waiting, so clearing that also cancels the job.
+  ShadeTiltStep
 };
 
 class SomfyGroup;
@@ -41,6 +44,7 @@ class RadioJobQueue {
     bool shadeTarget(uint8_t id, float pos, float tilt = -1.0f);
     bool shadeTilt(uint8_t id, somfy_commands cmd);
     bool shadeTiltTarget(uint8_t id, float tilt);
+    bool shadeTiltStep(uint8_t id);
     bool shadeSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat);
     bool groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat = RADIO_REPEAT_DEFAULT, uint8_t stepSize = 0);
     bool groupStop(uint8_t id);
@@ -54,6 +58,8 @@ class RadioJobQueue {
     void loop();
     uint8_t pending();
     uint32_t dropped() { return this->droppedCount; }
+    // Every frame sent, in or outside the queue: the gap to the next device is counted from it.
+    void frameSent(uint32_t addr) { this->lastAddr = addr; this->lastEndMs = millis(); }
   private:
     radio_job items[RADIO_JOBS_MAX];
     uint8_t len = 0;

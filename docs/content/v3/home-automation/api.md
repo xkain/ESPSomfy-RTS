@@ -157,6 +157,7 @@ entre deux commandes, en millisecondes. Voir [Radio](../controller/radio/index.m
 | `flags` | somme de bits : `1` Sun Flag actif, `2` capteur de soleil présent, `4` mode démo, `16` il y a du vent, `32` il y a du soleil, `128` position My simulée |
 | `upTime`, `downTime` | durées de course en millisecondes ; `tiltTimeUp`, `tiltTimeDown` pour les lames |
 | `tiltDeadTime` | [délai avant pivotement](../home/devices/calibration.md#tilt-delay) en millisecondes, de `0` à `5000`, compris dans `tiltTimeUp` et `tiltTimeDown` ; une valeur plus grande est ramenée à `5000`. Pris en compte pour le mécanisme intégré (`tiltType` `2`) seulement |
+| `tiltSteps`, `tiltExtraSteps` | pivotement par pas du moteur : pas de lames ouvertes à fermées (`0` = désactivé, pivotement au temps) et pas vers le haut après une descente qui ne font pas encore pivoter les lames ; `0` à `127` à eux deux. Pris en compte pour un équipement RTS 80 bits à mécanisme intégré (`tiltType` `2`) seulement |
 | `myPos`, `myTiltPos` | position My, `-1` si aucune |
 | `linkedRemotes` | les télécommandes liées : adresse, nom, dernier signal reçu (`lastRssi`, `lastRxAgo`) |
 
@@ -183,6 +184,8 @@ entre deux commandes, en millisecondes. Voir [Radio](../controller/radio/index.m
   "tiltTimeUp": 7000,
   "tiltTimeDown": 7000,
   "tiltDeadTime": 0,
+  "tiltSteps": 0,
+  "tiltExtraSteps": 0,
   "myPos": -1,
   "myTiltPos": -1,
   "shadeType": 1,

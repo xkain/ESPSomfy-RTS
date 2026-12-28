@@ -5,6 +5,7 @@
 #include <Arduino.h>
 #include "Somfy.h"
 #include "StatusLed.h"
+#include "RadioJobs.h"
 
 // Positioning engine: position/tilt tracking during a movement (checkMovement(), every loop pass)
 // and the targets sent to the radio, for SomfyShade and SomfyGroup.
@@ -44,6 +45,14 @@ static float travelFrac(float pos, bool slots) { return slots && pos > 98.0f ? m
 
 void SomfyShade::checkMovement() {
   if(this->txHold) return;
+  // Read before the move's end clears it: only a move the board started to a position (with
+  // settingPos) leaves a tilt for the steps to finish.
+  const bool settingPosAtStart = this->settingPos;
+  // Tilt by steps: once the motor is at rest, the waiting tilt goes to the radio queue, so it keeps
+  // the gap to other devices and a Stop can still cancel it.
+  if(this->tiltStepBusy && (int32_t)(millis() - this->tiltStepBusyUntil) >= 0) this->tiltStepBusy = false;
+  if(this->tiltStepPending >= 0.0f && !this->tiltStepQueued && !this->tiltStepBusy && this->direction == 0 && this->currentPos == this->target)
+    this->tiltStepQueued = radioJobs.shadeTiltStep(this->shadeId);
   const uint32_t curTime = millis();
   const bool sunFlag = this->flags & static_cast<uint8_t>(somfy_flags_t::SunFlag);
   const bool isSunny = this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny);
@@ -54,7 +63,8 @@ void SomfyShade::checkMovement() {
   // (tiltDirection > 0, closing). Not symmetric on every motor, hence calibrated separately.
   int32_t tiltTimeUp = (int32_t)this->tiltTimeUp;
   int32_t tiltTimeDown = (int32_t)this->tiltTimeDown;
-  const int32_t tiltDead = this->tiltType == tilt_types::integrated ? (int32_t)this->tiltDeadTime : 0;
+  // A tilt by steps counts the extra steps instead of a delay.
+  const int32_t tiltDead = this->tiltType == tilt_types::integrated && !this->hasTiltSteps() ? (int32_t)this->tiltDeadTime : 0;
   // Lift slack (see Somfy.h): upTime/downTime stay the full MOTOR travel; the USEFUL travel is
   // derived from them and is what maps to 0-100 %.
   int32_t slackUp = (int32_t)this->slackUp;
@@ -108,6 +118,7 @@ void SomfyShade::checkMovement() {
   int8_t currDir = this->direction;
   int8_t currTiltDir = this->tiltDirection;
   this->p_direction(this->currentPos == this->target ? 0 : this->currentPos > this->target ? -1 : 1);
+  if(this->direction == 0) this->stepMove = false;
   bool tilt_first = this->tiltType == tilt_types::integrated &&
     ((this->direction == -1 && this->tiltFirstOnOpen && this->currentTiltPos != 0.0f) ||
      (this->direction == 1 && this->tiltFirstOnClose && this->currentTiltPos != 100.0f));
@@ -196,9 +207,12 @@ void SomfyShade::checkMovement() {
         if(!isAtTarget()) {
           DBG_PRINTF("We are not at our tilt target: %.2f\n", this->tiltTarget);
           if(this->target != 100.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
-          delay(100);
-          // We now need to move the tilt to the position we requested.
-          this->moveToTiltTarget(this->tiltTarget);
+          // We now need to move the tilt to the position we requested. By steps, it waits without
+          // blocking for the motor to come to rest (stepTiltAfter(), end of this function).
+          if(!this->hasTiltSteps()) {
+            delay(100);
+            this->moveToTiltTarget(this->tiltTarget);
+          }
         }
         else
           if(this->target != 100.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
@@ -256,9 +270,12 @@ void SomfyShade::checkMovement() {
         if(!isAtTarget()) {
           DBG_PRINTF("We are not at our tilt target: %.2f\n", this->tiltTarget);
           if(this->target != 0.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
-          delay(100);
-          // We now need to move the tilt to the position we requested.
-          this->moveToTiltTarget(this->tiltTarget);
+          // We now need to move the tilt to the position we requested. By steps, it waits without
+          // blocking for the motor to come to rest (stepTiltAfter(), end of this function).
+          if(!this->hasTiltSteps()) {
+            delay(100);
+            this->moveToTiltTarget(this->tiltTarget);
+          }
         }
         else
           if(this->target != 0.0) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
@@ -356,7 +373,20 @@ void SomfyShade::checkMovement() {
       if(this->isAtTarget()) this->commitShadePosition();
     }
   }
-  if(this->settingMyPos && this->isAtTarget()) {
+  // Any end of a lift move on a step shade, at its target or stopped on the way: the steps wait for
+  // the motor to come to rest. At an end position no My stops it: it runs to its stop by itself,
+  // which takes longer, and later still if the estimate was short (a step frame would then stop it
+  // on the way). So there the wait grows with the move: a share of its time (lift part, from
+  // moveStart) covers an estimate short by as much.
+  if(this->hasTiltSteps() && currDir != 0 && this->direction == 0) {
+    if(this->currentPos == 0.0f || this->currentPos == 100.0f) {
+      // Signed: moveStart may have been set by another task after curTime was taken.
+      const int32_t moved = max((int32_t)0, (int32_t)(curTime - this->moveStart));
+      this->stepTiltAfter(TILT_STEP_END_PAUSE_MS + (uint32_t)moved * TILT_STEP_END_SHARE / 100, settingPosAtStart);
+    }
+    else this->stepTiltAfter(TILT_STEP_PAUSE_MS, settingPosAtStart);
+  }
+  if(this->settingMyPos && this->isAtTarget() && this->tiltStepPending < 0.0f && !this->tiltStepBusy) {
     delay(200);
     // Set this position before sending the command.  If you don't the processFrame function
     // will send the shade back to its original My position.
@@ -590,6 +620,17 @@ void SomfyShade::sendCommand(somfy_commands cmd) { this->sendCommand(cmd, this->
 void SomfyShade::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSize) {
   // External entry point; SomfyRemote::sendCommand is the internal one.
   if(this->bitLength == 0) this->bitLength = somfy.transceiver.config.type;
+  if(this->hasTiltSteps()) {
+    // Any command replaces a tilt waiting for the motor. A My (Stop) with a tilt waiting and the
+    // motor at rest then must not transmit: it would send it to its favorite position.
+    const bool waiting = this->tiltStepPending >= 0.0f;
+    this->clearTiltStepPending();
+    if(cmd == somfy_commands::My && waiting && this->isIdle()) {
+      this->p_target(this->currentPos);
+      this->p_tiltTarget(this->currentTiltPos);
+      return;
+    }
+  }
   // Status LED blink here, at the external entry point, not per repeat. A group does not
   // retransmit to its members, so one blink per group command.
   if(this->ledFeedback) statusLed.blink();
@@ -715,6 +756,14 @@ void SomfyGroup::moveTiltOnly(float tilt) {
   this->emitState();
 }
 void SomfyShade::sendTiltCommand(somfy_commands cmd) {
+  if(this->hasTiltSteps()) {
+    // Tilt buttons on a step shade: no plain Up/Down, which an integrated motor takes as a full
+    // lift move, and no My that a motor at rest takes as "go to favorite".
+    if(cmd == somfy_commands::Up) this->moveToTiltTarget(0.0f);
+    else if(cmd == somfy_commands::Down) this->moveToTiltTarget(100.0f);
+    else if(cmd == somfy_commands::My) this->sendCommand(somfy_commands::My, this->repeats);
+    return;
+  }
   if(cmd == somfy_commands::Up) {
     SomfyRemote::sendCommand(cmd, this->tiltType == tilt_types::tiltmotor ? TILT_REPEATS : this->repeats);
     this->p_tiltTarget(0.0f);
@@ -728,7 +777,69 @@ void SomfyShade::sendTiltCommand(somfy_commands cmd) {
     this->p_tiltTarget(this->currentTiltPos);
   }
 }
+// Tilt by steps: how long one step keeps the motor running.
+uint32_t SomfyShade::tiltStepMs() {
+  return max((uint32_t)this->stepSize, this->tiltSteps > 0 ? this->tiltTimeDown / this->tiltSteps : (uint32_t)0);
+}
+// A lift move just ended on a step shade: the motor needs a moment to come to rest before it can
+// take steps. If the board started the move to a position (ownMove), a tilt still to do waits for
+// it; checkMovement() then hands it to the radio queue. Any other move only sets the wait, and the
+// tilt target stays: after a My to a favorite or a remote command the motor turns the slats by
+// itself, and steps that also moved the lift have already been sent.
+void SomfyShade::stepTiltAfter(uint32_t pause, bool ownMove) {
+  // Never shortens a wait already running (steps that also moved the lift end here too).
+  const uint32_t until = millis() + pause;
+  if(!this->tiltStepBusy || (int32_t)(until - this->tiltStepBusyUntil) > 0) this->tiltStepBusyUntil = until;
+  this->tiltStepBusy = true;
+  if(!ownMove) return;
+  if(this->tiltStepPending < 0.0f && fabsf(this->tiltTarget - this->currentTiltPos) > 0.0001f) this->tiltStepPending = this->tiltTarget;
+  this->settingTiltPos = false;
+  this->p_tiltTarget(this->currentTiltPos);
+}
+void SomfyShade::sendPendingTiltStep() {
+  const float target = this->tiltStepPending;
+  this->clearTiltStepPending();
+  if(target >= 0.0f) this->moveToTiltTarget(target);
+}
+// One StepUp/StepDown frame to the tilt target. The step count is rounded from the current
+// estimate, which then follows the steps actually sent (stepTargets(), via processFrame()), so the
+// rounding remainder carries over to the next move instead of adding up.
+void SomfyShade::stepToTiltTarget(float target) {
+  const int8_t dir = target > this->currentTiltPos ? 1 : -1;
+  const float ratio = dir > 0 || this->tiltTimeUp == 0 ? 1.0f : (float)this->tiltTimeDown / (float)this->tiltTimeUp;
+  const float perStep = 100.0f / this->tiltSteps * ratio;
+  int32_t steps = lroundf(fabsf(target - this->currentTiltPos) / perStep);
+  if(steps > 0) {
+    // After a lift move down, the first steps up don't turn the slats yet: send them as well.
+    if(dir < 0) steps += this->tiltExtraLeft;
+    // To an end of the tilt, a margin re-syncs the slats against their stop: closed, the extra
+    // steps (at the bottom of the lift they do nothing; elsewhere they lower it by as many steps);
+    // open, one step.
+    if(target >= 100.0f) steps += this->tiltExtraSteps;
+    else if(target <= 0.0f) steps += 1;
+  }
+  steps = min(steps, (int32_t)TILT_STEPS_MAX); // 7 bits in the frame
+  this->settingTiltPos = false;
+  if(steps == 0) {
+    this->p_tiltTarget(this->currentTiltPos);
+    return;
+  }
+  DBG_PRINTF("Moving Tilt to %.2f%% from %.2f%% using %d steps\n", target, this->currentTiltPos, (int)steps);
+  this->txHold = true;
+  SomfyRemote::sendCommand(dir < 0 ? somfy_commands::StepUp : somfy_commands::StepDown, this->repeats, (uint8_t)steps);
+  this->txHold = false;
+  // The motor stops on its own after the steps: no My. Until then a new tilt waits.
+  this->tiltStepBusy = true;
+  this->tiltStepBusyUntil = millis() + (uint32_t)steps * this->tiltStepMs() + TILT_STEP_MARGIN_MS;
+}
 void SomfyShade::moveToTiltTarget(float target) {
+  if(this->hasTiltSteps() && target >= 0.0f && target <= 100.0f) {
+    this->clearTiltStepPending();
+    // A step command while the motor still turns stops it and reverses: wait until it is at rest.
+    if(this->tiltStepBusy || this->direction != 0 || this->currentPos != this->target) this->tiltStepPending = target;
+    else this->stepToTiltTarget(target);
+    return;
+  }
   somfy_commands cmd = somfy_commands::My;
   if(target < this->currentTiltPos)
     cmd = somfy_commands::Up;
@@ -781,6 +892,15 @@ void SomfyShade::moveToTarget(float pos, float tilt) {
   if(this->isToggle()) {
     if(this->isIdle() && (this->currentPos >= 50.0f) != (pos >= 50.0f)) this->sendCommand(somfy_commands::My);
     return;
+  }
+  if(this->hasTiltSteps()) {
+    // Schedules, scenes, groups and positions with a tilt come here, not to moveToTiltTarget().
+    if(pos == this->currentPos && tilt >= 0.0f) {
+      this->moveToTiltTarget(tilt);
+      return;
+    }
+    // A lift move replaces a tilt waiting for the motor; its own tilt follows once it is there.
+    if(pos != this->currentPos) this->clearTiltStepPending();
   }
   if(this->tiltType == tilt_types::tiltonly) {
     this->p_target(100.0f);

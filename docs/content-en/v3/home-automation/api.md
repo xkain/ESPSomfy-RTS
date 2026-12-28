@@ -160,6 +160,7 @@ between two commands, in milliseconds. See [Radio](../controller/radio/index.md)
 | `flags` | sum of bits: `1` Sun Flag on, `2` sun sensor present, `4` demo mode, `16` it is windy, `32` it is sunny, `128` simulated My position |
 | `upTime`, `downTime` | travel times in milliseconds; `tiltTimeUp`, `tiltTimeDown` for the slats |
 | `tiltDeadTime` | [delay before tilting](../home/devices/calibration.md#tilt-delay) in milliseconds, from `0` to `5000`, included in `tiltTimeUp` and `tiltTimeDown`; a larger value is brought back to `5000`. Only used for the integrated mechanism (`tiltType` `2`) |
+| `tiltSteps`, `tiltExtraSteps` | tilt by motor steps: steps from open to closed slats (`0` = off, tilt by time) and the steps up after a lift move down that don't turn the slats yet; `0` to `127` together. Only used on an 80-bit RTS device with the integrated mechanism (`tiltType` `2`) |
 | `myPos`, `myTiltPos` | My position, `-1` if none |
 | `linkedRemotes` | the linked remotes: address, name, last signal received (`lastRssi`, `lastRxAgo`) |
 
@@ -186,6 +187,8 @@ between two commands, in milliseconds. See [Radio](../controller/radio/index.md)
   "tiltTimeUp": 7000,
   "tiltTimeDown": 7000,
   "tiltDeadTime": 0,
+  "tiltSteps": 0,
+  "tiltExtraSteps": 0,
   "myPos": -1,
   "myTiltPos": -1,
   "shadeType": 1,

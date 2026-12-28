@@ -12,7 +12,7 @@
 // 26 = v2.6.2 (25 + accent color), 27 = v3: every v3-only field goes to the 27 block.
 #define SHADE_HDR_VER 27
 #define SHADE_HDR_SIZE 76
-#define SHADE_REC_SIZE 530
+#define SHADE_REC_SIZE 538
 #define GROUP_REC_SIZE 250
 #define SCHEDULE_HDR_VER 1
 #define SCHEDULE_REC_SIZE 79   // dayMask..enabled (60) + retries (4) + positionMode (4) + timeRef (4) + sunOffset (7)
@@ -1122,6 +1122,11 @@ bool ShadeConfigFile::readShadeRecord(SomfyShade *shade) {
       cfgFavDecode(shade, favs);
     }
     if(this->header.shadeRecordSize >= 530) shade->tiltDeadTime = this->readUInt16(0);
+    if(this->header.shadeRecordSize >= 538) {
+      const uint8_t steps = this->readUInt8(0);
+      const uint8_t extra = this->readUInt8(0);
+      shade->setTiltSteps(steps, extra);
+    }
   }
   if(this->file.position() != startPos + this->header.shadeRecordSize) {
     DBG_PRINTLN("Reading to end of shade record");
@@ -1290,7 +1295,9 @@ bool ShadeConfigFile::writeShadeRecord(SomfyShade *shade) {
   char favs[25];
   cfgFavEncode(shade, favs);
   this->writeString(favs, 25);
-  this->writeUInt16(shade->tiltDeadTime, CFG_REC_END);
+  this->writeUInt16(shade->tiltDeadTime);
+  this->writeUInt8(shade->tiltSteps);
+  this->writeUInt8(shade->tiltExtraSteps, CFG_REC_END);
   return true;
 }
 bool ShadeConfigFile::exists() {
