@@ -227,7 +227,7 @@ class ShadeSetup {
             const fam = this.familyOf(m.shadeType);
             const obj = { name: `${fam ? tr(fam.label) : m.name} ${(somfy.shades || []).filter(x => x.shadeType === m.shadeType).length + 1}`.slice(0, 20),
                           roomId: 0, remoteAddress: c.addr };
-            ['shadeType', 'bitLength', 'flipCommands', 'flipPosition', 'upTime', 'downTime', 'slackUp', 'slackDown', 'upMidTime', 'downMidTime', 'tiltType', 'tiltTimeUp', 'tiltTimeDown',
+            ['shadeType', 'bitLength', 'flipCommands', 'flipPosition', 'upTime', 'downTime', 'slackUp', 'slackDown', 'upMidTime', 'downMidTime', 'tiltType', 'tiltTimeUp', 'tiltTimeDown', 'tiltDeadTime',
              'tiltFirstOnOpen', 'tiltFirstOnClose', 'stepSize', 'sunSensor', 'repeats', 'ledFeedback', 'stateVocab', 'outputMode', 'pulseTime']
                 .forEach(k => { if (m[k] !== undefined) obj[k] = m[k]; });
             obj.proto = m.proto < 8 ? m.proto : c.proto;

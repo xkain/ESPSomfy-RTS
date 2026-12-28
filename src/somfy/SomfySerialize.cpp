@@ -205,7 +205,8 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
     // a deliberate type change calls for a recalibration anyway.
     // Defaults, not 0: same literals as the member initializers in Somfy.h. 0 would break position
     // computing (guarded by `if(...Time == 0) return`) and fail the UI's edit form bounds (>= 1).
-    if(obj.containsKey("shadeType") && this->shadeType != oldType) {
+    // Not on creation (no id yet, see addShade): there is no old type, and a copy sends its times.
+    if(obj.containsKey("shadeType") && this->shadeType != oldType && this->getShadeId() != 255) {
       this->upTime = 10000;
       this->downTime = 10000;
       this->tiltTimeUp = 7000;
