@@ -2381,7 +2381,7 @@ class Somfy {
         const pair = (key, a, b) => { if (st.lift && tt !== 3 && (a || b)) add(tr(key), `${a ? sec(a) : '–'} / ${b ? sec(b) : '–'}`); };
         pair('SETUP_DEADTIME', shade.slackUp, shade.slackDown);
         pair('SETUP_MID_TIME', shade.upMidTime, shade.downMidTime);
-        if (tt > 0 && shade.tiltTimeUp > 0) add(setup ? setup.titleFor(shade, 'tilt') : '', `${sec(shade.tiltTimeUp)} / ${sec(shade.tiltTimeDown)}`);
+        if (tt > 0 && shade.tiltTimeUp > 0) add(setup ? setup.titleFor(shade, 'tilt') : '', setup?.byStep(shade) ? setup.valueFor(shade, 'tilt') : `${sec(shade.tiltTimeUp)} / ${sec(shade.tiltTimeDown)}`);
         if (this.shadeTypeSupportsMy(type) && setup) {
             const my = shade.myPos >= 0 ? setup.t(shade.simMy ? 'SETUP_S_MY_SIM' : 'SETUP_S_MY', { pos: shade.myPos }) + (tt && shade.myTiltPos >= 0 ? ` · ${setup.t('SETUP_S_MY_TILT', { tilt: shade.myTiltPos })}` : '') : tr('CARD_MY_NONE');
             add(tr('SETMYPOS_TITLE'), my);
@@ -5032,9 +5032,9 @@ class Somfy {
 
             disp('divTiltSettings', st.tilt, 'flex');
             disp('shdTravelTimes', hasLift && curTilt !== 3, 'grid');
-            disp('shdTiltTimes', curTilt > 0, 'grid');
-            disp('shdTiltDead', curTilt === 2, 'grid');
-            disp('divShadeTimings', (hasLift && curTilt !== 3) || curTilt > 0, 'flex');
+            disp('divShadeTilt', curTilt > 0, 'flex');
+            disp('divShadeTimings', hasLift && curTilt !== 3, 'flex');
+            this.showTiltFields();
             disp('divShadeMyTile', supportsMy, 'flex');
             disp('divShadeContact', this.dryContactShadeTypes.includes(type), 'flex');
             const W = typeof shadeSetup !== 'undefined' ? shadeSetup.words(type) : null;
@@ -5103,7 +5103,63 @@ class Somfy {
         ['fldShadeTiltDead', 'tiltDeadTime']];
     fillShadeTimes(shade) {
         Somfy.SHADE_TIMES.forEach(([id, k]) => { get(id).value = typeof shade[k] === 'number' && shade[k] > 0 ? shade[k] / 1000 : ''; });
+        this.fillTiltSteps(shade);
         this.showShadeExtraTimes();
+    }
+    // Slat tilt by time or by motor steps. The duration of a step is the step size of the Behaviour
+    // tile, which hides there meanwhile (see data-tiltsteps).
+    static TILT_STEPS = [['fldTiltStepsClose', 'n'], ['fldTiltStepsOpen', 'm'], ['fldTiltStepsIdle', 'x']];
+    canTiltSteps() {
+        const v = (id) => parseInt(get(id).value, 10);
+        return typeof shadeSetup !== 'undefined' && shadeSetup.canStep({ shadeType: v('selShadeType'), tiltType: v('selTiltType'), proto: v('selShadeProto'), bitLength: v('selShadeBitLength') });
+    }
+    fillTiltSteps(shade) {
+        const on = shade.tiltSteps > 0, k = on ? shadeSetup.stepsOf(shade) : {};
+        document.querySelector(`[name="shdTiltMethod"][value="${on ? 'steps' : 'time'}"]`).checked = true;
+        Somfy.TILT_STEPS.forEach(([id, f]) => { get(id).value = get(id).defaultValue = k[f] ?? ''; });
+        get('fldTiltStepTime').value = (shade.stepSize || 100) / 1000;
+        this.showTiltFields();
+    }
+    showTiltFields() {
+        const can = this.canTiltSteps(), steps = can && get('rbTiltSteps').checked, integ = get('selTiltType').value === '2';
+        const show = (id, on, d) => { get(id).style.display = on ? d : 'none'; };
+        show('shdTiltMethod', can, 'flex');
+        show('shdTiltTimes', !steps, 'grid');
+        show('shdTiltDead', !steps && integ, 'grid');
+        show('shdTiltSteps', steps, 'grid');
+        get('somfyShade').toggleAttribute('data-tiltsteps', steps);
+        get('pShadeTilt').textContent = tr(steps ? 'DEVICE_TILT_STEPS_DESC' : 'DEVICE_TILT_TIMES_DESC');
+        get('divShadeTilt').querySelector('.gen-btn span').textContent = tr(steps ? 'SETUP_STEP_RECOUNT' : 'SETUP_REMEASURE');
+    }
+    tiltStepTimeChanged(el) {
+        const ms = Math.round(parseFloat(el.value) * 1000), sl = get('slidStepSize');
+        if (!(ms >= 10 && ms <= 1000)) return;
+        sl.value = ms;
+        syncSliderProgress(sl);
+        this.stepSizeChanged(sl);
+    }
+    changedTiltSteps() {
+        const d = this._shdData;
+        if (!d || !this.canTiltSteps()) return null;
+        const was = d.tiltSteps > 0, on = get('rbTiltSteps').checked, name = (v) => tr(v ? 'DEVICE_TILT_BY_STEPS' : 'DEVICE_TILT_BY_TIME');
+        const diffs = was === on ? [] : [{ label: tr('DEVICE_TILT_METHOD'), from: name(was), to: name(on) }];
+        get('rbTiltSteps').classList.toggle('is-dirty', was !== on);
+        if (!on) return was ? { diffs, fields: { tiltSteps: 0, tiltExtraSteps: 0 } } : null;
+        Somfy.TILT_STEPS.forEach(([id]) => {
+            const el = get(id);
+            el.classList.toggle('is-dirty', el.value !== el.defaultValue);
+            if (el.value !== el.defaultValue) diffs.push({ label: get(id.replace('fld', 'lbl')).textContent, from: el.defaultValue, to: el.value });
+        });
+        const ms = parseInt(get('slidStepSize').value, 10);
+        if (!diffs.length && ms === d.stepSize) return null;
+        const num = (id) => Number(get(id).value || NaN), k = { n: num('fldTiltStepsClose'), m: num('fldTiltStepsOpen'), x: Number(get('fldTiltStepsIdle').value) };
+        return { diffs, fields: shadeSetup.stepsValid(k) ? shadeSetup.stepFields(k, ms) : null };
+    }
+    // "By steps" just chosen, nothing filled in: go straight to counting instead of saving an empty form.
+    tiltSetup() {
+        const id = parseInt(get('spanShadeId').innerText, 10), start = get('rbTiltSteps').checked && this.canTiltSteps() && !get('fldTiltStepsClose').value;
+        if (start) { this.fillTiltSteps(this._shdData); this.updateShadeDirty(); }
+        shadeSetup.fromEdit(id, 'tilt', start ? 'stry' : undefined);
     }
     showShadeExtraTimes() {
         const d = this._shdData || {}, lift = get('shdTravelTimes').style.display !== 'none' && String(d.shadeType) === get('selShadeType').value;
@@ -5132,6 +5188,7 @@ class Somfy {
     }
     onShadeProtoChanged(el) {
         get('somfyShade').setAttribute('data-proto', el.value);
+        this.showTiltFields();
         this.relayoutOptionGrids();
     }
 
@@ -5196,14 +5253,16 @@ class Somfy {
         const LB = { name: 'NAME', shadeType: 'DEVICE_TYPE', tiltType: 'DEVICE_TILT_TYPE', roomId: 'ROOM', proto: 'PROTOCOL', bitLength: 'BIT', remoteAddress: 'DEVICE_ID',
             gpioUp: 'DEVICE_GPIO_UP', gpioMy: 'DEVICE_GPIO_MY', gpioDown: 'DEVICE_GPIO_DOWN', gpioLLTrigger: 'DEVICE_LL_TRIGGER', sunSensor: 'DEVICE_SUN_SENSOR',
             flipCommands: 'DEVICE_FLIP_COMMANDS', flipPosition: 'DEVICE_FLIP_POSITION', simMy: 'DEVICE_FAVORITE_POSITION', outputMode: 'DEVICE_OUTPUT_MODE_DESC',
-            pulseTime: 'DEVICE_PULSE_TIME_DESC', stateVocab: 'DEVICE_STATE_VOCAB_DESC', repeats: 'FRAME_REPEATS', stepSize: 'DEVICE_STEP_SIZE_MIN', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
+            pulseTime: 'DEVICE_PULSE_TIME_DESC', stateVocab: 'DEVICE_STATE_VOCAB_DESC', repeats: 'FRAME_REPEATS', stepSize: page.hasAttribute('data-tiltsteps') ? 'DEVICE_STEP_TIME' : 'DEVICE_STEP_SIZE', ledFeedback: 'LED_FEEDBACK', dashShow: 'DASH_SHOW' };
         const { now, diffs } = this._dirtyDiffs(page, LB, this._shdLoaded);
         const times = this.changedShadeTimes();
         times.forEach(({ el }) => {
             el.classList.add('is-dirty');
             diffs.push({ label: get(el.id.replace('fld', 'lbl')).textContent, from: el.defaultValue, to: el.value });
         });
-        this.previewSetupSteps(now, times);
+        const steps = this.changedTiltSteps();
+        if (steps) diffs.push(...steps.diffs);
+        this.previewSetupSteps(now, times, steps);
         this._dirtyBar(this._shdSaveBar, diffs);
         this.renderShadeHero();
     }
@@ -5211,17 +5270,18 @@ class Somfy {
     // at once, and the mask goes with the save (see saveShade).
     static STEP_OF_FIELD = { flipCommands: 'dir', upTime: 'cal', downTime: 'cal', slackUp: 'cal', slackDown: 'cal', upMidTime: 'cal', downMidTime: 'cal', tiltTimeUp: 'tilt', tiltTimeDown: 'tilt', tiltDeadTime: 'tilt',
         flipPosition: 'opts', sunSensor: 'opts', repeats: 'opts', ledFeedback: 'opts', simMy: 'opts' };
-    previewSetupSteps(now, times) {
+    previewSetupSteps(now, times, steps) {
         const d = this._shdData;
         if (!d || typeof shadeSetup === 'undefined' || get('spanShadeId').innerText === '*') return;
         const loaded = d.setupSteps || 0;
         let mask = loaded;
         const changed = Object.keys(Somfy.STEP_OF_FIELD).filter(k => k in now && String(now[k]) !== String(this._shdLoaded[k])).concat(times.map(t => t.k));
         changed.forEach(k => { mask |= SETUP_BIT[Somfy.STEP_OF_FIELD[k]]; });
-        const preview = Object.assign({}, d, now, { setupSteps: mask });
+        if (steps?.fields) mask |= SETUP_BIT.tilt;
+        const preview = Object.assign({}, d, now, steps?.fields, { setupSteps: mask });
         times.forEach(({ el, k }) => { const v = parseFloat(el.value); if (!isNaN(v)) preview[k] = Math.round(v * 1000); });
         this._shdSteps = mask;
-        const sig = JSON.stringify([mask, preview.flipCommands, preview.upTime, preview.downTime, preview.tiltTimeUp, preview.tiltTimeDown, preview.sunSensor, preview.repeats]);
+        const sig = JSON.stringify([mask, preview.flipCommands, preview.upTime, preview.downTime, preview.tiltTimeUp, preview.tiltTimeDown, preview.tiltSteps, preview.tiltExtraSteps, preview.sunSensor, preview.repeats]);
         if (sig === this._shdStepsSig) return;
         this._shdStepsSig = sig;
         shadeSetup.renderEditPanel(preview);
@@ -5413,6 +5473,10 @@ class Somfy {
                 return ui.fieldError(el, tr(dead ? 'ERR_TILT_DEADTIME_INVALID' : slack ? 'ERR_DEADZONE_INVALID' : mid ? 'ERR_MIDCOURSE_INVALID' : k.startsWith('tilt') ? 'SETUP_ERR_TILT_TIMES' : 'SETUP_ERR_TIMES'));
             obj[k] = Math.round(v * 1000);
         }
+        const steps = this.changedTiltSteps();
+        if (steps && !steps.fields) return ui.fieldError('fldTiltStepsClose', shadeSetup.t('ERR_TILT_STEPS_INVALID', { MAX: TILT_STEPS_MAX }));
+        // First: a tilt time typed after going back to "By time" must win.
+        if (steps) Object.assign(obj, steps.fields, times.length ? Object.fromEntries(times.map(t => [t.k, obj[t.k]])) : null);
         if (times.some(t => !t.k.startsWith('tilt'))) {
             const T = Object.assign({}, this._shdData, obj), su = T.slackUp || 0, sd = T.slackDown || 0, mu = T.upMidTime || 0, md = T.downMidTime || 0;
             const vis = id => get(id).offsetParent !== null ? id : null;

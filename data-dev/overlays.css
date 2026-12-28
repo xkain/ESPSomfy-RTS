@@ -2892,6 +2892,12 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-meas b { margin-top: 2px; font-size: var(--fs-6); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-meas .cur { border-color: var(--on-fill); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chrono { font-size: clamp(40px, 4.4vw, 64px); text-align: left; }
+#divShadeSetup :is(.wiz-main, .genmod-body) .setup-chrono small { color: var(--text-3); font-size: .5em; }
+#divShadeSetup #setupStepUndo[hidden] { display: none; }
+#divShadeSetup :is(.wiz-main, .genmod-body) .setup-meas-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#divShadeSetup :is(.wiz-main, .genmod-body) .wiz-body > button.btn:is(.setup-step-btn, .setup-step-done) { align-self: stretch; width: 100%; max-width: 420px; touch-action: manipulation; }
+#divShadeSetup :is(.wiz-main, .genmod-body) .wiz-body > button.btn.setup-step-btn { min-height: 64px; font-size: var(--fs-5); }
+#divShadeSetup :is(.wiz-main, .genmod-body) .wiz-body > button.setup-step-done:disabled { background: var(--surface-2) !important; color: var(--text-3) !important; }
 #divShadeSetup :is(.wiz-main, .genmod-body) :is(.setup-marks, .setup-mypos) { border: 0; border-radius: var(--r-3); background: var(--surface-2); }
 /* Tablet: steps in a band above the content, close button at the end of the title line. */
 @media (max-width: 999px) {

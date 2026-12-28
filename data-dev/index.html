@@ -1462,6 +1462,18 @@
                                                         <div class="gen-input-box dirty-target"><input id="fldShadeMidDown" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
                                                     </div>
                                                 </div>
+                                                <p class="gen-tile-desc" tr="DEVICE_TIMES_DESC"></p>
+                                                <button type="button" class="gen-btn" onclick="shadeSetup.fromEdit(parseInt(document.getElementById('spanShadeId').innerText, 10), 'cal');"><svg><use href="#svg-tiltTime"></use></svg><span tr="SETUP_REMEASURE"></span></button>
+                                            </div>
+                                            <div id="divShadeTilt" class="gen-tile">
+                                                <h3 class="gen-tile-title" data-ref="13.12"><span tr="SETUP_T_TILT"></span></h3>
+                                                <div id="shdTiltMethod" class="gen-field">
+                                                    <span class="gen-field-label" tr="DEVICE_TILT_METHOD"></span>
+                                                    <span class="gen-seg">
+                                                        <label><input type="radio" name="shdTiltMethod" value="time" onchange="somfy.showTiltFields();"><span tr="DEVICE_TILT_BY_TIME"></span></label>
+                                                        <label><input type="radio" id="rbTiltSteps" name="shdTiltMethod" value="steps" onchange="somfy.showTiltFields();"><span tr="DEVICE_TILT_BY_STEPS"></span></label>
+                                                    </span>
+                                                </div>
                                                 <div id="shdTiltTimes" class="gen-field-pair">
                                                     <div class="gen-field">
                                                         <label id="lblShadeTiltUp" class="gen-field-label" for="fldShadeTiltUp"></label>
@@ -1478,8 +1490,26 @@
                                                         <div class="gen-input-box dirty-target"><input id="fldShadeTiltDead" class="gen-input" type="number" min="0" max="5" step="0.1" placeholder="0"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
                                                     </div>
                                                 </div>
-                                                <p class="gen-tile-desc" tr="DEVICE_TIMES_DESC"></p>
-                                                <button type="button" class="gen-btn" onclick="shadeSetup.fromEdit(parseInt(document.getElementById('spanShadeId').innerText, 10), parseInt(get('selTiltType').value, 10) === 3 ? 'tilt' : 'cal');"><svg><use href="#svg-tiltTime"></use></svg><span tr="SETUP_REMEASURE"></span></button>
+                                                <div id="shdTiltSteps" class="gen-field-pair">
+                                                    <div class="gen-field">
+                                                        <label id="lblTiltStepsClose" class="gen-field-label" for="fldTiltStepsClose" tr="DEVICE_STEPS_CLOSE"></label>
+                                                        <div class="gen-input-box dirty-target"><input id="fldTiltStepsClose" class="gen-input" type="number" min="1" max="127" step="1"><span class="gen-input-unit" tr="UNIT_STEPS"></span></div>
+                                                    </div>
+                                                    <div class="gen-field">
+                                                        <label id="lblTiltStepsOpen" class="gen-field-label" for="fldTiltStepsOpen" tr="DEVICE_STEPS_OPEN"></label>
+                                                        <div class="gen-input-box dirty-target"><input id="fldTiltStepsOpen" class="gen-input" type="number" min="1" max="127" step="1"><span class="gen-input-unit" tr="UNIT_STEPS"></span></div>
+                                                    </div>
+                                                    <div class="gen-field">
+                                                        <label id="lblTiltStepsIdle" class="gen-field-label" for="fldTiltStepsIdle" tr="DEVICE_STEPS_IDLE"></label>
+                                                        <div class="gen-input-box dirty-target"><input id="fldTiltStepsIdle" class="gen-input" type="number" min="0" max="126" step="1"><span class="gen-input-unit" tr="UNIT_STEPS"></span></div>
+                                                    </div>
+                                                    <div class="gen-field">
+                                                        <label id="lblTiltStepTime" class="gen-field-label" for="fldTiltStepTime" tr="DEVICE_STEP_TIME"></label>
+                                                        <div class="gen-input-box dirty-target"><input id="fldTiltStepTime" class="gen-input" type="number" min="0.01" max="1" step="0.01" oninput="somfy.tiltStepTimeChanged(this);"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                    </div>
+                                                </div>
+                                                <p id="pShadeTilt" class="gen-tile-desc"></p>
+                                                <button type="button" class="gen-btn" onclick="somfy.tiltSetup();"><svg><use href="#svg-tiltTime"></use></svg><span></span></button>
                                             </div>
                                             <div id="divShadeContact" class="gen-tile">
                                                 <h3 class="gen-tile-title" data-ref="13.6"><span tr="DEVICE_TILE_CONTACT"></span></h3>
