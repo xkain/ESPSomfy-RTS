@@ -153,6 +153,8 @@ Une carte de groupe montre le **nom**, le **résumé** de ses membres (*5/5 ouve
 de ses quatre premiers membres (puis *+1*, *+8*… s'il y en a d'autres) et trois touches : monter,
 **my**, descendre. Toucher la carte ouvre la [fenêtre de commande](control-window.md#group) du
 groupe, avec la liste de ses membres. Un groupe à capteur soleil a lui aussi son bouton soleil.
+Un maillon de chaîne devant ce résumé signale un [groupe appairé](../home/groups/index.md#types) ; un
+groupe libre n'a pas de repère.
 
 Avec les **cartes compactes** (voir [Personnaliser](customize.md#display)), la carte tient sur
 une ligne : les touches passent à côté du nom, et les dessins sont remplacés par une barre à un

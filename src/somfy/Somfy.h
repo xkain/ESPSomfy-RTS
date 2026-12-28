@@ -48,8 +48,10 @@ static_assert(SOMFY_LEGACY_LINKED_REMOTES + SOMFY_EXTRA_LINKED_REMOTES == SOMFY_
 
 // Domain-model enums; the radio protocol ones (radio_proto, somfy_commands) are in SomfyRadioCodec.h.
 enum class group_types : byte {
-  channel = 0x00
+  channel = 0x00, // paired: every motor knows the group address, one frame moves them all
+  free = 0x01     // not paired: one command per member, with its own address
 };
+inline group_types toGroupType(uint8_t v) { return v == 0x01 ? group_types::free : group_types::channel; }
 enum class shade_types : byte {
   roller = 0x00,
   blind = 0x01,
@@ -390,6 +392,8 @@ class SomfyShade : public SomfyRemote {
     void setTarget(float target);
     bool isAtTarget();
     bool isToggle();
+    bool isDryContact();
+    bool ignoresDown() { return this->windLast && millis() - this->windLast < SOMFY_NO_WIND_REMOTE_TIMEOUT; }
     bool supportsMyPosition();
     void moveToTarget(float pos, float tilt = -1.0f);
     void moveToTiltTarget(float target);
@@ -495,6 +499,14 @@ class SomfyGroup : public SomfyRemote {
     int8_t direction = 0; // 0 = stopped, 1=down, -1=up.
     char name[21] = "";
     uint8_t linkedShades[SOMFY_MAX_GROUPED_SHADES];
+    uint32_t haltAt = 0; // free group, RAM only: last stop, see RadioJobQueue::groupCommand()
+    bool isFree() { return this->groupType == group_types::free; }
+    // Free group being paired: bit (shadeId - 1) = this motor already knows the group address.
+    uint32_t pairedShades = 0;
+    static uint32_t shadeBit(uint8_t shadeId) { return shadeId > 0 && shadeId <= 32 ? 1UL << (shadeId - 1) : 0; }
+    bool isPairedWith(uint8_t shadeId) { return this->hasShadeId(shadeId) && (!this->isFree() || (this->pairedShades & shadeBit(shadeId)) != 0); }
+    bool pairShade(uint8_t shadeId);
+    void settleType();
     void setGroupId(uint8_t id) { groupId = id; }
     uint8_t getGroupId() { return groupId; }
     bool save();

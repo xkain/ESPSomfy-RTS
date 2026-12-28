@@ -5,6 +5,11 @@ class GroupSetup {
     t(key, vars) { let s = tr(key); Object.keys(vars || {}).forEach(k => { s = s.split(`{${k}}`).join(vars[k]); }); return s; }
     hasLed() { return typeof window.__ledPin === 'number' && window.__ledPin >= 0; }
     wired(sh) { return !!sh && sh.proto >= 8; }
+    isFree(g) { return !!g && g.groupType === 1; }
+    typeIcon(g) { return this.isFree(g) ? 'svg-linkOff' : 'svg-link'; }
+    typeName(g) { return tr(this.isFree(g) ? 'GROUP_FREE' : 'GROUP_PAIRED'); }
+    isPaired(g, id) { return !this.isFree(g) || (((g.pairedShades || 0) >>> (id - 1)) & 1) === 1; }
+    pairedIds(g) { return (g.linkedShades || []).map(x => x.shadeId).filter(id => this.isPaired(g, id)); }
     canJoin(sh) { return !!sh && (sh.paired || this.wired(sh)); }
     icoOf(shade) { return (somfy.shadeTypes.find(x => x.type === shade.shadeType) || {}).indic || 'svg-indicShutter'; }
     $(sel) { return this.div ? this.div.querySelector(sel) : null; }
@@ -17,16 +22,16 @@ class GroupSetup {
         if (typeof cb === 'function') cb();
     }
 
-    // ---------- Creation wizard: 4 steps in the wiz- shell (overlays.css) ----------
-    // Name and room → devices → linking one by one → options. The group is created when leaving
-    // step 2: linking needs its address. The linking steps reuse openMemory / holdStart /
+    // ---------- Creation wizard in the wiz- shell (overlays.css) ----------
+    // Name and room → devices → type (4) → linking one by one → options; a free group stops at its type.
+    // The group is created when leaving the type, or the devices when all are wired: linking needs its address. The linking steps reuse openMemory / holdStart /
     // confirmLink from the single-task mode (group sheet).
     open(opts = {}) {
         if (somfy.groups?.length >= (somfy.maxGroups ? somfy.maxGroups - 2 : 14)) return ui.errorMessage(get('divSomfySettings'), tr('ERR_GROUP_LIMIT_REACHED'));
         getJSONSync('/getNextGroup', (err, next) => {
             if (err) return ui.serviceError(err);
             this.s = null;
-            this.c = { name: '', roomId: opts.roomId || 0, members: [], addr: next.remoteAddress, bits: next.bitLength || 56, proto: next.proto || 0 };
+            this.c = { name: '', roomId: opts.roomId || 0, members: [], free: false, addr: next.remoteAddress, bits: next.bitLength || 56, proto: next.proto || 0 };
             this.w = { step: 0 };
             this.mountWiz();
             this.renderWiz();
@@ -53,7 +58,7 @@ class GroupSetup {
     // keepMain: called while the name is being typed, only the column and the footer are redrawn.
     renderWiz(keepMain) {
         if (this.w.mode) return this.renderLink();
-        const c = this.c, s = this.s, step = this.w.step, name = c.name.trim();
+        const c = this.c, s = this.s, step = this.w.step, name = c.name.trim(), shadeOf = (id) => (somfy.shades || []).find(x => x.shadeId === id);
         const links = s ? s.tasks : [];
         const linked = links.filter(T => T.state === 'done').length;
         const n = c.members.length;
@@ -61,9 +66,11 @@ class GroupSetup {
             ['NAME_AND_ROOM', name || tr('GSETUP_W_TO_CHOOSE')],
             ['GSETUP_W_STEP_DEVICES', tr('GSETUP_W_CHOSEN').replace('{N}', n)],
             ['GSETUP_W_STEP_LINK', tr('GSETUP_W_LINKED').replace('{N}', linked).replace('{T}', n)],
-            ['GSETUP_W_STEP_OPTS', tr('GSETUP_W_OPTS_DESC')]
+            ['GSETUP_W_STEP_OPTS', tr('GSETUP_W_OPTS_DESC')],
+            ['DEVICE_TYPE', this.typeName({ groupType: c.free ? 1 : 0 })]
         ];
-        const bar = wizStepsHtml(steps.map(([k, d], i) => ({ title: tr(k), desc: d, state: i === step ? 'on' : i < step ? 'done' : '' })));
+        const order = this.wizOrder(), at = order.indexOf(step);
+        const bar = wizStepsHtml(order.map((k, i) => ({ title: tr(steps[k][0]), desc: steps[k][1], state: i === at ? 'on' : i < at ? 'done' : '' })));
         this.$('.wiz-steps').innerHTML = bar.steps;
         this.$('.wiz-pbar').innerHTML = bar.bar;
         this.$('.wiz-now').textContent = bar.now;
@@ -106,11 +113,19 @@ class GroupSetup {
                 const on = c.members.includes(sh.shadeId), off = !this.canJoin(sh);
                 return `<button type="button" class="wiz-check${on ? ' on' : ''}" ${off ? 'disabled' : ''} aria-pressed="${on}" onclick="groupSetup.toggle(${sh.shadeId})">
                 <span class="wiz-check-icon"><svg><use href="#${this.icoOf(sh)}"></use></svg></span>
-                <span class="wiz-check-text"><b>${escHtml(sh.name)}</b><small>${escHtml(off ? tr('GSETUP_S_UNPAIRED') : `${tr(somfy.shadeTypeKey(sh.shadeType) || 'SETUP_S_PAIRED')} · ${somfy._cfgRoomName(sh.roomId)}`)}</small></span>
+                <span class="wiz-check-text"><b>${escHtml(sh.name)}</b><small>${escHtml(this.memberSub(sh, on, off))}</small></span>
                 <span class="wiz-check-box"><svg><use href="#svg-check"></use></svg></span></button>`;
-            }).join('')}</div>`;
+            }).join('')}</div>${this.memberNotes(c.members)}`;
             ok = n > 0;
             if (!ok) hint = tr('GSETUP_W_HINT_DEVICES');
+        } else if (step === 4) {
+            const radio = c.members.filter(id => !this.wired(shadeOf(id))).length;
+            const secs = Math.max(1, Math.round((radio - 1) * ((somfy._radioApplied?.txGap ?? 100) + 370) / 1000));
+            const card = (free, desc, tag = '') => `<button type="button" class="wiz-check wiz-type${c.free === free ? ' on' : ''}" aria-pressed="${c.free === free}" onclick="groupSetup.setFree(${free})">
+                <span class="wiz-check-icon"><svg><use href="#${free ? 'svg-linkOff' : 'svg-link'}"></use></svg></span>
+                <span class="wiz-check-text"><b>${tr(free ? 'GROUP_FREE' : 'GROUP_PAIRED')}${tag ? ` <em>${tag}</em>` : ''}</b><small>${desc}</small></span>
+                <span class="wiz-check-box"><svg><use href="#svg-check"></use></svg></span></button>`;
+            main.innerHTML = `${head(tr('GSETUP_TYPE_Q'))}<div class="wiz-grid">${card(false, tr('GSETUP_TYPE_PAIRED_DESC'), tr('WELCOME_RECOMMENDED'))}${card(true, tr('GSETUP_TYPE_FREE_DESC') + (radio > 1 ? ' ' + tr('GSETUP_TYPE_FREE_DELAY').replace('{N}', secs) : ''))}</div>`;
         } else if (step === 2) {
             const T = s.tasks[s.cur];
             const progress = `<div class="gen-tile"><h3 class="gen-tile-title">${tr('GSETUP_W_PROGRESS')}</h3>${links.map((L, k) => {
@@ -158,17 +173,33 @@ class GroupSetup {
         if (!keepMain) wizScrollTop(this.w, main, `${step}:${s ? s.cur : ''}`);
         const btn = (cls, attrs, key) => `<button type="button" class="gen-btn${cls}" ${attrs}>${tr(key)}</button>`;
         // Back on the left; on the right, the exit just before the main action, where users look for it.
-        this.$('.wiz-foot').innerHTML = `${step === 1 ? btn('', 'onclick="groupSetup.wizStep(0)"', 'BT_GO_BACK') : ''}
+        this.$('.wiz-foot').innerHTML = `${step === 1 || step === 4 ? btn('', `onclick="groupSetup.wizStep(${step === 4 ? 1 : 0})"`, 'BT_GO_BACK') : ''}
             <span class="wiz-foot-gap"></span><span class="wiz-foot-hint">${escHtml(hint)}</span>
             ${step === 2 && s.tasks[s.cur] ? btn(' wiz-skip', 'onclick="groupSetup.skip()"', 'SETUP_SKIP') : ''}
             ${btn(' wiz-quit', 'data-wiz-close', created ? 'SETUP_LATER' : 'BT_CANCEL')}
-            ${btn(' gen-btn-primary', `onclick="groupSetup.wizNext()"${ok ? '' : ' disabled'}`, step === 3 ? 'SETUP_FINISH' : 'BT_CONTINUE')}`;
+            ${btn(' gen-btn-primary', `onclick="groupSetup.wizNext()"${ok ? '' : ' disabled'}`, step === 3 || (this.w.conv && step === 2 && s.tasks.some(T => T.state !== 'done')) ? 'SETUP_FINISH' : step === 4 && c.free ? 'BT_CREATE' : 'BT_CONTINUE')}`;
+    }
+    allWired() { return this.c.members.every(id => this.wired((somfy.shades || []).find(x => x.shadeId === id))); }
+    wizOrder() { return this.w.conv ? [2, 3] : this.c.members.length && this.allWired() ? [0, 1, 2, 3] : this.c.free ? [0, 1, 4] : [0, 1, 4, 2, 3]; }
+    setFree(v) { this.c.free = v; this.renderWiz(); }
+    memberNotes(ids) {
+        const types = ids.map(id => (somfy.shades || []).find(x => x.shadeId === id)).filter(Boolean).map(sh => sh.shadeType);
+        const awning = types.filter(t => somfy.awningShadeTypes.includes(t)).length;
+        return awning && awning < types.length ? `<p class="wiz-info">${tr('GSETUP_NOTE_AWNING')}</p>` : '';
+    }
+    memberSub(sh, on, off) {
+        if (off) return tr('GSETUP_S_UNPAIRED');
+        if (on && somfy.gateShadeTypes.includes(sh.shadeType)) return tr('GSETUP_NOTE_GATE');
+        return `${tr(somfy.shadeTypeKey(sh.shadeType) || 'SETUP_S_PAIRED')} · ${somfy._cfgRoomName(sh.roomId)}`;
     }
     wizStep(i) { this.w.step = i; this.renderWiz(); }
     wizNext() {
         const step = this.w.step;
         if (step === 0) return this.wizStep(1);
-        if (step === 1) return this.create();
+        if (step === 1 && !this.allWired()) return this.wizStep(4);
+        if (step === 1) { this.c.free = false; return this.create(); }
+        if (step === 4) return this.create();
+        if (step === 2 && this.w.conv && this.s.tasks.some(T => T.state !== 'done')) return this.closeDone();
         if (step === 2) return this.wizStep(3);
         this.finishWiz();
     }
@@ -183,24 +214,63 @@ class GroupSetup {
         if (isNaN(c.addr) || c.addr < 1 || c.addr > 16777215) return ui.errorMessage(tr('ERR_REMOTE_ADDRESS_INVALID'));
         const owner = somfy.remoteAddressOwner(c.addr, 255, NaN);
         if (owner) return ui.errorMessage(tr(owner.isGroup ? 'ERR_REMOTE_ADDRESS_USED_GROUP' : 'ERR_REMOTE_ADDRESS_USED_DEVICE').replace('{name}', escHtml(owner.name)));
-        putJSONSync('/addGroup', { name: c.name.trim(), roomId: c.roomId, remoteAddress: c.addr, bitLength: c.bits, proto: c.proto }, (err, group) => {
+        const obj = { name: c.name.trim(), roomId: c.roomId, remoteAddress: c.addr, bitLength: c.bits, proto: c.proto, groupType: c.free ? 1 : 0 };
+        if (c.free) obj.linkedShades = c.members;
+        putJSONSync('/addGroup', obj, (err, group) => {
             if (err) return ui.serviceError(err);
             if (!somfy.groups) somfy.groups = [];
             if (!somfy.groups.some(g => g.groupId === group.groupId)) somfy.groups.push(group);
+            if (c.free) {
+                this.s = { group, tasks: [], changed: true };
+                ui.toast(tr('MSG_ADD_SUCCESS'));
+                return this.closeDone();
+            }
             const shs = c.members.map(id => somfy.shades.find(x => x.shadeId === id)).filter(Boolean);
             const wired = shs.filter(sh => this.wired(sh)), tasks = [...wired, ...shs.filter(sh => !this.wired(sh))]
                 .map(sh => ({ id: 'link', shadeId: sh.shadeId, name: sh.name, sub: 'mem', state: null }));
             this.s = { group, tasks, cur: 0, changed: true,
                 flip: group.flipCommands ? 'inv' : 'normal', rep: group.repeats ?? 1, led: group.ledFeedback ? 'oui' : 'non' };
-            const next = (k) => {
-                if (k >= wired.length) return this.wizStep(2);
-                putJSONSync('/linkToGroup', { groupId: group.groupId, shadeId: wired[k].shadeId }, (e) => {
-                    if (e) { ui.serviceError(e); return this.wizStep(2); }
-                    tasks[k].state = 'done'; tasks[k].note = tr('GSETUP_S_LINKED'); this.s.cur = k + 1;
-                    next(k + 1);
-                });
+            this.autoLink(0, wired.length);
+        });
+    }
+    // The wired devices come first in the tasks: nothing to do on their side.
+    autoLink(k, end) {
+        const s = this.s;
+        if (k >= end) return this.wizStep(2);
+        putJSONSync('/linkToGroup', this.linkBody(s.tasks[k].shadeId), (e) => {
+            if (e) { ui.serviceError(e); return this.wizStep(2); }
+            s.tasks[k].state = 'done'; s.tasks[k].note = tr('GSETUP_S_LINKED'); s.cur = k + 1;
+            this.autoLink(k + 1, end);
+        });
+    }
+    linkBody(shadeId) { return Object.assign({ groupId: this.s.group.groupId, shadeId }, this.w.conv ? { paired: true } : {}); }
+
+    // ---------- Pairing a free group, in place: the linking and options steps of the wizard ----------
+    pairLock(g) {
+        const m = (g.linkedShades || []).map(x => (somfy.shades || []).find(s => s.shadeId === x.shadeId) || x);
+        if (m.some(s => somfy.noMyShadeTypes.includes(s.shadeType))) return 'GROUP_PAIR_NO_TYPE';
+        return m.some(s => s.proto !== m[0].proto || s.bitLength !== m[0].bitLength) ? 'GROUP_PAIR_NO_PROTO' : '';
+    }
+    runPair(groupId) {
+        getJSONSync(`/group?groupId=${groupId}`, (err, group) => {
+            if (err) return ui.serviceError(err);
+            const m = group.linkedShades || [];
+            if (!m.length || this.pairLock(group)) return;
+            const start = () => {
+                const state = (sh) => this.isPaired(group, sh.shadeId) ? 'done' : null;
+                const tasks = [...m].sort((a, b) => (state(b) ? 1 : 0) - (state(a) ? 1 : 0)).map(sh => ({ id: 'link', shadeId: sh.shadeId, name: sh.name, sub: 'mem', state: state(sh) }));
+                const cur = tasks.filter(T => T.state).length;
+                this.c = { name: group.name, roomId: group.roomId, members: m.map(x => x.shadeId), free: false };
+                this.s = { group, tasks, cur, changed: true, onDone: () => somfy.openEditGroup(groupId),
+                    flip: group.flipCommands ? 'inv' : 'normal', rep: group.repeats ?? 1, led: group.ledFeedback ? 'oui' : 'non' };
+                this.w = { step: 2, conv: true };
+                this.mountWiz('GROUP_PAIR_BTN');
+                if (this.wired(m[0])) return this.autoLink(cur, tasks.length);
+                this.renderWiz();
             };
-            next(0);
+            const p = m[0];
+            if (this.wired(p) || (group.proto === p.proto && group.bitLength === p.bitLength)) return start();
+            putJSONSync('/saveGroup', { groupId, proto: p.proto, bitLength: p.bitLength }, (e) => { if (e) ui.serviceError(e); else start(); });
         });
     }
     paintRc() {
@@ -217,7 +287,7 @@ class GroupSetup {
         putJSONSync('/saveGroup', fields, (err) => {
             if (err) return ui.serviceError(err);
             if (s.rc) remotePacks.assign([{ type: 'group', id: s.group.groupId }], s.rc).catch(e => ui.serviceError(e && e.htmlError ? e : { desc: tr(e && e.status === 413 ? 'ERR_RC_TOO_LARGE' : 'ERR_RC_INSTALL') }));
-            ui.toast(tr('MSG_ADD_SUCCESS'));
+            ui.toast(tr(this.w.conv ? 'MSG_SAVE_SUCCESS' : 'MSG_ADD_SUCCESS'));
             this.closeDone();
         });
     }
@@ -246,7 +316,48 @@ class GroupSetup {
         this.mountWiz(mode === 'unlink' ? 'GSETUP_UNLINK_TIP' : 'BT_LINK_DEVICE');
         this.renderWiz();
     }
+    // Free group: one checklist to add and remove, nothing to pair.
+    openPick(group) {
+        this.c = null;
+        this.s = { group, tasks: [], changed: false, onDone: () => somfy.openEditGroup(group.groupId) };
+        this.w = { step: 0, mode: 'free', ids: (group.linkedShades || []).map(x => x.shadeId) };
+        this.mountWiz('HAB_CHOOSE_MEMBERS');
+        this.renderWiz();
+    }
+    renderPick() {
+        const w = this.w, g = this.s.group, main = this.$('.wiz-main');
+        this.$('.wiz-sum-text b').textContent = g.name;
+        this.$('.wiz-sum-text span').textContent = tr('GSETUP_W_COUNT').replace('{N}', w.ids.length);
+        main.innerHTML = `<div class="wiz-head"><h2 class="wiz-h">${tr('GSETUP_MEMBERS_Q')}</h2></div><p class="wiz-lead">${tr('GROUP_PICK_DESC')}</p>
+            <div class="wiz-grid">${(somfy.shades || []).map(sh => {
+                const on = w.ids.includes(sh.shadeId), known = on && (g.linkedShades || []).some(x => x.shadeId === sh.shadeId) && this.isPaired(g, sh.shadeId), off = known || (!on && !this.canJoin(sh));
+                return `<button type="button" class="wiz-check${on ? ' on' : ''}" ${off ? 'disabled' : ''} aria-pressed="${on}" onclick="groupSetup.togglePick(${sh.shadeId})">
+                <span class="wiz-check-icon"><svg><use href="#${this.icoOf(sh)}"></use></svg></span>
+                <span class="wiz-check-text"><b>${escHtml(sh.name)}</b><small>${escHtml(known ? tr('GSETUP_S_LINKED') : this.memberSub(sh, on, off))}</small></span>
+                <span class="wiz-check-box"><svg><use href="#svg-check"></use></svg></span></button>`;
+            }).join('')}</div>${this.memberNotes(w.ids)}`;
+        wizScrollTop(w, main, 'free');
+        this.$('.wiz-foot').innerHTML = `<span class="wiz-foot-gap"></span><button type="button" class="gen-btn wiz-quit" data-wiz-close>${tr('BT_CANCEL')}</button>
+            <button type="button" class="gen-btn gen-btn-primary" onclick="groupSetup.savePick()">${tr('BT_SAVE')}</button>`;
+    }
+    togglePick(id) {
+        const m = this.w.ids, i = m.indexOf(id);
+        if (i >= 0) m.splice(i, 1); else m.push(id);
+        this.renderWiz();
+    }
+    savePick() { this.saveMembers(this.s.group.groupId, this.w.ids, () => { this.s.changed = true; this.closeDone(); }); }
+    saveMembers(groupId, ids, done) {
+        putJSONSync('/saveGroup', { groupId, linkedShades: ids }, (err) => {
+            if (err) return ui.serviceError(err);
+            ui.toast(tr('MSG_SAVE_SUCCESS'));
+            done();
+        });
+    }
     runLink(groupId) {
+        if (this.isFree((somfy.groups || []).find(g => g.groupId === groupId))) return getJSONSync(`/group?groupId=${groupId}`, (err, group) => {
+            if (err) return ui.serviceError(err);
+            this.openPick(group);
+        });
         getJSONSync(`/groupOptions?groupId=${groupId}`, (err, data) => {
             if (err) return ui.serviceError(err);
             const avail = data.availShades || [];
@@ -260,6 +371,7 @@ class GroupSetup {
             if (err) return ui.serviceError(err);
             const sh = (group.linkedShades || []).find(x => x.shadeId === shadeId);
             if (!sh) return ui.errorMessage(tr('ERR_DEVICE_NOT_FOUND_GROUP'));
+            if (!this.isPaired(group, shadeId)) return this.saveMembers(groupId, group.linkedShades.map(x => x.shadeId).filter(id => id !== shadeId), () => { somfy.updateGroupList(); somfy.openEditGroup(groupId); });
             if (this.wired(sh)) return this.linkWired(sh, true, group);
             this.startLink('unlink', group, [{ id: 'unlink', shadeId, name: sh.name, sub: 'mem', state: null }]);
         });
@@ -277,6 +389,7 @@ class GroupSetup {
     }
     linkKeys() { return this.w.mode === 'unlink' ? ['mem', 'pair'] : ['pick', 'mem', 'pair']; }
     renderLink() {
+        if (this.w.mode === 'free') return this.renderPick();
         const x = pairMode.expert();
         this.$('.wiz-side-head .pair-mode-menu')?.remove();
         this.$('.pair-mode-badge')?.remove();
@@ -432,7 +545,7 @@ class GroupSetup {
     }
     confirmLink() {
         const T = this.task(), un = T.id === 'unlink';
-        putJSONSync(un ? '/unlinkFromGroup' : '/linkToGroup', { groupId: this.s.group.groupId, shadeId: T.shadeId }, (err, group) => {
+        putJSONSync(un ? '/unlinkFromGroup' : '/linkToGroup', un ? { groupId: this.s.group.groupId, shadeId: T.shadeId } : this.linkBody(T.shadeId), (err, group) => {
             if (err) return ui.serviceError(err);
             if (group) this.s.group = group;
             this.s.changed = true;
@@ -442,18 +555,24 @@ class GroupSetup {
     done(note) { const T = this.task(); T.state = 'done'; T.note = note; this.s.cur++; this.renderWiz(); }
     skip() { this.task().state = 'skipped'; this.s.cur++; this.renderWiz(); }
     closeDone() { if (this.div) closeOverlay(this.div); }
+    pairTile(g) {
+        const t = (g.linkedShades || []).length, n = this.pairedIds(g).length;
+        if (!this.isFree(g) || !t) return '';
+        const lock = this.pairLock(g);
+        return `<button type="button" class="cfg-tile cfg-tile-add" onclick="groupSetup.runPair(${g.groupId})"${lock ? ' disabled' : ''}><svg><use href="#svg-link"></use></svg><span>${tr('GROUP_PAIR_BTN')}</span><small>${lock ? tr(lock) : n ? tr('GROUP_PAIR_PROGRESS').replace('{N}', n).replace('{T}', t) : tr('GROUP_PAIR_DESC')}</small></button>`;
+    }
     // Group sheet: list-page tiles, the add tile first.
     renderMembers(group) {
         const list = get('divGroupMembers');
         if (!list) return;
-        const gid = group.groupId;
-        list.innerHTML = `<button type="button" id="btnLinkShade" class="cfg-tile cfg-tile-add" onclick="groupSetup.runLink(${gid})"><svg><use href="#svg-add"></use></svg><span>${tr('BT_LINK_DEVICE')}</span><small>${tr('GROUP_LINK_DESC')}</small></button>`
+        const gid = group.groupId, free = this.isFree(group);
+        list.innerHTML = `<button type="button" id="btnLinkShade" class="cfg-tile cfg-tile-add" onclick="groupSetup.runLink(${gid})"><svg><use href="#svg-add"></use></svg><span>${tr(free ? 'HAB_CHOOSE_MEMBERS' : 'BT_LINK_DEVICE')}</span><small>${tr(free ? 'GROUP_PICK_DESC' : 'GROUP_LINK_DESC')}</small></button>${this.pairTile(group)}`
             + (group.linkedShades || []).map(sh => {
                 const typeKey = somfy.shadeTypeKey(sh.shadeType);
                 return `<div class="cfg-tile" data-shadeid="${sh.shadeId}" onclick="somfy.openEditShade(${sh.shadeId})">
             <div class="cfg-tile-top"><span class="cfg-tile-icon"><svg><use href="#${this.icoOf(sh)}"></use></svg></span>${somfy.cfgTileMenu(`groupSetup.runUnlink(${gid}, ${sh.shadeId})`, '', 'GSETUP_UNLINK_TIP')}</div>
             <div class="cfg-tile-name"><span class="name-text">${escHtml(sh.name)}</span>${typeKey ? `<span class="cfg-tile-sub">${tr(typeKey)}</span>` : ''}</div>
-            <div class="cfg-tile-foot"><span class="grp-paired">${tr('GSETUP_S_LINKED')}</span><span class="cfg-tile-id">${sh.remoteAddress}</span></div>
+            <div class="cfg-tile-foot">${!this.isPaired(group, sh.shadeId) ? '<span></span>' : `<span class="grp-paired">${tr('GSETUP_S_LINKED')}</span>`}<span class="cfg-tile-id">${sh.remoteAddress}</span></div>
             </div>`;
             }).join('');
     }

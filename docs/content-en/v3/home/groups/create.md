@@ -1,5 +1,5 @@
 ---
-fr_source: 31dd0d556963
+fr_source: 56e4b46ad0b0
 ---
 
 # Creating a group
@@ -7,9 +7,14 @@ fr_source: 31dd0d556963
 On the [Home](../index.md) page, the `Add group` block at the top of the list, or a room's
 `Add here` line, opens the **Create a group** wizard, already set to that room in the second case.
 The **Groups** tile of the dashboard's
-[Create and manage](../../dashboard/index.md#create-manage) panel opens it too. In four steps it
-goes from the group's name to the pairing of each of its devices, then to its options. The group
-is **created at the end of the second step**: pairing needs its address.
+[Create and manage](../../dashboard/index.md#create-manage) panel opens it too. It goes from the
+group's name to the choice of its devices, then to its [type](index.md#types).
+
+| Type chosen | Steps |
+|---|---|
+| **Free group** | three: the name, the devices, the type. `Create` finishes |
+| **Paired group** | five: the pairing of each device and the options are added. The group is **created when leaving the type step**: pairing needs its address |
+| All the ticked devices are wired | four: the type is not asked, there is nothing to pair |
 
 If the 14 groups already exist, the wizard does not open: *Maximum group limit reached. Please
 delete one before creating a new one.*
@@ -19,12 +24,12 @@ delete one before creating a new one.*
 | Area | Content |
 |---|---|
 | **Identity column** | the **Create a group** title, the name typed (*New group* while it is empty) and *2 device(s)* |
-| **Steps** | **Name and room**, **Devices**, **Pairing**, **Options**, each with its summary: the name (or *To choose*), *2 chosen*, *1 of 2* paired, *Direction and range* |
+| **Steps** | **Name and room**, **Devices**, **Type**, **Pairing**, **Options**, each with its summary: the name (or *To choose*), *2 chosen*, *Paired group*, *1 of 2* paired, *Direction and range* |
 | **Footer** | the hint about what is missing to continue, then the step's buttons |
 
 The layout depends on the screen: on a computer, the steps are listed in the left column; on a
 tablet, they move into a banner above the content, reduced to their name; on a phone, the window
-takes the whole screen and the banner keeps only the current step, for example *Step 3 of 4 ·
+takes the whole screen and the banner keeps only the current step, for example *Step 4 of 5 ·
 Pairing*, and a progress bar.
 
 As long as the group is not created, `Cancel` (or the cross) closes the wizard without creating
@@ -52,8 +57,8 @@ free one. There is usually nothing to change here.
 
 ![Step 2: the devices to bring together](v3/img/groupes-etape-2){ .on-glb }
 
-**Which devices should this group control?** — *Each ticked device will be paired with the group
-in the next step, one at a time. You can add more later.*
+**Which devices should this group control?** — *Tick the devices to control together. You
+can add more later.*
 
 Each device is shown with its icon, its name, its type and its room. A click ticks or unticks it.
 
@@ -62,18 +67,33 @@ Each device is shown with its icon, its name, its type and its room. A click tic
 | A radio device is not paired | it is grayed out, marked *not paired*: it cannot join a group as long as its motor does not know it |
 | A wired device (`IO-Relay`, `IO_Remote`) | offered like the others: it has no pairing, and joins the group without a Prog step |
 | No device exists | *No device to add: create a device first.*: the wizard cannot go further |
+| A garage door or a gate is ticked | its line says so: *This device will open and close with the group* |
+| An awning is ticked along with other types | a note under the list: *Close will also extend the awning.* |
 | The first device ticked | the group's frame length takes its own (56 or 80 bits) |
 
 `Continue` stays grayed out as long as no device is ticked (*Choose at least one device*).
 `Go back` returns to the name.
 
-`Continue` **creates the group**. Before that, the interface checks the ID: an ID outside 1 to
-16777215, or already held by a device or another group, is refused with a message naming its
-owner. Once the group is created, the first two steps can no longer be reached.
+## Step 3: the type { #type }
 
-## Step 3: pairing { #pairing }
+![Step 3: the type of group](v3/img/groupes-etape-3){ .on-glb }
 
-![Step 3: pairing, one device after another](v3/img/groupes-etape-3){ .on-glb }
+**Which type of group?** The step is missing if all the ticked devices are wired.
+
+| Choice | What the card says |
+|---|---|
+| **Paired group** *(recommended)*, chosen in advance | *More efficient: a single radio command, all start at the same time. Each device has to be paired once.* |
+| **Free group** | *More flexible: no pairing, devices can be changed at any time. They start one after the other (about 1 s in all).* This time, from the first start to the last, is worked out from the number of radio devices ticked and the radio setting |
+
+The step's button **creates the group**: `Create` for a free group, which is ready at once and
+closes the wizard (*Added successfully*); `Continue` for a paired group, which moves on to pairing.
+Before that, the interface checks the ID: an ID outside 1 to 16777215, or already held by a device
+or another group, is refused with a message naming its owner. Once the group is created, the
+previous steps can no longer be reached.
+
+## Step 4: pairing { #pairing }
+
+![Step 4: pairing, one device after another](v3/img/groupes-etape-4){ .on-glb }
 
 The wired devices ticked are part of the group as soon as it is created: they appear at the top
 of the progress, already marked *paired*. The ticked radio devices are then paired **one by
@@ -141,9 +161,9 @@ In expert mode, the current device only has three buttons, with no question:
     it is the **group** that sends Prog, with its own address. The motor keeps its individual
     address and its remotes.
 
-## Step 4: the options { #options }
+## Step 5: the options { #options }
 
-![Step 4: the group's options](v3/img/groupes-etape-4){ .on-glb }
+![Step 5: the group's options](v3/img/groupes-etape-5){ .on-glb }
 
 The title states the result: **“Kitchen” is ready** — *All devices respond to the group.* —, or
 **“Kitchen” has been created** if devices were skipped: *Devices not paired with the group are

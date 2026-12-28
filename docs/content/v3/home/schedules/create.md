@@ -168,8 +168,11 @@ Pour un groupe, un avertissement peut apparaître sous les choix :
 - avec `Inclinaison seule`, si un membre ne gère pas l'inclinaison : *Les équipements du groupe
   ne gérant pas l'inclinaison ignoreront cette commande ; leur hauteur restera inchangée.*
 
-Pour un groupe visé en pourcentage, chaque membre reçoit sa propre commande et rejoint la cible
-de son côté. `Ma position` envoie au contraire une seule commande **My** au groupe.
+Pour un [groupe appairé](../groups/index.md#principle), `Ouvrir`, `Fermer` et `Ma position` partent
+en une seule commande, sauf pour certains équipements ; une position `Personnalisée` est envoyée à
+chaque membre, qui rejoint la cible de son côté. Pour un
+[groupe libre](../groups/index.md#free), chaque membre reçoit toujours sa propre commande. Avec
+`Ma position`, ceux qui sont en mouvement à ce moment-là finissent leur course.
 
 ### Une scène pour cible { #scene }
 

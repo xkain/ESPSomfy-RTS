@@ -854,7 +854,7 @@ void ScheduleController::executeAction(const pending_action_t &act) {
     }
     if(isMy) {
       DBG_PRINTF("Schedule %u: group %u -> MY command\n", act.ruleId, act.targetId);
-      radioJobs.groupCommand(group->getGroupId(), somfy_commands::My);
+      radioJobs.groupMy(group->getGroupId());
     }
     else if(isTiltOnly) {
       DBG_PRINTF("Schedule %u: group %u -> tilt only %d%%\n", act.ruleId, act.targetId, act.targetTilt);
@@ -915,7 +915,7 @@ void ScheduleController::checkVerifications() {
       if(!group) { rule->verifyAttemptsLeft = 0; continue; }
       if(isMy) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, MY command)\n", rule->getId(), rule->targetId);
-        radioJobs.groupCommand(group->getGroupId(), somfy_commands::My);
+        radioJobs.groupMy(group->getGroupId());
       }
       else if(isTiltOnly) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, tilt only)\n", rule->getId(), rule->targetId);

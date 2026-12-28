@@ -1703,6 +1703,7 @@ button.is-busy::before {
 #divHomePnl.dash-compact-groups .gcard .dcard-kb svg { width: 19px; height: 19px; }
 #divHomePnl.dash-compact-groups .gcard .dcard-sun-btn { display: none !important; }
 #divHomePnl:not(.dash-compact-groups) .gcard .cc-sunb { display: none; }
+.gc-link { width: 13px; height: 13px; margin: -2px 5px -2px 0; vertical-align: -2px; }
 .groupctl-name .cc-sunb { position: static; width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; filter: none; }
 .groupctl-name .cc-sunb svg { width: 14px; height: 14px; }
 .groupctl-name .cc-sunb[data-on="true"] { display: inline-grid; }
@@ -2683,6 +2684,9 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 .wiz-check-box { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-left: auto; box-sizing: border-box; border: 2px solid var(--control-border); border-radius: 7px; color: transparent; }
 .wiz-check.on .wiz-check-box { border-color: var(--on-fill); background: var(--on-fill); color: var(--on-fill-text); }
 .wiz-check-box svg { width: 14px; height: 14px; fill: currentColor; opacity: 1; }
+.wiz-type .wiz-check-text b { white-space: normal; }
+.wiz-type .wiz-check-text small { margin-top: 4px; line-height: 1.45; }
+.wiz-type em { margin-left: 6px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--surface-2); font-size: var(--fs-2); font-style: normal; font-weight: 600; color: var(--text-2); }
 .wiz-keep .wiz-check-text b { white-space: normal; }
 .wiz-adv summary { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-3); font-weight: 700; color: var(--color-accent); cursor: pointer; }
 .wiz-adv summary span { font-weight: 500; color: var(--text-3); }

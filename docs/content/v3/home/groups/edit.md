@@ -19,11 +19,11 @@ Le bandeau est à gauche sur ordinateur, en haut de la page sur tablette et tél
 | **Titre** | **Groupe** |
 | **Sous-titre** | la pièce et le nombre de membres : *Salon · 3 équipement(s)* |
 | **Commandes** | `Ouvrir`, **My**, `Fermer` et `Télécommande` |
-| **Pastilles** | la pièce, puis le protocole, la longueur de trame et l'ID : *RTS · 56 bits · ID 123456* |
+| **Pastilles** | la pièce, le type du groupe avec son maillon, puis, pour un groupe appairé, le protocole, la longueur de trame et l'ID : *RTS · 56 bits · ID 123456* |
 | **Aide** | sur téléphone (sous 768 px), le bouton **?** (*Aide sur cette page*) en haut à droite ouvre cette page de documentation |
 
-Les commandes envoient une seule trame, avec l'adresse du groupe (voir
-[Ce qu'est un groupe](index.md#principle)). `Télécommande` ouvre la
+Les commandes d'un groupe appairé envoient une seule trame ; celles d'un groupe libre, une par
+équipement (voir [Groupe appairé ou groupe libre](index.md#types)). `Télécommande` ouvre la
 [télécommande virtuelle](../../dashboard/virtual-remote.md) du groupe. Les quatre boutons
 sont grisés tant que le groupe n'a aucun membre.
 
@@ -63,6 +63,9 @@ retrait ou planning est enregistré à sa propre confirmation.
 | **Communication** | **Protocole**, **Bit**, **ID Groupe** |
 | **Zone sensible** | **Code Tournant** et la suppression du groupe |
 
+Un groupe libre n'émet rien en son nom : sa fiche n'a ni **Comportement**, ni **Communication**, ni
+**Code Tournant**. Le sens, les répétitions et le retour lumineux sont ceux de chaque équipement.
+
 ### Nom et pièce { #name-room }
 
 | Réglage | Effet |
@@ -95,9 +98,12 @@ appairer de nouveau.*
 |---|---|
 | **Code Tournant** | *Dernier code envoyé : n.* *Chaque commande l'augmente ; les moteurs ignorent un code plus ancien que le dernier reçu. À n'utiliser que pour reprendre le code d'un autre appareil.* Saisir une valeur de 0 à 65535 active `Définir…` |
 | `Définir…` | demande **Définir le code tournant du groupe ?** — *Le code passera de ancien à nouveau. S'il est plus bas que celui connu des moteurs, ils ignoreront le groupe jusqu'à ce que le compteur le dépasse ou jusqu'à un nouvel appairage.* —, puis l'applique avec `Appliquer`, hors de la barre d'enregistrement |
-| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* Voir [Supprimer un groupe](index.md#delete) |
+| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* La dernière phrase ne concerne qu'un groupe appairé. Voir [Supprimer un groupe](index.md#delete) |
 
 ## Équipements { #devices }
+
+Cette partie décrit l'onglet d'un groupe **appairé** ; pour un groupe libre, voir
+[Les équipements d'un groupe libre](#free-devices).
 
 *Appairer un équipement au groupe lui apprend l'adresse du groupe : il doit être à portée, et
 l'opération passe par sa mémoire (Prog).*
@@ -177,6 +183,31 @@ Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du gro
     `J'ai ouvert la mémoire autrement` permet d'ouvrir la mémoire avec la télécommande d'origine
     de l'équipement (appui long sur Prog), puis de poursuivre.
 
+### Les équipements d'un groupe libre { #free-devices }
+
+La tuile `Choisir des équipements` (*Ajouter ou retirer, sans appairage*) ouvre une seule liste,
+où les membres sont déjà cochés. Cochez, décochez, puis `Enregistrer` : aucune commande radio n'est
+envoyée. `Retirer du groupe`, dans le menu ⋮ d'un membre, le retire tout de suite, sans
+confirmation. Un équipement supprimé de l'appareil quitte de lui-même ses groupes libres.
+
+### Appairer un groupe libre { #pair-free }
+
+La tuile `Appairer ce groupe` (*Une seule commande radio, tous partent en même temps*) transforme un
+groupe libre en groupe appairé, sans changer son nom, sa pièce ni ses plannings. Elle ouvre les
+étapes [Appairage](create.md#pairing) et [Options](create.md#options) de l'assistant.
+
+* Le groupe **reste libre, et fonctionne, jusqu'au dernier équipement appairé** : il change de type
+  à ce moment-là.
+* Vous pouvez vous arrêter en route. La tuile affiche alors *2/5 appairés* et reprend où vous en
+  étiez.
+* Un équipement déjà appairé est marqué *appairé* dans la liste. Le retirer passe par la
+  [procédure de retrait](#remove), pour que son moteur oublie le groupe. Tant qu'il en reste un, le
+  groupe ne peut pas non plus être supprimé.
+
+La tuile est grisée si les membres ne peuvent pas suivre une même commande radio : *Impossible avec
+un contact sec ou un équipement à un seul bouton*, ou *Impossible : protocoles ou longueurs de trame
+différents*. Un groupe appairé ne redevient pas libre : créez un nouveau groupe.
+
 ### Des membres de types différents { #mixed-types }
 
 La fiche n'avertit pas d'un groupe qui mêle des types d'équipements. La différence se voit
@@ -185,8 +216,8 @@ ailleurs :
 * dans la fenêtre d'un [planning](../schedules/index.md) visant le groupe, une note prévient que les
   membres sans **Ma position** ignoreront cette action (*ex: portes de garage*), et que ceux sans
   inclinaison ignoreront une **Inclinaison seule** ;
-* une position en pourcentage est envoyée à chaque membre séparément, chacun selon sa propre
-  course.
+* une position en pourcentage, hors 0 et 100 %, est envoyée à chaque membre séparément, chacun
+  selon sa propre course (voir [Le groupe appairé](index.md#principle)).
 
 ## Plannings { #schedules }
 

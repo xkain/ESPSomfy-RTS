@@ -162,6 +162,25 @@ int8_t SomfyShade::linkRemote(uint32_t address, uint16_t rollingCode) {
   }
   return -19;
 }
+// A free group becomes a paired one when its last motor has learnt the group address, never before:
+// a single frame would leave the others behind.
+void SomfyGroup::settleType() {
+  uint32_t members = 0;
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) members |= shadeBit(this->linkedShades[i]);
+  this->pairedShades &= members;
+  if(!this->isFree() || members == 0 || this->pairedShades != members) return;
+  this->groupType = group_types::channel;
+  this->pairedShades = 0;
+}
+bool SomfyGroup::pairShade(uint8_t shadeId) {
+  if(!this->linkShade(shadeId)) return false;
+  if(!this->isFree()) return true;
+  this->pairedShades |= shadeBit(shadeId);
+  this->settleType();
+  somfy.commit();
+  this->emitState();
+  return true;
+}
 bool SomfyGroup::linkShade(uint8_t shadeId) {
   // Check to see if the shade is already linked. If it is just return true
   for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) {
@@ -212,6 +231,7 @@ bool SomfyGroup::unlinkShade(uint8_t shadeId) {
   // Compress the linked shade ids so we can stop looking on the first 0
   if(removed) {
     this->compressLinkedShadeIds();
+    this->settleType();
     somfy.commit();
     this->emitState();
   }
@@ -273,7 +293,7 @@ void SomfyGroup::updateFlags() {
 bool SomfyShade::isInGroup() {
   if(this->getShadeId() == 255) return false;
   for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
-    if(somfy.groups[i].getGroupId() != 255 && somfy.groups[i].hasShadeId(this->getShadeId())) return true;
+    if(somfy.groups[i].getGroupId() != 255 && somfy.groups[i].isPairedWith(this->getShadeId())) return true;
   }
   return false;
 }
@@ -336,7 +356,7 @@ int8_t SomfyGroup::p_direction(int8_t dir) {
   int8_t old = this->direction;
   if(old != dir) {
     this->direction = dir;
-    this->publish("direction", this->direction);
+    this->publish("direction", this->direction, true);
   }
   return old;
 }
@@ -483,6 +503,7 @@ void SomfyGroup::emitState(uint8_t num, const char *evt) {
   JsonSockEvent *json = sockEmit.beginEmit(evt);
   json->beginObject();
   json->addElem("groupId", this->groupId);
+  json->addElem("groupType", static_cast<uint8_t>(this->groupType));
   json->addElem("remoteAddress", (uint32_t)this->getRemoteAddress());
   json->addElem("name", this->name);
   json->addElem("sunSensor", this->hasSunSensor());
@@ -547,6 +568,7 @@ bool SomfyShade::isToggle() {
   }
   return false;
 }
+bool SomfyShade::isDryContact() { return this->shadeType == shade_types::drycontact || this->shadeType == shade_types::drycontact2; }
 bool SomfyShade::supportsMyPosition() {
   return !this->isToggle() &&
     this->shadeType != shade_types::drycontact &&

@@ -229,6 +229,7 @@ bool ShadeConfigFile::backupNdjson(SomfyShadeController *s) {
     fmt.addElem("rec", "group");
     fmt.addElem("groupId", group->getGroupId());
     fmt.addElem("groupType", static_cast<uint8_t>(group->groupType));
+    if(group->pairedShades) fmt.addElem("pairedShades", group->pairedShades);
     fmt.addElem("remoteAddress", (uint32_t)group->getRemoteAddress());
     fmt.addElem("name", group->name);
     fmt.addElem("proto", static_cast<uint8_t>(group->proto));
@@ -435,7 +436,7 @@ static void ndjsonApplyShade(JsonObject &obj, SomfyShade *shade) {
 
 static void ndjsonApplyGroup(JsonObject &obj, SomfyGroup *group) {
   group->setGroupId(obj["groupId"] | (uint8_t)255);
-  if(obj.containsKey("groupType")) group->groupType = static_cast<group_types>(obj["groupType"].as<uint8_t>());
+  if(obj.containsKey("groupType")) group->groupType = toGroupType(obj["groupType"].as<uint8_t>());
   if(obj.containsKey("remoteAddress")) group->setRemoteAddress(obj["remoteAddress"].as<uint32_t>());
   if(obj.containsKey("name")) strlcpyUtf8(group->name, obj["name"] | "", sizeof(group->name));
   if(obj.containsKey("proto")) group->proto = toRadioProto(obj["proto"].as<uint8_t>());
@@ -459,6 +460,7 @@ static void ndjsonApplyGroup(JsonObject &obj, SomfyGroup *group) {
       if(id > 0 && id < 255) group->linkedShades[j++] = id;
     }
   }
+  jget(obj, "pairedShades", group->pairedShades);
   jget(obj, "lastRollingCode", group->lastRollingCode);
   if(group->getRemoteAddress() != 0) {
     Preferences pref;  // local instance, see the NVS invariants in ConfigSettings.h

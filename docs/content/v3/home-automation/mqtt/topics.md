@@ -114,9 +114,9 @@ connecte après coup lit immédiatement le dernier état, sans attendre un proch
 
 | Sujet | Contenu |
 |---|---|
-| `groupId`, `name`, `remoteAddress`, `groupType` | Identité |
+| `groupId`, `name`, `remoteAddress`, `groupType` | Identité ; `groupType` vaut `0` pour un groupe appairé, `1` pour un groupe libre |
 | `flipCommands` | Réglage d'inversion |
-| `direction` | `-1`/`0`/`1`, comme pour un équipement |
+| `direction` | `-1`/`0`/`1` : le sens commun des membres en mouvement ; `0` si rien ne bouge ou si leurs sens diffèrent |
 | `lastRollingCode` | Dernier code tournant du groupe |
 | `flags`, `sunSensor`, `sunFlag`, `sunny`, `windy` | Mêmes capteurs qu'un équipement, agrégés sur le groupe |
 
@@ -196,7 +196,7 @@ ignoré plutôt que mal interprété.
 
 | Sujet | Valeur | Effet |
 |---|---|---|
-| `direction/set` | `-1`, `0`, `1` | Monte / My / Descend, pour tous les membres |
+| `direction/set` | `-1`, `0`, `1` | Monte / My / Descend, pour tous les membres. Sur un [groupe libre](../../home/groups/index.md#free), `0` arrête seulement : à l'arrêt, rien ne bouge |
 | `target/set` | `0`-`100` | Déplace tous les membres vers X % |
 | `sunFlag/set`, `sunny/set`, `windy/set` | `0`/`1` | Mêmes effets qu'un équipement, appliqués au groupe entier |
 

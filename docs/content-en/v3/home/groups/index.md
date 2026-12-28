@@ -1,16 +1,31 @@
 ---
-fr_source: 925fafc89373
+fr_source: ba330b384caa
 ---
 
 # Groups
 
-A group controls several devices in a single gesture. It has **its own radio address**, which
-each of its motors learns on top of its own: that is pairing with the group. **14 groups** at
-most; a group can bring all your devices together.
+A group controls several devices in a single gesture. It is either **paired**, and all its devices
+start at the same time, or **free**, with no pairing, and they start one after the other.
+**14 groups** at most; a group can bring all your devices together.
 
-## What a group is { #principle }
+## Paired group or free group { #types }
 
-A group has **its own radio address**, like one more remote. Each motor of the group learns this
+| | Paired group | Free group |
+|---|---|---|
+| **Setup** | each radio device has to be paired once with the group | none: ticking the devices is enough |
+| **Start** | all together, on a single radio command | one after the other, about half a second apart per radio device |
+| **Changing the members** | one Prog procedure per radio device | a checklist, at any time |
+| **Devices accepted** | any paired or wired device | the same |
+| **On-screen mark** | a chain link | a broken link; no mark on the dashboard |
+
+A free group suits gatherings that change often, or motors that are hard to reach. A paired group
+remains the better choice for devices installed side by side, where the delay shows. A free group
+can become a paired group: see [Pairing a free group](edit.md#pair-free). The reverse does not
+exist.
+
+## The paired group { #principle }
+
+A paired group has **its own radio address**, like one more remote. Each motor of the group learns this
 address **on top of** its own and those of its remotes: that is pairing with the group, done
 device by device with the Prog button (see [Creating a group](create.md)).
 
@@ -20,7 +35,13 @@ that knows it receives it at the same time.
 | Command | What the controller sends |
 |---|---|
 | `Open`, **My**, `Close` (group page, dashboard, virtual remote) | a single frame, with the group's address; the controller then updates the state of each member |
-| A position as a percentage (schedule, Home Assistant) | one command **per member**, each with its own address: each device starts from its position and reaches the target on its own |
+| Opening or closing everything with a position, 0 or 100 % (schedule, MQTT, Home Assistant) | a single frame too, if it has the same effect on all the members; otherwise one command per member |
+| Any other position as a percentage | one command **per member**, each with its own address: each device starts from its position and reaches the target on its own |
+
+At 0 or 100 %, the controller goes back to one command per member if the group contains a device
+with tilting slats, a wired device, a switch, a one-button garage door or gate, devices with different protocols or
+whose **Reversed commands** differs from the group's, or if a wind alert is less than 30 seconds
+old.
 
 A device wired to the controller (`IO-Relay`, `IO_Remote`) does not hear the group's frame and
 learns no address: it joins the group without pairing. At each group command, the controller
@@ -31,8 +52,35 @@ the group's frame. There is no per-member reverse setting, except for a wired re
 (`IO_Remote`): the controller presses its keys according to its own **Reversed commands**
 setting.
 
-The same device can belong to several groups. A device that belongs to a group cannot be
-deleted: first remove it from the group.
+The same device can belong to several groups, paired or free. A device paired with a group cannot
+be deleted: first remove it from the group.
+
+## The free group { #free }
+
+No motor knows a free group. The controller sends each member **its own command**, with that
+device's address and settings (repeats, direction). Nothing has to be redone on the motors when the
+list changes.
+
+| Command | Effect |
+|---|---|
+| `Open`, `Close` | the members start one after the other |
+| `Open` then `Close` before the end | the last command wins: the remaining starts of the first one are cancelled |
+| **My** while devices are moving or waiting to start | stop: the remaining starts are cancelled, then each moving device is stopped, one after the other |
+| **My** when nothing moves | each member goes to its My position; those without one do not move |
+| **My** less than 2 seconds after a stop | ignored, so that a double press does not send everything to the My position |
+
+!!! warning "A stop is not instant"
+
+    The devices of a free group stop one after the other, just as they started. To stop a single
+    device in an emergency, use its own command or its remote.
+
+Two kinds of devices behave differently:
+
+* a switch (**dry contact**): `Open` turns it on, `Close` turns it off, **My** and the stop do
+  nothing to it;
+* a **one-button** garage door or gate: the command is only sent if its known state differs from
+  the one requested. The controller works this state out from its own commands: a movement
+  controlled some other way can make it wrong.
 
 !!! note "Addresses always unique"
 
@@ -43,9 +91,11 @@ deleted: first remove it from the group.
 
 ![Group list](v3/img/groupes-liste){ .on-glb }
 
-The **Groups** entry of the sidebar opens the [Home](../index.md) page filtered on groups: a flat
-list, from A to Z. Each line shows the group's name, its room (or **Whole house** if it has
-none), then *Controls:* and its members as chips, six at most, followed by *+n* if it has more.
+The **Groups** entry of the sidebar opens the [Home](../index.md) page filtered on groups.
+They are gathered under two headings, **Paired groups** then **Free groups**, with their count, and
+sorted from A to Z; a heading without any group is not shown. Each line shows the group's name, its
+room (or **Whole house** if it has none), then *Controls:* and its members as chips, six at most,
+followed by *+n* if it has more.
 
 | Click on | Effect |
 |---|---|
@@ -69,11 +119,11 @@ the `Delete` block of the group list: see [Deleting several items](../index.md#d
 
 | Case | What happens |
 |---|---|
-| The group still has members | refused: *You cannot delete this group until all devices have been removed from it.* |
-| The group is empty | confirmation **Delete "Kitchen"?** — *This cannot be undone.* —, with in addition *2 schedule(s) targeting it will also be deleted.* if it is the target of schedules; the `Delete group` button deletes it and goes back to the list |
+| A paired group still has members | refused: *You cannot delete this group until all devices have been removed from it.* |
+| The group is free, or empty | confirmation **Delete "Kitchen"?** — *This cannot be undone.* —, with in addition *2 schedule(s) targeting it will also be deleted.* if it is the target of schedules; the `Delete group` button deletes it and goes back to the list |
 
-Removing the members goes through a real radio command to each motor, so that it forgets the
-group's address (see [Removing a device](edit.md#remove)). Deleting the group does not delete
+Removing the members of a paired group goes through a real radio command to each motor, so that it
+forgets the group's address (see [Removing a device](edit.md#remove)). Deleting the group does not delete
 its devices.
 
 ## Related pages { #related }

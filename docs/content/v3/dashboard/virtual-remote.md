@@ -126,6 +126,10 @@ Chaque combinaison est un bouton à part : il envoie en une trame le code de l'a
 comme le ferait la télécommande. Elles sont absentes pour un interrupteur, de même que le
 capteur.
 
+Un [groupe libre](../home/groups/index.md#free) n'émet rien en son nom : sa télécommande n'a ni
+**Prog**, ni appuis simultanés, ni `Favori`. Pour l'appairer, voir
+[Appairer un groupe libre](../home/groups/edit.md#pair-free).
+
 `Soleil` et l'indicateur soleil n'apparaissent que si l'équipement a un **Capteur solaire**. Les
 cases reprennent l'état réel de l'équipement à chaque ouverture ; pour un groupe, elles partent
 décochées.

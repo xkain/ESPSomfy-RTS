@@ -709,20 +709,6 @@ void SomfyGroup::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSiz
   emitRadioActivity();
   SomfyRemote::sendCommand(cmd, repeat, stepSize);
 
-  switch(cmd) {
-    case somfy_commands::My:
-      this->p_direction(0);
-      break;
-    case somfy_commands::Up:
-      this->p_direction(-1);
-      break;
-    case somfy_commands::Down:
-      this->p_direction(1);
-      break;
-    default:
-      break;
-  }
-
   for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES; i++) {
     if(this->linkedShades[i] != 0) {
       SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);

@@ -1,5 +1,5 @@
 ---
-fr_source: d9041840c4de
+fr_source: 4c0a25478a77
 ---
 
 # Creating a schedule
@@ -167,8 +167,10 @@ For a group, a warning can appear under the choices:
 - with `Tilt only`, if a member does not handle tilt: *Devices in this group that don't have tilt
   will ignore this command; their height stays unchanged.*
 
-For a group targeted by percentage, each member receives its own command and reaches the target
-on its own. `My position`, on the contrary, sends a single **My** command to the group.
+For a [paired group](../groups/index.md#principle), `Open`, `Close` and `My position` go out as a
+single command, except for some devices; a `Custom` position is sent to each member, which reaches
+the target on its own. For a [free group](../groups/index.md#free), each member always receives its
+own command. With `My position`, those moving at that time finish their travel.
 
 ### A scene as target { #scene }
 
