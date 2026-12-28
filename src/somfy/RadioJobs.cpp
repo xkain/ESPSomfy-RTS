@@ -140,7 +140,7 @@ static bool memberTakes(const radio_job &job, SomfyShade *shade) {
   if(job.kind != radio_job_t::GroupEach) return true;
   switch(job.cmd) {
     // My toggles a contact or a one-button gate, and stops a moving device: only the others go to My.
-    case somfy_commands::My: return shade->supportsMyPosition() && shade->isIdle();
+    case somfy_commands::My: return shade->supportsMyPosition() && shade->isIdle() && !shade->hasPendingTiltStep();
     case somfy_commands::StepUp:
     case somfy_commands::StepDown: return shade->supportsMyPosition();
     case somfy_commands::Toggle: return shade->isToggle() || shade->shadeType == shade_types::drycontact;
@@ -189,7 +189,10 @@ uint32_t RadioJobQueue::nextAddress(radio_job &job, uint8_t &member) {
   for(uint8_t k = job.cursor; k < SOMFY_MAX_GROUPED_SHADES; k++) {
     if(group->linkedShades[k] == 0 || (job.skipMask & (1UL << k))) continue;
     SomfyShade *shade = somfy.getShadeById(group->linkedShades[k]);
-    if(!shade || !memberTakes(job, shade)) continue;
+    if(!shade) continue;
+    // As for ShadeHalt: a member at rest may still have a tilt by steps waiting.
+    if(job.kind == radio_job_t::GroupHalt) shade->clearTiltStepPending();
+    if(!memberTakes(job, shade)) continue;
     member = k;
     return shade->getRemoteAddress();
   }
@@ -334,7 +337,7 @@ bool RadioJobQueue::groupBusy(SomfyGroup *group) {
   portEXIT_CRITICAL(&this->mux);
   for(uint8_t k = 0; !busy && k < SOMFY_MAX_GROUPED_SHADES && group->linkedShades[k] != 0; k++) {
     SomfyShade *shade = somfy.getShadeById(group->linkedShades[k]);
-    if(shade && !shade->isDryContact() && !shade->isIdle()) busy = true;
+    if(shade && !shade->isDryContact() && (!shade->isIdle() || shade->hasPendingTiltStep())) busy = true;
   }
   return busy;
 }
