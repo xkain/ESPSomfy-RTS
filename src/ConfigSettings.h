@@ -27,6 +27,7 @@
 #define configsettings_h
 #include "web/WResp.h"
 #include <Preferences.h>
+// A local build adds the commit to it, see resolve_firmware_version() in tools/build_data_image.py.
 #define FW_VERSION "v3.0.0"
 // Precedes FW_VERSION in the image: install mode reads the installed firmware version there, the
 // app descriptor only carries the ESP-IDF version.
@@ -112,13 +113,13 @@ struct restore_options_t {
   void fromJSON(JsonObject &obj);
 };
 struct appver_t {
-  char name[15] = "";
+  char name[24] = ""; // up to "v3.0.100-a1b2c3d-dirty"
   uint8_t major = 0;
   uint8_t minor = 0;
   uint8_t build = 0;
   // Not part of any file format: only `fwVersion.name` is persisted, this struct is never
   // written field by field.
-  char suffix[12] = "";
+  char suffix[16] = "";
   void parse(const char *ver);
   void toJSON(JsonFormatter &json);
   void toJSON(JsonSockEvent *json);

@@ -63,6 +63,10 @@ La première commande compile le firmware : `.pio/build/esp32/firmware.bin`. La 
 `install/.pio/build/esp32/firmware.bin`. L'interface web est construite au passage depuis
 `data-dev/` et intégrée au firmware : il n'y a pas d'image de système de fichiers à écrire.
 
+Un firmware compilé chez vous porte le commit dans sa version, par exemple `v3.0.0-a1b2c3d`, suivi de
+`-dirty` si des modifications n'étaient pas enregistrées dans git. L'interface l'affiche comme une
+version de **développement**.
+
 !!! tip "ESP32-C6 et ESP32-C5"
 
     Le C6 et le C5 utilisent une autre plateforme PlatformIO que les autres puces. Après une

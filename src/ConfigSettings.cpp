@@ -12,6 +12,7 @@
 #include <freertos/task.h>
 #include <esp_heap_caps.h>
 #include "ConfigSettings.h"
+#include "FwBuild.h"
 #include "Utils.h"
 #include "NetManager.h"
 #include "esp_chip_info.h"
@@ -65,7 +66,7 @@ void appver_t::copy(appver_t &ver) {
   this->build = ver.build;
   strcpy(this->suffix, ver.suffix);
 }
-static const char FW_VERSION_ID[] = FW_VERSION_PREFIX FW_VERSION;
+static const char FW_VERSION_ID[] = FW_VERSION_PREFIX FW_BUILD_VERSION;
 
 void appver_t::parse(const char *ver) {
   memset(this, 0x00, sizeof(appver_t));
@@ -295,7 +296,7 @@ bool ConfigSettings::load() {
 bool ConfigSettings::getAppVersion() {
   // The UI is compiled into the firmware (src/web/WebAssets.h), so its version IS the firmware
   // version. Stored without the "v" prefix: the UI shows "v" + appVersion.name.
-  const char *ver = FW_VERSION;
+  const char *ver = FW_BUILD_VERSION;
   this->appVersion.parse((ver[0] == 'v' || ver[0] == 'V') ? ver + 1 : ver);
   return true;
 }

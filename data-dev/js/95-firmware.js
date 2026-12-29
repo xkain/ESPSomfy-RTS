@@ -257,8 +257,8 @@ class Firmware {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
-    // A dev build carries the sha after the version (v3.0.0-6e58fe6, see build.yaml); a local
-    // build keeps the bare FW_VERSION and therefore shows as stable.
+    // A dev build carries the sha after the version (v3.0.0-6e58fe6, see build.yaml), and so does a
+    // local build, with "-dirty" if it holds uncommitted changes (see build_data_image.py).
     renderVersion(name) {
         if (!name) return;
         const dev = /^v?\d+\.\d+\.\d+-/.test(name);
