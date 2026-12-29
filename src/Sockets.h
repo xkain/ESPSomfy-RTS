@@ -70,6 +70,10 @@ class SocketEmitter {
     // SOCK_MAX_CLIENTS (see DiagConn.h).
     uint8_t connectedClients();
     void initClients();
+    // Marks a device state to be sent to every client, from any task. loop() sends the latest state
+    // once the client's queue has room: changes made meanwhile are merged, the last one always goes.
+    void queueShadeState(uint8_t index);
+    void sendShadeStates();
     void begin();
     void openListener();
     void loop();
