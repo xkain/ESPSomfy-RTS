@@ -225,14 +225,17 @@ fermeture, de repli et de déploiement selon le type) et, pour un store à lames
 lames** et **Fermeture des lames**, en secondes, de 0,5 à 180. *Mesurés par l'assistant ; à
 corriger ici si la position affichée dérive en fin de course.*
 
-Si l'équipement a un [tassement des lames](calibration.md#slat-packing) ou une
-[vitesse variable](calibration.md#variable-speed) enregistrés, leurs champs suivent :
-**Tassement montée** et **Tassement descente**, **Mi-course montée** et **Mi-course descente**, en
-secondes. Un champ vidé ou mis à 0 retire le réglage, et la paire disparaît à la prochaine
-ouverture. Elle est aussi masquée pendant un changement de type pas encore enregistré, qui remet
-ces temps à zéro. Retirer un temps de tassement retire aussi le bouton
-[Ajours](calibration.md#slots). Sans tassement ni vitesse variable, ces champs n'apparaissent pas : les deux se
-mesurent dans l'étape.
+Pour un **Volet**, **Tassement montée** et **Tassement descente** suivent, en secondes : voir
+[Le tassement des lames](calibration.md#slat-packing). Vides, ils n'ont aucun effet ; remplis tous
+les deux, ils donnent aussi le bouton [Ajours](calibration.md#slots), et en vider un le retire.
+
+Si une [vitesse variable](calibration.md#variable-speed) est enregistrée, **Mi-course montée** et
+**Mi-course descente** suivent. Un champ vidé ou mis à 0 retire le réglage, et la paire disparaît à
+la prochaine ouverture ; elle se mesure dans l'étape.
+
+Changer le type garde les temps de course, sauf depuis ou vers un interrupteur. Le tassement
+n'est gardé que pour un **Volet**, la mi-course que pour les types qui proposent la vitesse
+variable, et les temps des lames reviennent à 7 s : ils sont à mesurer à nouveau.
 
 `Mesurer à nouveau` rouvre l'étape **Temps de course** (ou **Orientation des lames** pour un store à
 orientation seule).

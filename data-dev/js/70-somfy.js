@@ -5162,9 +5162,10 @@ class Somfy {
         shadeSetup.fromEdit(id, 'tilt', start ? 'stry' : undefined);
     }
     showShadeExtraTimes() {
-        const d = this._shdData || {}, lift = get('shdTravelTimes').style.display !== 'none' && String(d.shadeType) === get('selShadeType').value;
-        get('shdSlackTimes').style.display = lift && (d.slackUp || d.slackDown) ? 'grid' : 'none';
-        get('shdMidTimes').style.display = lift && (d.upMidTime || d.downMidTime) ? 'grid' : 'none';
+        const d = this._shdData || {}, type = parseInt(get('selShadeType').value, 10);
+        const lift = get('shdTravelTimes').style.display !== 'none', saved = lift && d.shadeType === type;
+        get('shdSlackTimes').style.display = lift && SETUP_SLACK_TYPES.includes(type) || saved && (d.slackUp || d.slackDown) ? 'grid' : 'none';
+        get('shdMidTimes').style.display = saved && (d.upMidTime || d.downMidTime) ? 'grid' : 'none';
     }
     // Visible fields whose value differs from the loaded one.
     changedShadeTimes() {

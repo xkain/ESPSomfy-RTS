@@ -199,25 +199,23 @@ int8_t SomfyShade::fromJSON(JsonObject &obj) {
         this->shadeType = toShadeType(obj["shadeType"].as<uint8_t>());
       }
     }
-    // A type change changes the device's capabilities (lift/tilt): times measured for the old type
-    // no longer make sense. Reset whenever the type actually changes, even if the same request also
-    // carries old times (the UI's saveShade() always sends upTime/downTime/tiltTimeUp/tiltTimeDown):
-    // a deliberate type change calls for a recalibration anyway.
-    // Defaults, not 0: same literals as the member initializers in Somfy.h. 0 would break position
-    // computing (guarded by `if(...Time == 0) return`) and fail the UI's edit form bounds (>= 1).
-    // Not on creation (no id yet, see addShade): there is no old type, and a copy sends its times.
+    // Travel belongs to the motor, not to the type: a type change keeps it unless a dry contact is
+    // involved. Defaults, not 0, which would break position computing. Not on creation (no id yet):
+    // a copy sends its times.
     if(obj.containsKey("shadeType") && this->shadeType != oldType && this->getShadeId() != 255) {
-      this->upTime = 10000;
-      this->downTime = 10000;
+      const shade_types type = this->shadeType;
+      auto isDry = [](shade_types t) { return t == shade_types::drycontact || t == shade_types::drycontact2; };
+      if(isDry(oldType) || isDry(type)) {
+        this->upTime = 10000;
+        this->downTime = 10000;
+      }
       this->tiltTimeUp = 7000;
       this->tiltTimeDown = 7000;
       this->tiltDeadTime = 0;
       this->setTiltSteps(0, 0);
-      // Dead zone: same reasoning. 0 here is the neutral value and breaks no computation.
-      this->slackUp = 0;
-      this->slackDown = 0;
-      this->upMidTime = 0;
-      this->downMidTime = 0;
+      if(type != shade_types::shutter) this->slackUp = this->slackDown = 0;
+      if(type != shade_types::shutter && type != shade_types::roller && type != shade_types::blind && type != shade_types::awning)
+        this->upMidTime = this->downMidTime = 0;
     }
     jget(obj, "flipCommands", this->flipCommands);
     jget(obj, "ledFeedback", this->ledFeedback);

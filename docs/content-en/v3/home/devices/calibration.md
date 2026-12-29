@@ -1,5 +1,5 @@
 ---
-fr_source: 13724f022791
+fr_source: a1267703e103
 ---
 
 # Travel time and slats
@@ -49,8 +49,8 @@ Awning, Blind). On `Yes`, their fields appear; they are described below. `Confir
 ![Travel time: entering the times, with slat packing and variable speed](v3/img/calibration-course-5){ .on-glb }
 
 Reopened from the device's page, the step shows the saved times, with `Edit the times`,
-`Measure again` and, if the type allows it, `Fine tuning: variable speed`. The same times, and the
-slat packing and halfway point once measured, can also be corrected directly in the
+`Measure again` and, if the type allows it, `Fine tuning: variable speed`. The same times, the
+slat packing and, once measured, the halfway point can also be set directly in the
 [Travel time](edit.md#travel-time) tile of the device's page.
 
 ### Slat packing { #slat-packing }

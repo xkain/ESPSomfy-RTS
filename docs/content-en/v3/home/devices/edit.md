@@ -1,5 +1,5 @@
 ---
-fr_source: 2e401e51a305
+fr_source: 1b75a6cd80c2
 ---
 
 # Editing a device
@@ -224,13 +224,17 @@ retraction and extension depending on the type) and, for a slatted blind, **Slat
 **Slats closing**, in seconds, from 0.5 to 180. *Measured by the wizard; correct them here if the
 displayed position drifts at the end of travel.*
 
-If the device has a saved [slat packing](calibration.md#slat-packing) or
-[variable speed](calibration.md#variable-speed), their fields follow: **Slat packing up** and
-**Slat packing down**, **Halfway up** and **Halfway down**, in seconds. A field emptied or set to
-0 removes the setting, and the pair disappears the next time the page opens. It is also hidden
-during a type change not saved yet, which resets these times to zero. Removing a slat packing time
-also removes the [Slots](calibration.md#slots) button. Without slat packing or
-variable speed, these fields do not appear: both are measured in the step.
+For a **Shutter**, **Slat packing up** and **Slat packing down** follow, in seconds: see
+[Slat packing](calibration.md#slat-packing). Empty, they have no effect; when both are filled in,
+they also give the [Slots](calibration.md#slots) button, and emptying one removes it.
+
+If a [variable speed](calibration.md#variable-speed) is saved, **Halfway up** and **Halfway down**
+follow. A field emptied or set to 0 removes the setting, and the pair disappears the next time the
+page opens; it is measured in the step.
+
+Changing the type keeps the travel times, except from or to a switch. Slat packing is kept only
+for a **Shutter**, the halfway point only for the types that offer variable speed, and the slat
+times go back to 7 s: measure them again.
 
 `Measure again` reopens the **Travel time** step (or **Slat tilt** for a tilt-only blind).
 

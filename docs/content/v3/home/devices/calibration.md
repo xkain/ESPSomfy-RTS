@@ -48,8 +48,8 @@ ci-dessous. `Valider` enregistre.
 ![Temps de course : la saisie des temps, avec tassement et vitesse variable](v3/img/calibration-course-5){ .on-glb }
 
 Rouverte depuis la fiche, l'étape montre les temps enregistrés, avec `Modifier les temps`, `Mesurer
-à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps, et le
-tassement et la mi-course une fois mesurés, se corrigent aussi directement dans la tuile
+à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps, le
+tassement et, une fois mesurée, la mi-course se règlent aussi directement dans la tuile
 [Temps de course](edit.md#travel-time) de la fiche.
 
 ### Le tassement des lames { #slat-packing }

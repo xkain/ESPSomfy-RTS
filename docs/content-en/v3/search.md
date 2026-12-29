@@ -1,5 +1,5 @@
 ---
-fr_source: cbb0b95cafbd
+fr_source: 41c2685c805e
 ---
 
 # Search
@@ -284,6 +284,7 @@ These tiles belong to a given item: after the code, the search asks which one.
 | `13.9` | Communication | [Settings](home/devices/edit.md#settings) |
 | `13.10` | Virtual remote | [Settings](home/devices/edit.md#settings) |
 | `13.11` | Sensitive area | [Settings](home/devices/edit.md#settings) |
+| `13.12` | Slat tilt | [Settings](home/devices/edit.md#settings) |
 
 ### 14 · Groups { #page-14 }
 

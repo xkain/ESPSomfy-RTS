@@ -284,6 +284,7 @@ Ces tuiles appartiennent à un élément précis : après le code, la recherche 
 | `13.9` | Communication | [Réglages](home/devices/edit.md#settings) |
 | `13.10` | Télécommande virtuelle | [Réglages](home/devices/edit.md#settings) |
 | `13.11` | Zone sensible | [Réglages](home/devices/edit.md#settings) |
+| `13.12` | Orientation des lames | [Réglages](home/devices/edit.md#settings) |
 
 ### 14 · Groupes { #page-14 }
 
