@@ -164,10 +164,21 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
         if(val > 0) radioJobs.shadeTarget(shade->getShadeId(), 99.0f);
         else if((int)shade->target == 99) radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::Down);
       }
-      // -1 is the conventional "no My position set" value, hence the lower bound.
-      else if(strcmp(command, "mypos") == 0) shade->setMyPosition(shade->transformPosition(constrain(val, -1, 100)),
-        shade->tiltType == tilt_types::none ? -1 : static_cast<int8_t>(shade->myTiltPos));
-      else if(strcmp(command, "myTiltPos") == 0) shade->setMyPosition(shade->myPos, shade->transformPosition(constrain(val, -1, 100)));
+      // -1 clears the favorite. It never reaches setMyPosition(), which would take it as a position to
+      // move to. A favorite without the half being set (no lift on a tilt-only device, no slats) is ignored.
+      else if(strcmp(command, "mypos") == 0) {
+        if(val == -1) shade->clearMyPosition();
+        else if(val >= 0 && shade->tiltType != tilt_types::tiltonly)
+          shade->setMyPosition(shade->transformPosition(constrain(val, 0, 100)),
+            shade->tiltType == tilt_types::none ? -1 : static_cast<int8_t>(shade->myTiltPos));
+      }
+      else if(strcmp(command, "myTiltPos") == 0) {
+        if(shade->tiltType == tilt_types::none) return;
+        if(val == -1) shade->clearMyPosition();
+        // No height stored yet: the current one.
+        else if(val >= 0) shade->setMyPosition(static_cast<int8_t>(shade->myPos >= 0.0f ? shade->myPos : shade->currentPos),
+          shade->transformPosition(constrain(val, 0, 100)));
+      }
       else if(strcmp(command, "sunFlag") == 0) radioJobs.shadeCommand(shade->getShadeId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);
       else if(strcmp(command, "position") == 0) {
         shade->target = shade->currentPos = shade->transformPosition((float)constrain(val, 0, 100));
