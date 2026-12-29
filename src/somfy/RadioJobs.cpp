@@ -213,7 +213,15 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
     const scene_step_t &st = this->sceneStep;
     SomfyShade *shade = somfy.getShadeById(st.shadeId);
     if(!shade) return;
-    if(st.mode == scene_step_mode_t::MY) shade->sendCommand(somfy_commands::My, shade->repeats);
+    if(st.mode == scene_step_mode_t::MY) {
+      // My stops a moving motor, and only cancels a tilt by steps still waiting: go to the stored
+      // position instead. Not stored, there is nowhere to go and My is sent as before.
+      const bool busy = !shade->isIdle() || shade->hasPendingTiltStep();
+      const bool tiltOnly = shade->tiltType == tilt_types::tiltonly;
+      if(busy && shade->supportsMyPosition() && (tiltOnly ? shade->myTiltPos : shade->myPos) >= 0.0f)
+        shade->moveToTarget(tiltOnly ? 100.0f : shade->myPos, shade->tiltType != tilt_types::none ? shade->myTiltPos : -1.0f);
+      else shade->sendCommand(somfy_commands::My, shade->repeats);
+    }
     else if(st.mode == scene_step_mode_t::TILT_ONLY) { if(st.tilt >= 0) shade->moveToTarget(shade->currentPos, st.tilt); }
     else shade->moveToTarget(st.pos, shade->tiltType != tilt_types::none && st.tilt >= 0 ? st.tilt : -1.0f);
     return;
