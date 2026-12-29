@@ -674,6 +674,28 @@ bool SomfyGroup::followRemote(somfy_frame_t &frame) {
   }
   return false;
 }
+// New group with the address of a remote heard since startup: its code is known, no press to wait for.
+// The stored code alone (an earlier group) would not do, the remote may have been used since.
+void SomfyGroup::takeKnownCode() {
+  if(this->isFree() || this->lastRollingCode != 0) return;
+  uint16_t code = 0;
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES && this->linkedShades[i] != 0; i++) {
+    SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
+    if(!shade) continue;
+    for(uint8_t j = 0; j < SOMFY_MAX_LINKED_REMOTES; j++) {
+      SomfyLinkedRemote &remote = shade->linkedRemotes[j];
+      if(remote.getRemoteAddress() != this->getRemoteAddress() || remote.lastRollingCode == 0) continue;
+      if(code == 0 || (int16_t)(remote.lastRollingCode - code) > 0) code = remote.lastRollingCode;
+    }
+  }
+  if(code == 0) return;
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
+  pref.begin("ShadeCodes", true);
+  const uint16_t stored = pref.getUShort(this->getRemotePrefId(), 0);
+  pref.end();
+  if(stored != 0 && (int16_t)(stored - code) > 0) code = stored;
+  this->setRollingCode(code);
+}
 void SomfyShadeController::processFrame(somfy_frame_t &frame, bool internal) {
   SomfyGroup *sender = nullptr;
   bool stale = false;

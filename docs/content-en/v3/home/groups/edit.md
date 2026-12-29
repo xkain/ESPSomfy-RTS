@@ -1,5 +1,5 @@
 ---
-fr_source: c434cd7e5128
+fr_source: 0524b4cd0cc8
 ---
 
 # Editing a group
@@ -179,9 +179,10 @@ group*).
 For a wired device, there is no memory to clear: `Remove from the group` only asks
 **Remove Terrace lighting from the group**, then removes it.
 
-The same goes for a member of a group that [uses a remote](create.md#existing-remote): nothing is
-sent to the motor, since forgetting that address would unpair it from the remote. It therefore keeps
-moving with the remote, **and with the group**. To really detach it, unpair it from the remote.
+A member of a group that [uses a remote](create.md#existing-remote) cannot leave on its own: its motor
+obeys the remote, and so the group. `Remove from the group` explains it and changes nothing. To take
+it out, unpair its motor from the remote, then unlink the remote from the device: it then leaves the
+group too.
 
 !!! tip "If the motor no longer responds"
 

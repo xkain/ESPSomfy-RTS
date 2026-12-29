@@ -178,10 +178,10 @@ plus au groupe*). `Terminer` ferme la fenêtre (*« Rideau gauche » retiré du 
 Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du groupe` demande seulement
 **Retirer Éclairage terrasse du groupe**, puis le retire.
 
-De même pour un membre d'un groupe qui [reprend une télécommande](create.md#existing-remote) : rien
-n'est envoyé au moteur, car oublier cette adresse le désappairerait de la télécommande. Il continue
-donc de bouger avec elle, **et avec le groupe**. Pour l'en détacher vraiment, désappairez-le de la
-télécommande.
+Un membre d'un groupe qui [reprend une télécommande](create.md#existing-remote) ne peut pas partir
+seul : son moteur obéit à la télécommande, donc au groupe. `Retirer du groupe` l'explique et ne change
+rien. Pour le retirer, désappairez son moteur de la télécommande, puis dissociez celle-ci de
+l'équipement : il quitte alors aussi le groupe.
 
 !!! tip "Si le moteur ne répond plus"
 

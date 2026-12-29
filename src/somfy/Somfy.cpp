@@ -213,6 +213,11 @@ bool SomfyShade::unlinkRemote(uint32_t address) {
     if(this->linkedRemotes[i].getRemoteAddress() == address) {
       // Fresh slot: the next remote linked here inherits neither the RSSI nor the rolling code.
       this->linkedRemotes[i] = SomfyLinkedRemote();
+      // A group sharing the address of this remote controls the devices of the remote, no other.
+      for(uint8_t g = 0; g < SOMFY_MAX_GROUPS; g++) {
+        SomfyGroup &group = somfy.groups[g];
+        if(group.getGroupId() != 255 && !group.isFree() && group.getRemoteAddress() == address) group.unlinkShade(this->shadeId);
+      }
       this->commit();
       this->publishRemotes();
       return true;

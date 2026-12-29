@@ -506,6 +506,7 @@ class SomfyGroup : public SomfyRemote {
     uint16_t heardCode = 0;
     uint16_t takenCode = 0;
     bool followRemote(somfy_frame_t &frame);
+    void takeKnownCode();
     // Free group being paired: bit (shadeId - 1) = this motor already knows the group address.
     uint32_t pairedShades = 0;
     static uint32_t shadeBit(uint8_t shadeId) { return shadeId > 0 && shadeId <= 32 ? 1UL << (shadeId - 1) : 0; }

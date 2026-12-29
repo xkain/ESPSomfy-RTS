@@ -535,6 +535,7 @@ SomfyGroup *SomfyShadeController::addGroup(JsonObject &obj, int8_t &err) {
       this->isDirty = true;
       return nullptr;
     }
+    group->takeKnownCode();
     group->save();
     group->emitState("groupAdded");
   // MQTT index refreshed here, or an add/delete while the broker is connected would leave

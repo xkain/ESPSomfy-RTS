@@ -10,7 +10,7 @@ mène du nom du groupe au choix de ses équipements, puis à son [type](index.md
 |---|---|
 | **Groupe libre** | trois : le nom, les équipements, le type. `Créer` termine |
 | **Groupe appairé** | cinq : s'y ajoutent l'appairage de chaque équipement et les options. Le groupe est **créé en quittant l'étape du type** : l'appairage a besoin de son adresse |
-| **Comme la télécommande…** | cinq : un appui sur la télécommande remplace l'appairage. Proposé si une télécommande commande déjà tous les équipements cochés : voir [Reprendre une télécommande existante](#existing-remote) |
+| **Comme la télécommande…** | quatre : rien à appairer. Une cinquième demande un appui sur la télécommande si l'appareil ne l'a pas entendue depuis son démarrage. Proposé si une télécommande commande déjà tous les équipements cochés : voir [Reprendre une télécommande existante](#existing-remote) |
 | Tous les équipements cochés sont câblés | quatre : le type n'est pas demandé, il n'y a rien à appairer |
 
 Si les 14 groupes existent déjà, l'assistant ne s'ouvre pas : *Limite maximale de groupes
@@ -184,7 +184,10 @@ n'aviez pas cochés : leurs moteurs réagiront de toute façon à son adresse.
 
 ### L'appui sur la télécommande { #remote-press }
 
-À la place de l'appairage, l'assistant demande un appui : **Appuyez sur une touche de
+Le groupe doit connaître le [code](#rolling-code) de la télécommande. Si l'appareil l'a entendue depuis
+son démarrage, il le connaît déjà et l'assistant passe directement aux options.
+
+Sinon, il demande un appui : **Appuyez sur une touche de
 « Globale »**. Maintenez une touche environ une seconde, près de l'appareil. Les équipements
 bougent, l'assistant affiche *Code tournant reçu : le groupe peut commander ses équipements.*, et
 `Continuer` mène aux options.

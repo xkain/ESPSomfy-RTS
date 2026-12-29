@@ -1,5 +1,5 @@
 ---
-fr_source: b273a6ef02af
+fr_source: 1534f07b7d6e
 ---
 
 # Creating a group
@@ -14,7 +14,7 @@ group's name to the choice of its devices, then to its [type](index.md#types).
 |---|---|
 | **Free group** | three: the name, the devices, the type. `Create` finishes |
 | **Paired group** | five: the pairing of each device and the options are added. The group is **created when leaving the type step**: pairing needs its address |
-| **Same as the remote…** | five: a press on the remote replaces the pairing. Offered if a remote already controls all the ticked devices: see [Using an existing remote](#existing-remote) |
+| **Same as the remote…** | four: nothing to pair. A fifth asks for a press on the remote if the controller has not heard it since it started. Offered if a remote already controls all the ticked devices: see [Using an existing remote](#existing-remote) |
 | All the ticked devices are wired | four: the type is not asked, there is nothing to pair |
 
 If the 14 groups already exist, the wizard does not open: *Maximum group limit reached. Please
@@ -187,7 +187,10 @@ motors will respond to its address anyway.
 
 ### The press on the remote { #remote-press }
 
-Instead of the pairing, the wizard asks for a press: **Press a button on “Global”**. Hold a button
+The group has to know the remote's [code](#rolling-code). If the controller has heard the remote since
+it started, it already knows it and the wizard goes straight to the options.
+
+Otherwise, it asks for a press: **Press a button on “Global”**. Hold a button
 for about one second, near the controller. The devices move, the wizard shows *Rolling code
 received: the group can control its devices.*, and `Continue` leads to the options.
 

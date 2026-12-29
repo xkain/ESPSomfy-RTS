@@ -216,7 +216,7 @@ class GroupSetup {
             ${btn(' gen-btn-primary', `onclick="groupSetup.wizNext()"${ok ? '' : ' disabled'}`, step === 3 || (this.w.conv && step === 2 && s.tasks.some(T => T.state !== 'done')) ? 'SETUP_FINISH' : step === 4 && c.free ? 'BT_CREATE' : 'BT_CONTINUE')}`;
     }
     allWired() { return this.c.members.every(id => this.wired((somfy.shades || []).find(x => x.shadeId === id))); }
-    wizOrder() { return this.w.conv ? [2, 3] : this.c.members.length && this.allWired() ? [0, 1, 2, 3] : this.c.free ? [0, 1, 4] : this.c.remote ? [0, 1, 4, 5, 3] : [0, 1, 4, 2, 3]; }
+    wizOrder() { return this.w.conv ? [2, 3] : this.c.members.length && this.allWired() ? [0, 1, 2, 3] : this.c.free ? [0, 1, 4] : this.c.remote ? (this.s && this.s.sync && this.s.sync.known ? [0, 1, 4, 3] : [0, 1, 4, 5, 3]) : [0, 1, 4, 2, 3]; }
     setFree(v) { this.c.free = v; this.c.remote = null; this.renderWiz(); }
     setRemote(address) { this.c.free = false; this.c.remote = this.commonRemotes().find(r => r.address === address) || null; this.renderWiz(); }
     // The firmware takes the code from the presses it hears (SomfyGroup::followRemote): wait for the
@@ -280,8 +280,11 @@ class GroupSetup {
                 return this.closeDone();
             }
             if (c.remote) {
-                this.s = { group, tasks: [], cur: 0, changed: true, sync: { from: group.lastRollingCode, ok: false },
+                // Remote heard since startup: the firmware already gave its code to the group.
+                const known = group.lastRollingCode > 0;
+                this.s = { group, tasks: [], cur: 0, changed: true, sync: { from: group.lastRollingCode, known, ok: known },
                     flip: group.flipCommands ? 'inv' : 'normal', rep: group.repeats ?? 1, led: group.ledFeedback ? 'oui' : 'non' };
+                if (known) return this.wizStep(3);
                 this.wizStep(5);
                 return this.syncPoll();
             }
@@ -432,15 +435,15 @@ class GroupSetup {
             const sh = (group.linkedShades || []).find(x => x.shadeId === shadeId);
             if (!sh) return ui.errorMessage(tr('ERR_DEVICE_NOT_FOUND_GROUP'));
             if (!this.isPaired(group, shadeId)) return this.saveMembers(groupId, group.linkedShades.map(x => x.shadeId).filter(id => id !== shadeId), () => { somfy.updateGroupList(); somfy.openEditGroup(groupId); });
-            // No Prog: the motor would forget the physical remote, whose address the group uses.
+            // The motor obeys the group as long as it obeys the remote: it leaves with the remote's link.
             const shared = this.sharedRemote(group, shadeId);
-            if (shared) return this.linkWired(sh, true, group, this.t('GSETUP_UNLINK_SHARED', { NAME: escHtml(this.remoteLabel(shared)) }));
+            if (shared) return ui.alert({ title: this.t('GSETUP_T_UNLINK', { name: escHtml(sh.name) }), desc: `<p>${this.t('GSETUP_UNLINK_SHARED', { NAME: escHtml(this.remoteLabel(shared)) })}</p>` });
             if (this.wired(sh)) return this.linkWired(sh, true, group);
             this.startLink('unlink', group, [{ id: 'unlink', shadeId, name: sh.name, sub: 'mem', state: null }]);
         });
     }
-    async linkWired(sh, un, group, desc) {
-        if (un && !await ui.confirm({ title: this.t('GSETUP_T_UNLINK', { name: escHtml(sh.name) }), desc: desc ? `<p>${desc}</p>` : undefined, confirm: tr('GSETUP_UNGRP_BTN') })) return;
+    async linkWired(sh, un, group) {
+        if (un && !await ui.confirm({ title: this.t('GSETUP_T_UNLINK', { name: escHtml(sh.name) }), confirm: tr('GSETUP_UNGRP_BTN') })) return;
         const gid = un ? group.groupId : this.s.group.groupId;
         putJSONSync(un ? '/unlinkFromGroup' : '/linkToGroup', { groupId: gid, shadeId: sh.shadeId }, (err) => {
             if (err) return ui.serviceError(err);

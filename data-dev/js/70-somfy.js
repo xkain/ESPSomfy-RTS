@@ -5617,11 +5617,13 @@ class Somfy {
     }
     async unlinkRemote(shadeId, remoteAddress) {
         const shade = (this.shades || []).find(x => x.shadeId === shadeId);
+        const group = (this.groups || []).find(x => !groupSetup.isFree(x) && Number(x.remoteAddress) === Number(remoteAddress) && (x.linkedShades || []).some(m => m.shadeId === shadeId));
         if (!await ui.confirm({ title: tr('PROMPT_UNLINK_REMOTE'), confirm: tr('BT_UNLINK'),
-            desc: `<p>${tr('PROMPT_UNLINK_REMOTE_DESC').replace('{name}', escHtml(shade ? shade.name : ''))}</p>` })) return;
+            desc: `<p>${tr('PROMPT_UNLINK_REMOTE_DESC').replace('{name}', escHtml(shade ? shade.name : ''))}${group ? ' ' + tr('PROMPT_UNLINK_REMOTE_GROUP').replace('{name}', escHtml(group.name)) : ''}</p>` })) return;
         putJSONSync('/unlinkRemote', { shadeId: shadeId, remoteAddress: remoteAddress }, (err, shade) => {
             if (err) return ui.serviceError(err);
             this.setLinkedRemotesList(shade);
+            if (group) this.updateGroupList();
         });
     }
 
