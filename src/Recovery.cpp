@@ -12,6 +12,7 @@
 #include "somfy/Somfy.h"
 #include "ConfigSettings.h"
 #include "ConfigFile.h"
+#include "Utils.h"   // isUsableOutputPin()
 
 extern ConfigSettings settings;
 extern SomfyShadeController somfy;
@@ -65,6 +66,9 @@ void Recovery::_resolveLed() {
     this->_ledAddressable = p.getBool("ledAddr", false);
     p.end();
   }
+  // Driving a flash pin crashes here, before the boot cycle is counted: Install mode would be out of
+  // reach. The value may come from a restored backup or an older firmware.
+  if(this->_ledPin >= 0 && !isUsableOutputPin(this->_ledPin)) this->_ledPin = -1;
   #endif
 }
 void Recovery::_led(bool on) {
