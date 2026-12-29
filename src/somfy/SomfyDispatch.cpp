@@ -641,9 +641,37 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat, uint
   }
   this->setMovement(dir);
 }
+// A paired group may use the address of a physical remote its motors already know. Both then share
+// one rolling code on the motor side, so the group moves up to the code of each press it hears: that
+// sets it up, and keeps it working after the remote was used. Never down: the motors know the higher
+// of the two. Two identical frames are required (a press repeats its frame), since a corrupted code
+// taken as is would put the group out of the motors' reach.
+void SomfyGroup::followRemote(somfy_frame_t &frame) {
+  if(this->isFree() || frame.cmd == somfy_commands::Sensor) return;
+  if(this->heardCode != frame.rollingCode) { this->heardCode = frame.rollingCode; return; }
+  // Group just created: a code may be stored already for this address, from an earlier group.
+  if(this->lastRollingCode == 0) {
+    Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
+    pref.begin("ShadeCodes", true);
+    this->p_lastRollingCode(pref.getUShort(this->getRemotePrefId(), 0));
+    pref.end();
+  }
+  if(this->lastRollingCode == 0 || (int16_t)(frame.rollingCode - this->lastRollingCode) > 0) this->setRollingCode(frame.rollingCode);
+}
 void SomfyShadeController::processFrame(somfy_frame_t &frame, bool internal) {
+  SomfyGroup *sender = nullptr;
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
+    if(this->groups[i].getGroupId() == 255 || this->groups[i].getRemoteAddress() != frame.remoteAddress) continue;
+    if(internal) sender = &this->groups[i];
+    else this->groups[i].followRemote(frame);
+    break;
+  }
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
-    if(this->shades[i].getShadeId() != 255) this->shades[i].processFrame(frame, internal);
+    if(this->shades[i].getShadeId() == 255) continue;
+    // SomfyGroup::sendCommand() updates its members itself. If the group has the address of one of
+    // their linked remotes, the frame would count twice: a My would start the move, then stop it.
+    if(sender && sender->hasShadeId(this->shades[i].getShadeId())) continue;
+    this->shades[i].processFrame(frame, internal);
   }
 }
 // Press on a listened remote. Only radio-received frames: internal frames are the ones this device

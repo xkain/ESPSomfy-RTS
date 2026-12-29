@@ -10,6 +10,7 @@ mène du nom du groupe au choix de ses équipements, puis à son [type](index.md
 |---|---|
 | **Groupe libre** | trois : le nom, les équipements, le type. `Créer` termine |
 | **Groupe appairé** | cinq : s'y ajoutent l'appairage de chaque équipement et les options. Le groupe est **créé en quittant l'étape du type** : l'appairage a besoin de son adresse |
+| **Comme la télécommande…** | cinq : un appui sur la télécommande remplace l'appairage. Proposé si une télécommande commande déjà tous les équipements cochés : voir [Reprendre une télécommande existante](#existing-remote) |
 | Tous les équipements cochés sont câblés | quatre : le type n'est pas demandé, il n'y a rien à appairer |
 
 Si les 14 groupes existent déjà, l'assistant ne s'ouvre pas : *Limite maximale de groupes
@@ -20,7 +21,7 @@ atteinte. Veuillez en supprimer un avant d'en créer un nouveau.*
 | Zone | Contenu |
 |---|---|
 | **Colonne d'identité** | le titre **Créer un groupe**, le nom saisi (*Nouveau groupe* tant qu'il est vide) et *2 équipement(s)* |
-| **Étapes** | **Nom et pièce**, **Équipements**, **Type**, **Appairage**, **Options**, chacune avec son résumé : le nom (ou *À choisir*), *2 choisi(s)*, *Groupe appairé*, *1 sur 2* appairés, *Sens et portée* |
+| **Étapes** | **Nom et pièce**, **Équipements**, **Type**, **Appairage** (ou **Télécommande**), **Options**, chacune avec son résumé : le nom (ou *À choisir*), *2 choisi(s)*, *Groupe appairé*, *1 sur 2* appairés, *Sens et portée* |
 | **Pied** | l'indication de ce qui manque pour continuer, puis les boutons de l'étape |
 
 La disposition dépend de l'écran : sur ordinateur, les étapes sont listées dans la colonne de
@@ -79,6 +80,7 @@ décoche.
 
 | Choix | Ce que dit la carte |
 |---|---|
+| **Comme la télécommande « Globale »**, une carte par télécommande qui convient | *Rien à appairer : les moteurs obéissent déjà à cette télécommande. Ses 15 équipements rejoignent le groupe et partent en même temps. Conseillé si vous n'utilisez plus guère la télécommande.* Voir [Reprendre une télécommande existante](#existing-remote) |
 | **Groupe appairé** *(recommandé)*, choisi d'avance | *Plus efficace : une seule commande radio, tous partent en même temps. Chaque équipement est à appairer une fois.* |
 | **Groupe libre** | *Plus modulable : sans appairage, équipements modifiables à tout moment. Ils partent l'un après l'autre (environ 1 s en tout).* Cette durée, du premier au dernier départ, est calculée d'après le nombre d'équipements radio cochés et le réglage de la radio |
 
@@ -157,6 +159,66 @@ En mode expert, l'équipement courant n'a plus que trois boutons, sans question 
     Les va-et-vient ressemblent à ceux de l'appairage d'un
     [équipement](../devices/index.md), mais ici c'est le **groupe** qui envoie Prog, avec sa
     propre adresse. Le moteur garde son adresse individuelle et ses télécommandes.
+
+## Reprendre une télécommande existante { #existing-remote }
+
+Vous aviez déjà une télécommande qui commande plusieurs volets à la fois ? Leurs moteurs
+connaissent son adresse : un groupe qui utilise **cette même adresse** les commande tous, en une
+seule trame, sans aucun appairage.
+
+La carte **Comme la télécommande…** apparaît à l'étape du type quand :
+
+* la télécommande est [associée](../devices/index.md) dans ESPSomfy-RTS à **chaque** équipement
+  radio coché, et à deux au moins ;
+* aucun de ses équipements n'est câblé ni non appairé ;
+* aucun autre groupe n'utilise déjà son adresse.
+
+**Tous** les équipements associés à la télécommande rejoignent le groupe, même ceux que vous
+n'aviez pas cochés : leurs moteurs réagiront de toute façon à son adresse.
+
+!!! warning "Associez la télécommande à tous les équipements qu'elle commande"
+
+    ESPSomfy-RTS ne peut pas savoir ce que les moteurs ont en mémoire. Un volet qui obéit à la
+    télécommande sans lui être associé ici bougera avec le groupe, mais sa position affichée ne
+    suivra pas.
+
+### L'appui sur la télécommande { #remote-press }
+
+À la place de l'appairage, l'assistant demande un appui : **Appuyez sur une touche de
+« Globale »**. Maintenez une touche environ une seconde, près de l'appareil. Les équipements
+bougent, l'assistant affiche *Code tournant reçu : le groupe peut commander ses équipements.*, et
+`Continuer` mène aux options.
+
+`Passer cette étape` crée le groupe quand même. Les moteurs peuvent alors l'ignorer jusqu'au
+premier appui sur la télécommande entendu par l'appareil, à n'importe quel moment.
+
+### Le code tournant { #rolling-code }
+
+Chaque trame Somfy RTS porte un **code tournant**, un compteur qui augmente à chaque commande. Pour
+chaque adresse, le moteur retient le dernier code reçu et ignore une trame dont le code n'est pas
+plus récent. C'est pourquoi le groupe doit partir du compteur de la télécommande.
+
+Ici, la télécommande et le groupe ont la même adresse : pour les moteurs, c'est **un seul
+émetteur**, avec un seul compteur. Mais chacun tient le sien de son côté.
+
+| Ce que vous faites | Effet |
+|---|---|
+| Un appui sur la télécommande, entendu par l'appareil | le groupe reprend son code s'il est plus récent : il continue de fonctionner, sans rien faire |
+| Un appui sur la télécommande, **hors de portée** de l'appareil | le groupe prend du retard : ses commandes peuvent être ignorées, jusqu'à ce que son compteur dépasse celui de la télécommande ou que l'appareil entende un nouvel appui |
+| Une commande du groupe | la télécommande prend du retard : elle n'écoute pas, et ne peut pas rattraper le groupe. Après 10 commandes du groupe, ses 10 appuis suivants environ peuvent rester sans effet |
+
+Une télécommande « en retard » n'est ni abîmée ni désappairée : quelques appuis de plus et elle
+refonctionne. Les autres télécommandes des volets, et leurs commandes individuelles dans
+ESPSomfy-RTS, ont leur propre adresse et ne sont pas touchées.
+
+!!! tip "Télécommande encore utilisée tous les jours ?"
+
+    Choisissez plutôt un **groupe appairé**, qui a sa propre adresse et son propre compteur, ou un
+    **groupe libre**, sans appairage. La télécommande et le groupe ne se gênent alors jamais.
+
+Le code du groupe se lit dans la tuile [Zone sensible](edit.md#sensitive-area) de sa fiche, et
+celui de la télécommande dans la colonne **Code** du
+[journal radio](../../controller/radio/index.md).
 
 ## Étape 5 : les options { #options }
 

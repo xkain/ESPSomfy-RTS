@@ -1,5 +1,5 @@
 ---
-fr_source: 05e0baea54e8
+fr_source: c434cd7e5128
 ---
 
 # Editing a group
@@ -97,9 +97,9 @@ them again.*
 
 | Item | Effect |
 |---|---|
-| **Rolling code** | *Last code sent: n.* *Each command increases it; motors ignore a code older than the last one received. Only use this to take over another controller's code.* Typing a value from 0 to 65535 enables `Set…` |
+| **Rolling code** | *Last code sent: n.* *Each command increases it; motors ignore a code older than the last one received. Only use this to take over another controller's code.* A group that [uses a remote](create.md#rolling-code) follows that remote's code on its own. Typing a value from 0 to 65535 enables `Set…` |
 | `Set…` | asks **Set the group's rolling code?** — *The code will go from old to new. If it is lower than the one the motors know, they will ignore the group until the counter passes it or until a new pairing.* —, then applies it with `Apply`, outside the save bar |
-| `Delete the group…` | *Deleting the group does not delete its devices: they stay controllable one by one. Remove them from the group first.* The last sentence only applies to a paired group. See [Deleting a group](index.md#delete) |
+| `Delete the group…` | *Deleting the group does not delete its devices: they stay controllable one by one. Remove them from the group first.* The last sentence only appears if motors learned the group's address by pairing. See [Deleting a group](index.md#delete) |
 
 ## Devices { #devices }
 
@@ -178,6 +178,10 @@ group*).
 
 For a wired device, there is no memory to clear: `Remove from the group` only asks
 **Remove Terrace lighting from the group**, then removes it.
+
+The same goes for a member of a group that [uses a remote](create.md#existing-remote): nothing is
+sent to the motor, since forgetting that address would unpair it from the remote. It therefore keeps
+moving with the remote, **and with the group**. To really detach it, unpair it from the remote.
 
 !!! tip "If the motor no longer responds"
 

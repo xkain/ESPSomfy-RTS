@@ -96,9 +96,9 @@ appairer de nouveau.*
 
 | Élément | Effet |
 |---|---|
-| **Code Tournant** | *Dernier code envoyé : n.* *Chaque commande l'augmente ; les moteurs ignorent un code plus ancien que le dernier reçu. À n'utiliser que pour reprendre le code d'un autre appareil.* Saisir une valeur de 0 à 65535 active `Définir…` |
+| **Code Tournant** | *Dernier code envoyé : n.* *Chaque commande l'augmente ; les moteurs ignorent un code plus ancien que le dernier reçu. À n'utiliser que pour reprendre le code d'un autre appareil.* Un groupe qui [reprend une télécommande](create.md#rolling-code) suit de lui-même le code de celle-ci. Saisir une valeur de 0 à 65535 active `Définir…` |
 | `Définir…` | demande **Définir le code tournant du groupe ?** — *Le code passera de ancien à nouveau. S'il est plus bas que celui connu des moteurs, ils ignoreront le groupe jusqu'à ce que le compteur le dépasse ou jusqu'à un nouvel appairage.* —, puis l'applique avec `Appliquer`, hors de la barre d'enregistrement |
-| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* La dernière phrase ne concerne qu'un groupe appairé. Voir [Supprimer un groupe](index.md#delete) |
+| `Supprimer le groupe…` | *Supprimer le groupe ne supprime pas ses équipements : ils restent pilotables un par un. Retirez-les d'abord du groupe.* La dernière phrase n'apparaît que si des moteurs ont appris l'adresse du groupe par appairage. Voir [Supprimer un groupe](index.md#delete) |
 
 ## Équipements { #devices }
 
@@ -177,6 +177,11 @@ plus au groupe*). `Terminer` ferme la fenêtre (*« Rideau gauche » retiré du 
 
 Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du groupe` demande seulement
 **Retirer Éclairage terrasse du groupe**, puis le retire.
+
+De même pour un membre d'un groupe qui [reprend une télécommande](create.md#existing-remote) : rien
+n'est envoyé au moteur, car oublier cette adresse le désappairerait de la télécommande. Il continue
+donc de bouger avec elle, **et avec le groupe**. Pour l'en détacher vraiment, désappairez-le de la
+télécommande.
 
 !!! tip "Si le moteur ne répond plus"
 

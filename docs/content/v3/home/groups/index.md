@@ -8,7 +8,7 @@ Un groupe commande plusieurs équipements d'un seul geste. Il est **appairé**, 
 
 | | Groupe appairé | Groupe libre |
 |---|---|---|
-| **Mise en place** | chaque équipement radio est à appairer une fois au groupe | aucune : cocher les équipements suffit |
+| **Mise en place** | chaque équipement radio est à appairer une fois au groupe, sauf si le groupe [reprend une télécommande existante](create.md#existing-remote) | aucune : cocher les équipements suffit |
 | **Départ** | tous ensemble, sur une seule commande radio | l'un après l'autre, environ une demi-seconde d'écart par équipement radio |
 | **Changer les membres** | une procédure Prog par équipement radio | une liste à cocher, à tout moment |
 | **Équipements acceptés** | tout équipement appairé ou câblé | les mêmes |
@@ -25,6 +25,10 @@ Un groupe appairé a **sa propre adresse radio**, comme une télécommande de pl
 apprend cette adresse **en plus** de la sienne et de celles de ses télécommandes : c'est
 l'appairage au groupe, qui se fait équipement par équipement avec le bouton Prog (voir
 [Créer un groupe](create.md)).
+
+Si une télécommande commande déjà tous ces équipements, le groupe peut aussi utiliser **son
+adresse**, que les moteurs connaissent : rien n'est à appairer, mais les deux partagent un même code
+tournant. Voir [Reprendre une télécommande existante](create.md#existing-remote).
 
 Une commande du groupe part alors en **une seule trame**, avec l'adresse du groupe, et tous les
 moteurs qui la connaissent la reçoivent en même temps.
@@ -84,7 +88,8 @@ Deux sortes d'équipements se comportent à part :
 
     Chaque équipement et chaque groupe doit avoir son propre ID : sinon les deux répondent à la
     même commande. L'interface refuse un ID déjà pris, en nommant l'équipement ou le groupe qui
-    le porte.
+    le porte. Seule exception : un groupe peut [reprendre l'adresse d'une télécommande
+    physique](create.md#existing-remote), dont les équipements deviennent ses membres.
 
 ## La liste { #list }
 
@@ -120,10 +125,12 @@ plusieurs à la fois, le bloc `Supprimer` de la liste des groupes : voir
 | Cas | Ce qui se passe |
 |---|---|
 | Un groupe appairé a encore des membres | refus : *Vous ne pouvez pas supprimer ce groupe tant que tous les équipements n'en ont pas été retirés.* |
-| Le groupe est libre, ou vide | confirmation **Supprimer « Cuisine » ?** — *Cette action est définitive.* —, avec en plus *2 horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings ; le bouton `Supprimer le groupe` le supprime et ramène à la liste |
+| Le groupe est libre, vide, ou reprend une télécommande existante | confirmation **Supprimer « Cuisine » ?** — *Cette action est définitive.* —, avec en plus *2 horaire(s) qui le visent seront aussi supprimés.* s'il est la cible de plannings ; le bouton `Supprimer le groupe` le supprime et ramène à la liste |
 
 Retirer les membres d'un groupe appairé passe par une vraie commande radio à chaque moteur, pour
-qu'il oublie l'adresse du groupe (voir [Retirer un équipement](edit.md#remove)). Supprimer le
+qu'il oublie l'adresse du groupe (voir [Retirer un équipement](edit.md#remove)). Un groupe qui
+reprend une télécommande se supprime directement : les moteurs continuent d'obéir à celle-ci, qui
+peut demander quelques appuis avant de [refonctionner](create.md#rolling-code). Supprimer le
 groupe ne supprime pas ses équipements.
 
 ## Pages liées { #related }

@@ -5792,6 +5792,8 @@ class Somfy {
             if (isNew) Object.assign(group, { name: '', flipCommands: false, shades: [], linkedShades: [] });
             page.classList.toggle('ed-new', isNew);
             page.classList.toggle('grp-free', groupSetup.isFree(group));
+            // Only members whose motor has to forget the group block its deletion.
+            page.querySelector('[tr="GROUP_DELETE_FIRST"]').hidden = !groupSetup.pairedIds(group).length;
             g('spanGroupId').innerText = isNew ? '*' : groupId;
             group.dashShow = isNew || !this.dashHidden('group', groupId);
             ui.toElement(page, group);

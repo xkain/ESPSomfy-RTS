@@ -9,7 +9,30 @@ class GroupSetup {
     typeIcon(g) { return this.isFree(g) ? 'svg-linkOff' : 'svg-link'; }
     typeName(g) { return tr(this.isFree(g) ? 'GROUP_FREE' : 'GROUP_PAIRED'); }
     isPaired(g, id) { return !this.isFree(g) || (((g.pairedShades || 0) >>> (id - 1)) & 1) === 1; }
-    pairedIds(g) { return (g.linkedShades || []).map(x => x.shadeId).filter(id => this.isPaired(g, id)); }
+    // Members whose motor has to forget the group before leaving it. Not those that know its address
+    // from a physical remote: forgetting it would unpair that remote.
+    pairedIds(g) { return (g.linkedShades || []).map(x => x.shadeId).filter(id => this.isPaired(g, id) && !this.sharedRemote(g, id)); }
+    // The linked remote of this device whose address the group uses, if any.
+    sharedRemote(g, id) {
+        const sh = (somfy.shades || []).find(x => x.shadeId === id), addr = Number(g.remoteAddress);
+        return addr ? ((sh && sh.linkedRemotes) || []).find(r => Number(r.remoteAddress) === addr) : undefined;
+    }
+    remoteLabel(r) { return r.name || `ID ${r.address || r.remoteAddress}`; }
+    // Remotes that already control every ticked radio device, and at least two in all. `ids`: all the
+    // devices linked to them, since a frame with their address moves them all.
+    commonRemotes() {
+        const shades = somfy.shades || [], picked = this.c.members.filter(id => !this.wired(shades.find(x => x.shadeId === id)));
+        const map = new Map();
+        shades.forEach(sh => (sh.linkedRemotes || []).forEach(r => {
+            const address = Number(r.remoteAddress), e = map.get(address) || { address, name: '', ids: [], ok: true };
+            e.name = e.name || r.name || '';
+            e.ids.push(sh.shadeId);
+            if (!this.canJoin(sh) || this.wired(sh)) e.ok = false;
+            map.set(address, e);
+        }));
+        return [...map.values()].filter(e => e.address && e.ok && e.ids.length > 1 && picked.length && picked.every(id => e.ids.includes(id))
+            && !somfy.remoteAddressOwner(e.address, 255, NaN));
+    }
     canJoin(sh) { return !!sh && (sh.paired || this.wired(sh)); }
     icoOf(shade) { return (somfy.shadeTypes.find(x => x.type === shade.shadeType) || {}).indic || 'svg-indicShutter'; }
     $(sel) { return this.div ? this.div.querySelector(sel) : null; }
@@ -31,7 +54,7 @@ class GroupSetup {
         getJSONSync('/getNextGroup', (err, next) => {
             if (err) return ui.serviceError(err);
             this.s = null;
-            this.c = { name: '', roomId: opts.roomId || 0, members: [], free: false, addr: next.remoteAddress, bits: next.bitLength || 56, proto: next.proto || 0 };
+            this.c = { name: '', roomId: opts.roomId || 0, members: [], free: false, remote: null, addr: next.remoteAddress, bits: next.bitLength || 56, proto: next.proto || 0 };
             this.w = { step: 0 };
             this.mountWiz();
             this.renderWiz();
@@ -67,7 +90,8 @@ class GroupSetup {
             ['GSETUP_W_STEP_DEVICES', tr('GSETUP_W_CHOSEN').replace('{N}', n)],
             ['GSETUP_W_STEP_LINK', tr('GSETUP_W_LINKED').replace('{N}', linked).replace('{T}', n)],
             ['GSETUP_W_STEP_OPTS', tr('GSETUP_W_OPTS_DESC')],
-            ['DEVICE_TYPE', this.typeName({ groupType: c.free ? 1 : 0 })]
+            ['DEVICE_TYPE', c.remote ? this.remoteLabel(c.remote) : this.typeName({ groupType: c.free ? 1 : 0 })],
+            ['GSETUP_W_STEP_SYNC', tr(s && s.sync && s.sync.ok ? 'GSETUP_SYNC_S_OK' : 'SETUP_S_TODO')]
         ];
         const order = this.wizOrder(), at = order.indexOf(step);
         const bar = wizStepsHtml(order.map((k, i) => ({ title: tr(steps[k][0]), desc: steps[k][1], state: i === at ? 'on' : i < at ? 'done' : '' })));
@@ -121,11 +145,23 @@ class GroupSetup {
         } else if (step === 4) {
             const radio = c.members.filter(id => !this.wired(shadeOf(id))).length;
             const secs = Math.max(1, Math.round((radio - 1) * ((somfy._radioApplied?.txGap ?? 100) + 370) / 1000));
-            const card = (free, desc, tag = '') => `<button type="button" class="wiz-check wiz-type${c.free === free ? ' on' : ''}" aria-pressed="${c.free === free}" onclick="groupSetup.setFree(${free})">
+            const card = (free, desc, tag = '') => `<button type="button" class="wiz-check wiz-type${!c.remote && c.free === free ? ' on' : ''}" aria-pressed="${!c.remote && c.free === free}" onclick="groupSetup.setFree(${free})">
                 <span class="wiz-check-icon"><svg><use href="#${free ? 'svg-linkOff' : 'svg-link'}"></use></svg></span>
                 <span class="wiz-check-text"><b>${tr(free ? 'GROUP_FREE' : 'GROUP_PAIRED')}${tag ? ` <em>${tag}</em>` : ''}</b><small>${desc}</small></span>
                 <span class="wiz-check-box"><svg><use href="#svg-check"></use></svg></span></button>`;
-            main.innerHTML = `${head(tr('GSETUP_TYPE_Q'))}<div class="wiz-grid">${card(false, tr('GSETUP_TYPE_PAIRED_DESC'), tr('WELCOME_RECOMMENDED'))}${card(true, tr('GSETUP_TYPE_FREE_DESC') + (radio > 1 ? ' ' + tr('GSETUP_TYPE_FREE_DELAY').replace('{N}', secs) : ''))}</div>`;
+            const rcard = (r) => `<button type="button" class="wiz-check wiz-type${c.remote?.address === r.address ? ' on' : ''}" aria-pressed="${c.remote?.address === r.address}" onclick="groupSetup.setRemote(${r.address})">
+                <span class="wiz-check-icon"><svg><use href="#svg-remote"></use></svg></span>
+                <span class="wiz-check-text"><b>${this.t('GSETUP_TYPE_REMOTE', { NAME: escHtml(this.remoteLabel(r)) })}</b><small>${this.t('GSETUP_TYPE_REMOTE_DESC', { N: r.ids.length })}</small></span>
+                <span class="wiz-check-box"><svg><use href="#svg-check"></use></svg></span></button>`;
+            main.innerHTML = `${head(tr('GSETUP_TYPE_Q'))}<div class="wiz-grid">${this.commonRemotes().map(rcard).join('')}${card(false, tr('GSETUP_TYPE_PAIRED_DESC'), tr('WELCOME_RECOMMENDED'))}${card(true, tr('GSETUP_TYPE_FREE_DESC') + (radio > 1 ? ' ' + tr('GSETUP_TYPE_FREE_DELAY').replace('{N}', secs) : ''))}</div>`;
+        } else if (step === 5) {
+            const rn = escHtml(this.remoteLabel(c.remote));
+            main.innerHTML = `${head(this.t('GSETUP_SYNC_H', { NAME: rn }))}<div class="wiz-grid"><div class="gen-tile"><p class="gen-tile-desc">${tr('GSETUP_SYNC_DESC')}</p>
+                ${s.sync.ok ? `<p class="wiz-ok"><svg><use href="#svg-check"></use></svg>${tr('GSETUP_SYNC_OK')}</p>` : `<div class="gen-btn-row"><button type="button" class="gen-btn wiz-busy" aria-disabled="true"><span class="wiz-spin"></span>${tr('GSETUP_SYNC_WAIT')}</button></div>`}</div></div>
+                <p class="wiz-info">${this.t('GSETUP_SYNC_NOTE', { NAME: rn })}</p>
+                ${s.sync.ok ? '' : `<button type="button" class="wiz-link wiz-skip-in" onclick="groupSetup.wizStep(3)">${tr('SETUP_SKIP')}</button>`}`;
+            ok = s.sync.ok;
+            if (!ok) hint = tr('GSETUP_SYNC_HINT');
         } else if (step === 2) {
             const T = s.tasks[s.cur];
             const progress = `<div class="gen-tile"><h3 class="gen-tile-title">${tr('GSETUP_W_PROGRESS')}</h3>${links.map((L, k) => {
@@ -151,7 +187,7 @@ class GroupSetup {
             ok = !T;
             if (!ok) hint = tr('GSETUP_W_HINT_LINK');
         } else {
-            const all = links.every(T => T.state === 'done'), gname = escHtml(s.group.name);
+            const unsynced = !!s.sync && !s.sync.ok, all = !unsynced && links.every(T => T.state === 'done'), gname = escHtml(s.group.name);
             const seg = (k, opts) => `<span class="gen-seg">${opts.map(([v, l]) => `<button type="button" class="wiz-opt${s[k] === v ? ' on' : ''}" aria-pressed="${s[k] === v}" onclick="groupSetup.opt('${k}','${v}')">${tr(l)}</button>`).join('')}</span>`;
             // Normal = 1 repeat (factory value), Reinforced = 3; the exact count stays within reach, folded,
             // for those who know what they want. When in doubt, the advice is to leave it alone.
@@ -161,7 +197,7 @@ class GroupSetup {
                 <div class="gen-input-box"><select class="gen-input" aria-label="${escAttr(tr('FRAME_REPEATS'))}" onchange="groupSetup.setRep(parseInt(this.value, 10))">${[1, 2, 3, 4, 5, 6, 7].map(v => `<option value="${v}"${s.rep === v ? ' selected' : ''}>${tr(`OPT_${v}TIME`)}</option>`).join('')}</select></div></details>`;
             const led = this.hasLed() ? `<div class="gen-tile"><h3 class="gen-tile-title">${tr('LED_FEEDBACK')}</h3><p class="gen-tile-desc">${tr({ 'BOX-WIFI': 'GSETUP_LED_Q_BOX_WIFI', 'BOX-ETH': 'GSETUP_LED_Q_BOX_ETH' }[window.__hardwareProfile] || 'GSETUP_LED_Q')}</p>${seg('led', [['oui', 'BT_YES'], ['non', 'BT_NO']])}</div>` : '';
             main.innerHTML = `${head(this.t(all ? 'GSETUP_READY' : 'GSETUP_CREATED', { name: gname }))}
-            <p class="${all ? 'wiz-ok' : 'wiz-warn'}">${all ? '<svg><use href="#svg-check"></use></svg>' : ''}${tr(all ? 'GSETUP_READY_DESC' : 'GSETUP_PARTIAL_DESC')}</p>
+            <p class="${all ? 'wiz-ok' : 'wiz-warn'}">${all ? '<svg><use href="#svg-check"></use></svg>' : ''}${unsynced ? this.t('GSETUP_SYNC_MISSING', { NAME: escHtml(this.remoteLabel(c.remote)) }) : tr(all ? 'GSETUP_READY_DESC' : 'GSETUP_PARTIAL_DESC')}</p>
             <div class="wiz-grid">
             <div class="gen-tile"><h3 class="gen-tile-title">${tr('GSETUP_FLIP_Q')}</h3><p class="gen-tile-desc">${tr('GSETUP_FLIP_DESC')}</p>${seg('flip', [['normal', 'GSETUP_FLIP_NORMAL'], ['inv', 'GSETUP_FLIP_INV']])}</div>
             <div class="gen-tile"><h3 class="gen-tile-title">${tr('SETUP_REACH_Q')}</h3><p class="gen-tile-desc">${tr('GSETUP_REACH_DESC')}</p>${reach}</div>
@@ -175,13 +211,28 @@ class GroupSetup {
         // Back on the left; on the right, the exit just before the main action, where users look for it.
         this.$('.wiz-foot').innerHTML = `${step === 1 || step === 4 ? btn('', `onclick="groupSetup.wizStep(${step === 4 ? 1 : 0})"`, 'BT_GO_BACK') : ''}
             <span class="wiz-foot-gap"></span><span class="wiz-foot-hint">${escHtml(hint)}</span>
-            ${step === 2 && s.tasks[s.cur] ? btn(' wiz-skip', 'onclick="groupSetup.skip()"', 'SETUP_SKIP') : ''}
+            ${step === 2 && s.tasks[s.cur] ? btn(' wiz-skip', 'onclick="groupSetup.skip()"', 'SETUP_SKIP') : step === 5 && !s.sync.ok ? btn(' wiz-skip', 'onclick="groupSetup.wizStep(3)"', 'SETUP_SKIP') : ''}
             ${btn(' wiz-quit', 'data-wiz-close', created ? 'SETUP_LATER' : 'BT_CANCEL')}
             ${btn(' gen-btn-primary', `onclick="groupSetup.wizNext()"${ok ? '' : ' disabled'}`, step === 3 || (this.w.conv && step === 2 && s.tasks.some(T => T.state !== 'done')) ? 'SETUP_FINISH' : step === 4 && c.free ? 'BT_CREATE' : 'BT_CONTINUE')}`;
     }
     allWired() { return this.c.members.every(id => this.wired((somfy.shades || []).find(x => x.shadeId === id))); }
-    wizOrder() { return this.w.conv ? [2, 3] : this.c.members.length && this.allWired() ? [0, 1, 2, 3] : this.c.free ? [0, 1, 4] : [0, 1, 4, 2, 3]; }
-    setFree(v) { this.c.free = v; this.renderWiz(); }
+    wizOrder() { return this.w.conv ? [2, 3] : this.c.members.length && this.allWired() ? [0, 1, 2, 3] : this.c.free ? [0, 1, 4] : this.c.remote ? [0, 1, 4, 5, 3] : [0, 1, 4, 2, 3]; }
+    setFree(v) { this.c.free = v; this.c.remote = null; this.renderWiz(); }
+    setRemote(address) { this.c.free = false; this.c.remote = this.commonRemotes().find(r => r.address === address) || null; this.renderWiz(); }
+    // The firmware takes the code from the presses it hears (SomfyGroup::followRemote): wait for the
+    // group's code to change.
+    syncPoll() {
+        const s = this.s, live = () => this.s === s && this.div && this.w && this.w.step === 5 && !s.sync.ok;
+        clearTimeout(s.sync.timer);
+        s.sync.timer = setTimeout(() => {
+            if (!live()) return;
+            getJSON(`/group?groupId=${s.group.groupId}`, (err, g) => {
+                if (!live()) return;
+                if (!err && g && typeof g.lastRollingCode === 'number' && g.lastRollingCode !== s.sync.from) { s.sync.ok = true; return this.renderWiz(); }
+                this.syncPoll();
+            });
+        }, 1000);
+    }
     memberNotes(ids) {
         const types = ids.map(id => (somfy.shades || []).find(x => x.shadeId === id)).filter(Boolean).map(sh => sh.shadeType);
         const awning = types.filter(t => somfy.awningShadeTypes.includes(t)).length;
@@ -197,25 +248,28 @@ class GroupSetup {
         const step = this.w.step;
         if (step === 0) return this.wizStep(1);
         if (step === 1 && !this.allWired()) return this.wizStep(4);
-        if (step === 1) { this.c.free = false; return this.create(); }
+        if (step === 1) { this.c.free = false; this.c.remote = null; return this.create(); }
         if (step === 4) return this.create();
         if (step === 2 && this.w.conv && this.s.tasks.some(T => T.state !== 'done')) return this.closeDone();
-        if (step === 2) return this.wizStep(3);
+        if (step === 2 || step === 5) return this.wizStep(3);
         this.finishWiz();
     }
     toggle(id) {
         const m = this.c.members, i = m.indexOf(id);
         if (i >= 0) m.splice(i, 1); else m.push(id);
+        this.c.remote = null;
         if (m.length === 1 && i < 0) this.c.bits = (somfy.shades.find(x => x.shadeId === id) || {}).bitLength || this.c.bits;
         this.renderWiz();
     }
     create() {
-        const c = this.c;
-        if (isNaN(c.addr) || c.addr < 1 || c.addr > 16777215) return ui.errorMessage(tr('ERR_REMOTE_ADDRESS_INVALID'));
-        const owner = somfy.remoteAddressOwner(c.addr, 255, NaN);
+        const c = this.c, addr = c.remote ? c.remote.address : c.addr;
+        if (isNaN(addr) || addr < 1 || addr > 16777215) return ui.errorMessage(tr('ERR_REMOTE_ADDRESS_INVALID'));
+        const owner = somfy.remoteAddressOwner(addr, 255, NaN);
         if (owner) return ui.errorMessage(tr(owner.isGroup ? 'ERR_REMOTE_ADDRESS_USED_GROUP' : 'ERR_REMOTE_ADDRESS_USED_DEVICE').replace('{name}', escHtml(owner.name)));
-        const obj = { name: c.name.trim(), roomId: c.roomId, remoteAddress: c.addr, bitLength: c.bits, proto: c.proto, groupType: c.free ? 1 : 0 };
-        if (c.free) obj.linkedShades = c.members;
+        const obj = { name: c.name.trim(), roomId: c.roomId, remoteAddress: addr, bitLength: c.bits, proto: c.proto, groupType: c.free ? 1 : 0 };
+        // A frame with the remote's address moves all its devices: all of them are members.
+        if (c.remote) c.members = [...new Set([...c.members, ...c.remote.ids])];
+        if (c.free || c.remote) obj.linkedShades = c.members;
         putJSONSync('/addGroup', obj, (err, group) => {
             if (err) return ui.serviceError(err);
             if (!somfy.groups) somfy.groups = [];
@@ -224,6 +278,12 @@ class GroupSetup {
                 this.s = { group, tasks: [], changed: true };
                 ui.toast(tr('MSG_ADD_SUCCESS'));
                 return this.closeDone();
+            }
+            if (c.remote) {
+                this.s = { group, tasks: [], cur: 0, changed: true, sync: { from: group.lastRollingCode, ok: false },
+                    flip: group.flipCommands ? 'inv' : 'normal', rep: group.repeats ?? 1, led: group.ledFeedback ? 'oui' : 'non' };
+                this.wizStep(5);
+                return this.syncPoll();
             }
             const shs = c.members.map(id => somfy.shades.find(x => x.shadeId === id)).filter(Boolean);
             const wired = shs.filter(sh => this.wired(sh)), tasks = [...wired, ...shs.filter(sh => !this.wired(sh))]
@@ -372,12 +432,15 @@ class GroupSetup {
             const sh = (group.linkedShades || []).find(x => x.shadeId === shadeId);
             if (!sh) return ui.errorMessage(tr('ERR_DEVICE_NOT_FOUND_GROUP'));
             if (!this.isPaired(group, shadeId)) return this.saveMembers(groupId, group.linkedShades.map(x => x.shadeId).filter(id => id !== shadeId), () => { somfy.updateGroupList(); somfy.openEditGroup(groupId); });
+            // No Prog: the motor would forget the physical remote, whose address the group uses.
+            const shared = this.sharedRemote(group, shadeId);
+            if (shared) return this.linkWired(sh, true, group, this.t('GSETUP_UNLINK_SHARED', { NAME: escHtml(this.remoteLabel(shared)) }));
             if (this.wired(sh)) return this.linkWired(sh, true, group);
             this.startLink('unlink', group, [{ id: 'unlink', shadeId, name: sh.name, sub: 'mem', state: null }]);
         });
     }
-    async linkWired(sh, un, group) {
-        if (un && !await ui.confirm({ title: this.t('GSETUP_T_UNLINK', { name: escHtml(sh.name) }), confirm: tr('GSETUP_UNGRP_BTN') })) return;
+    async linkWired(sh, un, group, desc) {
+        if (un && !await ui.confirm({ title: this.t('GSETUP_T_UNLINK', { name: escHtml(sh.name) }), desc: desc ? `<p>${desc}</p>` : undefined, confirm: tr('GSETUP_UNGRP_BTN') })) return;
         const gid = un ? group.groupId : this.s.group.groupId;
         putJSONSync(un ? '/unlinkFromGroup' : '/linkToGroup', { groupId: gid, shadeId: sh.shadeId }, (err) => {
             if (err) return ui.serviceError(err);

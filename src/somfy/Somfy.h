@@ -501,6 +501,9 @@ class SomfyGroup : public SomfyRemote {
     uint8_t linkedShades[SOMFY_MAX_GROUPED_SHADES];
     uint32_t haltAt = 0; // free group, RAM only: last stop, see RadioJobQueue::groupCommand()
     bool isFree() { return this->groupType == group_types::free; }
+    // Group sharing the address of a physical remote: RAM only, code of the last frame heard from it.
+    uint16_t heardCode = 0;
+    void followRemote(somfy_frame_t &frame);
     // Free group being paired: bit (shadeId - 1) = this motor already knows the group address.
     uint32_t pairedShades = 0;
     static uint32_t shadeBit(uint8_t shadeId) { return shadeId > 0 && shadeId <= 32 ? 1UL << (shadeId - 1) : 0; }
