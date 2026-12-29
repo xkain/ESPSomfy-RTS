@@ -140,6 +140,7 @@ void SomfyShade::checkMovement() {
         if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(this->myTiltPos >= 0 ? this->myTiltPos : 100.0f);
         else this->p_target(this->myPos >= 0 ? this->myPos : 100.0f);
         this->sunDone = true;
+        this->abortPositioning();
         DBG_PRINTF("[%u] Sun -> done\r\n", this->shadeId);
       }
       if (!this->noWindDone
@@ -149,6 +150,7 @@ void SomfyShade::checkMovement() {
         if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(this->myTiltPos >= 0 ? this->myTiltPos : 100.0f);
         else this->p_target(this->myPos >= 0 ? this->myPos : 100.0f);
         this->noWindDone = true;
+        this->abortPositioning();
         DBG_PRINTF("[%u] No Wind -> done\r\n", this->shadeId);
       }
     }
@@ -160,6 +162,7 @@ void SomfyShade::checkMovement() {
       if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(0.0f);
       this->p_target(0.0f);
       this->noSunDone = true;
+      this->abortPositioning();
       DBG_PRINTF("[%u] No Sun -> done\r\n", this->shadeId);
     }
   }
@@ -172,6 +175,7 @@ void SomfyShade::checkMovement() {
     if(this->tiltType == tilt_types::tiltonly) this->p_tiltTarget(0.0f);
     this->p_target(0.0f);
     this->windDone = true;
+    this->abortPositioning();
     DBG_PRINTF("[%u] Wind -> done\r\n", this->shadeId);
   }
 
