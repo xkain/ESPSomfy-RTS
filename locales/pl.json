@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Bardziej elastyczna: bez parowania, urządzenia można zmieniać w każdej chwili.",
     "GSETUP_TYPE_FREE_DELAY": "Ruszają jedno po drugim (łącznie około {N} s).",
     "GSETUP_TYPE_REMOTE": "Jak pilot „{NAME}”",
-    "GSETUP_TYPE_REMOTE_DESC": "Bez parowania: silniki już reagują na tego pilota. Jego urządzenia ({N}) wejdą do grupy i ruszą jednocześnie. Zalecane, jeśli pilot jest już rzadko używany.",
+    "GSETUP_TYPE_REMOTE_DESC": "Bez parowania: silniki już reagują na tego pilota. Jego urządzenia ({N}) wejdą do grupy i ruszą jednocześnie. Tylko jeśli pilot jest już rzadko używany: po każdym poleceniu grupy przepada mniej więcej jedno naciśnięcie pilota.",
     "GSETUP_W_STEP_SYNC": "Pilot",
     "GSETUP_SYNC_S_OK": "Odebrano",
     "GSETUP_SYNC_H": "Naciśnij przycisk na pilocie „{NAME}”",

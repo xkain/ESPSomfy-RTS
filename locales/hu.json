@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Rugalmasabb: párosítás nélkül, az eszközök bármikor módosíthatók.",
     "GSETUP_TYPE_FREE_DELAY": "Egymás után indulnak (összesen kb. {N} s).",
     "GSETUP_TYPE_REMOTE": "Mint a(z) „{NAME}” távirányító",
-    "GSETUP_TYPE_REMOTE_DESC": "Nincs mit párosítani: a motorok már hallgatnak erre a távirányítóra. A hozzá tartozó {N} eszköz bekerül a csoportba, és egyszerre indul. Akkor ajánlott, ha a távirányítót már alig használja.",
+    "GSETUP_TYPE_REMOTE_DESC": "Nincs mit párosítani: a motorok már hallgatnak erre a távirányítóra. A hozzá tartozó {N} eszköz bekerül a csoportba, és egyszerre indul. Csak akkor, ha a távirányítót már alig használja: a csoport minden parancsa után körülbelül egy gombnyomása hatástalan marad.",
     "GSETUP_W_STEP_SYNC": "Távirányító",
     "GSETUP_SYNC_S_OK": "Fogadva",
     "GSETUP_SYNC_H": "Nyomjon meg egy gombot ezen: „{NAME}”",

@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Mais flexível: sem emparelhamento, equipamentos alteráveis a qualquer momento.",
     "GSETUP_TYPE_FREE_DELAY": "Arrancam um após o outro (cerca de {N} s no total).",
     "GSETUP_TYPE_REMOTE": "Como o comando “{NAME}”",
-    "GSETUP_TYPE_REMOTE_DESC": "Nada a emparelhar: os motores já obedecem a este comando. Os seus {N} dispositivos entram no grupo e arrancam ao mesmo tempo. Recomendado se já quase não usa o comando.",
+    "GSETUP_TYPE_REMOTE_DESC": "Nada a emparelhar: os motores já obedecem a este comando. Os seus {N} dispositivos entram no grupo e arrancam ao mesmo tempo. Só se já quase não usa o comando: cada ordem do grupo faz com que ele perca cerca de uma pressão.",
     "GSETUP_W_STEP_SYNC": "Comando",
     "GSETUP_SYNC_S_OK": "Recebido",
     "GSETUP_SYNC_H": "Prima um botão de “{NAME}”",

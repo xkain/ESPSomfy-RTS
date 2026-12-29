@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Più flessibile: senza abbinamento, dispositivi modificabili in qualsiasi momento.",
     "GSETUP_TYPE_FREE_DELAY": "Partono uno dopo l'altro (circa {N} s in tutto).",
     "GSETUP_TYPE_REMOTE": "Come il telecomando “{NAME}”",
-    "GSETUP_TYPE_REMOTE_DESC": "Niente da associare: i motori obbediscono già a questo telecomando. I suoi {N} dispositivi entrano nel gruppo e partono insieme. Consigliato se non usa quasi più il telecomando.",
+    "GSETUP_TYPE_REMOTE_DESC": "Niente da associare: i motori obbediscono già a questo telecomando. I suoi {N} dispositivi entrano nel gruppo e partono insieme. Solo se non usa quasi più il telecomando: ogni comando del gruppo gli fa perdere circa una pressione.",
     "GSETUP_W_STEP_SYNC": "Telecomando",
     "GSETUP_SYNC_S_OK": "Ricevuto",
     "GSETUP_SYNC_H": "Premere un tasto di “{NAME}”",

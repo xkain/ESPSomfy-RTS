@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Flexibler: ohne Anlernen, Geräte jederzeit änderbar.",
     "GSETUP_TYPE_FREE_DELAY": "Sie starten nacheinander (insgesamt etwa {N} s).",
     "GSETUP_TYPE_REMOTE": "Wie die Fernbedienung „{NAME}“",
-    "GSETUP_TYPE_REMOTE_DESC": "Kein Anlernen nötig: Die Motoren gehorchen dieser Fernbedienung bereits. Ihre {N} Geräte kommen in die Gruppe und starten gleichzeitig. Empfohlen, wenn Sie die Fernbedienung kaum noch benutzen.",
+    "GSETUP_TYPE_REMOTE_DESC": "Kein Anlernen nötig: Die Motoren gehorchen dieser Fernbedienung bereits. Ihre {N} Geräte kommen in die Gruppe und starten gleichzeitig. Nur, wenn Sie die Fernbedienung kaum noch benutzen: Bei jedem Befehl der Gruppe geht ihr etwa ein Tastendruck verloren.",
     "GSETUP_W_STEP_SYNC": "Fernbedienung",
     "GSETUP_SYNC_S_OK": "Empfangen",
     "GSETUP_SYNC_H": "Drücken Sie eine Taste auf „{NAME}“",

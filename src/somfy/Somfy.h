@@ -384,7 +384,7 @@ class SomfyShade : public SomfyRemote {
     bool isIdle();
     bool isInGroup();
     void checkMovement();
-    void processFrame(somfy_frame_t &frame, bool internal = false);
+    void processFrame(somfy_frame_t &frame, bool internal = false, bool stale = false);
     void processInternalCommand(somfy_commands cmd, uint8_t repeat = 1, uint8_t steps = 1);
     bool stepTargets(int8_t dir, uint8_t steps);
     void setTiltMovement(int8_t dir);
@@ -501,9 +501,11 @@ class SomfyGroup : public SomfyRemote {
     uint8_t linkedShades[SOMFY_MAX_GROUPED_SHADES];
     uint32_t haltAt = 0; // free group, RAM only: last stop, see RadioJobQueue::groupCommand()
     bool isFree() { return this->groupType == group_types::free; }
-    // Group sharing the address of a physical remote: RAM only, code of the last frame heard from it.
+    // Group sharing the address of a physical remote, RAM only: code of the last frame heard from it,
+    // and last code the group took from it.
     uint16_t heardCode = 0;
-    void followRemote(somfy_frame_t &frame);
+    uint16_t takenCode = 0;
+    bool followRemote(somfy_frame_t &frame);
     // Free group being paired: bit (shadeId - 1) = this motor already knows the group address.
     uint32_t pairedShades = 0;
     static uint32_t shadeBit(uint8_t shadeId) { return shadeId > 0 && shadeId <= 32 ? 1UL << (shadeId - 1) : 0; }

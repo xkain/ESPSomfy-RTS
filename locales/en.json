@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "More flexible: no pairing, devices can be changed at any time.",
     "GSETUP_TYPE_FREE_DELAY": "They start one after the other (about {N} s in all).",
     "GSETUP_TYPE_REMOTE": "Same as the remote “{NAME}”",
-    "GSETUP_TYPE_REMOTE_DESC": "Nothing to pair: the motors already obey this remote. Its {N} devices join the group and start at the same time. Best if you no longer use the remote much.",
+    "GSETUP_TYPE_REMOTE_DESC": "Nothing to pair: the motors already obey this remote. Its {N} devices join the group and start at the same time. Only if you hardly use the remote anymore: each command from the group makes it miss about one press.",
     "GSETUP_W_STEP_SYNC": "Remote",
     "GSETUP_SYNC_S_OK": "Heard",
     "GSETUP_SYNC_H": "Press a button on “{NAME}”",

@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Daha esnek: eşleştirme yok, cihazlar istenildiği zaman değiştirilebilir.",
     "GSETUP_TYPE_FREE_DELAY": "Birbiri ardına başlarlar (toplam yaklaşık {N} sn).",
     "GSETUP_TYPE_REMOTE": "“{NAME}” kumandası gibi",
-    "GSETUP_TYPE_REMOTE_DESC": "Eşleştirme gerekmez: motorlar bu kumandaya zaten uyuyor. Kumandanın {N} cihazı gruba katılır ve aynı anda çalışır. Kumandayı artık pek kullanmıyorsanız önerilir.",
+    "GSETUP_TYPE_REMOTE_DESC": "Eşleştirme gerekmez: motorlar bu kumandaya zaten uyuyor. Kumandanın {N} cihazı gruba katılır ve aynı anda çalışır. Yalnızca kumandayı artık neredeyse hiç kullanmıyorsanız: grubun her komutu, kumandanın yaklaşık bir basışını etkisiz bırakır.",
     "GSETUP_W_STEP_SYNC": "Kumanda",
     "GSETUP_SYNC_S_OK": "Alındı",
     "GSETUP_SYNC_H": "“{NAME}” üzerinde bir tuşa basın",

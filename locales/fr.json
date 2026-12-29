@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Plus modulable : sans appairage, équipements modifiables à tout moment.",
     "GSETUP_TYPE_FREE_DELAY": "Ils partent l'un après l'autre (environ {N} s en tout).",
     "GSETUP_TYPE_REMOTE": "Comme la télécommande « {NAME} »",
-    "GSETUP_TYPE_REMOTE_DESC": "Rien à appairer : les moteurs obéissent déjà à cette télécommande. Ses {N} équipements rejoignent le groupe et partent en même temps. Conseillé si vous n'utilisez plus guère la télécommande.",
+    "GSETUP_TYPE_REMOTE_DESC": "Rien à appairer : les moteurs obéissent déjà à cette télécommande. Ses {N} équipements rejoignent le groupe et partent en même temps. Seulement si vous n'utilisez presque plus la télécommande : chaque commande du groupe lui fait perdre environ un appui.",
     "GSETUP_W_STEP_SYNC": "Télécommande",
     "GSETUP_SYNC_S_OK": "Entendue",
     "GSETUP_SYNC_H": "Appuyez sur une touche de « {NAME} »",

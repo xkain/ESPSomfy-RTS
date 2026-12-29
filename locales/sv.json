@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Flexiblare: utan parkoppling, enheterna kan ändras när som helst.",
     "GSETUP_TYPE_FREE_DELAY": "De startar efter varandra (cirka {N} s totalt).",
     "GSETUP_TYPE_REMOTE": "Som fjärrkontrollen ”{NAME}”",
-    "GSETUP_TYPE_REMOTE_DESC": "Inget att para: motorerna lyder redan denna fjärrkontroll. Dess {N} enheter går med i gruppen och startar samtidigt. Rekommenderas om du knappt använder fjärrkontrollen längre.",
+    "GSETUP_TYPE_REMOTE_DESC": "Inget att para: motorerna lyder redan denna fjärrkontroll. Dess {N} enheter går med i gruppen och startar samtidigt. Endast om du knappt använder fjärrkontrollen längre: varje kommando från gruppen gör att den missar ungefär ett tryck.",
     "GSETUP_W_STEP_SYNC": "Fjärrkontroll",
     "GSETUP_SYNC_S_OK": "Mottagen",
     "GSETUP_SYNC_H": "Tryck på en knapp på ”{NAME}”",

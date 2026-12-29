@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Mere fleksibel: uden parring, enheder kan ændres når som helst.",
     "GSETUP_TYPE_FREE_DELAY": "De starter efter hinanden (ca. {N} s i alt).",
     "GSETUP_TYPE_REMOTE": "Som fjernbetjeningen “{NAME}”",
-    "GSETUP_TYPE_REMOTE_DESC": "Intet at parre: motorerne adlyder allerede denne fjernbetjening. Dens {N} enheder kommer med i gruppen og starter samtidig. Anbefales, hvis du næsten ikke bruger fjernbetjeningen mere.",
+    "GSETUP_TYPE_REMOTE_DESC": "Intet at parre: motorerne adlyder allerede denne fjernbetjening. Dens {N} enheder kommer med i gruppen og starter samtidig. Kun hvis du næsten ikke bruger fjernbetjeningen mere: hver kommando fra gruppen koster den cirka ét tryk.",
     "GSETUP_W_STEP_SYNC": "Fjernbetjening",
     "GSETUP_SYNC_S_OK": "Modtaget",
     "GSETUP_SYNC_H": "Tryk på en knap på “{NAME}”",

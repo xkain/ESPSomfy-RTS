@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Más flexible: sin emparejamiento, equipos modificables en cualquier momento.",
     "GSETUP_TYPE_FREE_DELAY": "Arrancan uno tras otro (unos {N} s en total).",
     "GSETUP_TYPE_REMOTE": "Como el mando «{NAME}»",
-    "GSETUP_TYPE_REMOTE_DESC": "Nada que emparejar: los motores ya obedecen a este mando. Sus {N} dispositivos se unen al grupo y arrancan a la vez. Recomendado si ya casi no usa el mando.",
+    "GSETUP_TYPE_REMOTE_DESC": "Nada que emparejar: los motores ya obedecen a este mando. Sus {N} dispositivos se unen al grupo y arrancan a la vez. Solo si ya casi no usa el mando: cada orden del grupo le hace perder aproximadamente una pulsación.",
     "GSETUP_W_STEP_SYNC": "Mando",
     "GSETUP_SYNC_S_OK": "Recibido",
     "GSETUP_SYNC_H": "Pulse un botón de «{NAME}»",

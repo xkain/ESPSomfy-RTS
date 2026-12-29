@@ -80,7 +80,7 @@ décoche.
 
 | Choix | Ce que dit la carte |
 |---|---|
-| **Comme la télécommande « Globale »**, une carte par télécommande qui convient | *Rien à appairer : les moteurs obéissent déjà à cette télécommande. Ses 15 équipements rejoignent le groupe et partent en même temps. Conseillé si vous n'utilisez plus guère la télécommande.* Voir [Reprendre une télécommande existante](#existing-remote) |
+| **Comme la télécommande « Globale »**, une carte par télécommande qui convient | *Rien à appairer : les moteurs obéissent déjà à cette télécommande. Ses 15 équipements rejoignent le groupe et partent en même temps. Seulement si vous n'utilisez presque plus la télécommande : chaque commande du groupe lui fait perdre environ un appui.* Voir [Reprendre une télécommande existante](#existing-remote) |
 | **Groupe appairé** *(recommandé)*, choisi d'avance | *Plus efficace : une seule commande radio, tous partent en même temps. Chaque équipement est à appairer une fois.* |
 | **Groupe libre** | *Plus modulable : sans appairage, équipements modifiables à tout moment. Ils partent l'un après l'autre (environ 1 s en tout).* Cette durée, du premier au dernier départ, est calculée d'après le nombre d'équipements radio cochés et le réglage de la radio |
 
@@ -205,7 +205,7 @@ Ici, la télécommande et le groupe ont la même adresse : pour les moteurs, c'e
 |---|---|
 | Un appui sur la télécommande, entendu par l'appareil | le groupe reprend son code s'il est plus récent : il continue de fonctionner, sans rien faire |
 | Un appui sur la télécommande, **hors de portée** de l'appareil | le groupe prend du retard : ses commandes peuvent être ignorées, jusqu'à ce que son compteur dépasse celui de la télécommande ou que l'appareil entende un nouvel appui |
-| Une commande du groupe | la télécommande prend du retard : elle n'écoute pas, et ne peut pas rattraper le groupe. Après 10 commandes du groupe, ses 10 appuis suivants environ peuvent rester sans effet |
+| Une commande du groupe | la télécommande prend du retard : elle n'écoute pas, et ne peut pas rattraper le groupe. Après 10 commandes du groupe, ses 10 appuis suivants environ restent sans effet, et la position affichée ne bouge pas non plus |
 
 Une télécommande « en retard » n'est ni abîmée ni désappairée : quelques appuis de plus et elle
 refonctionne. Les autres télécommandes des volets, et leurs commandes individuelles dans

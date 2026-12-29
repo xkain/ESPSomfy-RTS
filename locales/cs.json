@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Pružnější: bez párování, zařízení lze kdykoli změnit.",
     "GSETUP_TYPE_FREE_DELAY": "Rozjíždějí se postupně (celkem asi {N} s).",
     "GSETUP_TYPE_REMOTE": "Jako ovladač „{NAME}“",
-    "GSETUP_TYPE_REMOTE_DESC": "Není co párovat: motory už tento ovladač poslouchají. Jeho zařízení ({N}) vstoupí do skupiny a rozjedou se současně. Doporučeno, pokud ovladač už téměř nepoužíváte.",
+    "GSETUP_TYPE_REMOTE_DESC": "Není co párovat: motory už tento ovladač poslouchají. Jeho zařízení ({N}) vstoupí do skupiny a rozjedou se současně. Jen pokud ovladač už téměř nepoužíváte: po každém příkazu skupiny přijde ovladač přibližně o jeden stisk.",
     "GSETUP_W_STEP_SYNC": "Ovladač",
     "GSETUP_SYNC_S_OK": "Přijato",
     "GSETUP_SYNC_H": "Stiskněte tlačítko na ovladači „{NAME}“",

@@ -863,7 +863,7 @@
     "GSETUP_TYPE_FREE_DESC": "Flexibeler: zonder koppelen, apparaten op elk moment te wijzigen.",
     "GSETUP_TYPE_FREE_DELAY": "Ze starten na elkaar (ongeveer {N} s in totaal).",
     "GSETUP_TYPE_REMOTE": "Zoals de afstandsbediening “{NAME}”",
-    "GSETUP_TYPE_REMOTE_DESC": "Niets te koppelen: de motoren luisteren al naar deze afstandsbediening. Haar {N} apparaten komen in de groep en starten tegelijk. Aanbevolen als u de afstandsbediening nauwelijks nog gebruikt.",
+    "GSETUP_TYPE_REMOTE_DESC": "Niets te koppelen: de motoren luisteren al naar deze afstandsbediening. Haar {N} apparaten komen in de groep en starten tegelijk. Alleen als u de afstandsbediening nauwelijks nog gebruikt: door elke opdracht van de groep gaat er ongeveer één druk op de afstandsbediening verloren.",
     "GSETUP_W_STEP_SYNC": "Afstandsbediening",
     "GSETUP_SYNC_S_OK": "Ontvangen",
     "GSETUP_SYNC_H": "Druk op een knop van “{NAME}”",

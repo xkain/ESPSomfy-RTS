@@ -1,5 +1,5 @@
 ---
-fr_source: 18db9bfd03fd
+fr_source: b273a6ef02af
 ---
 
 # Creating a group
@@ -83,7 +83,7 @@ Each device is shown with its icon, its name, its type and its room. A click tic
 
 | Choice | What the card says |
 |---|---|
-| **Same as the remote “Global”**, one card per suitable remote | *Nothing to pair: the motors already obey this remote. Its 15 devices join the group and start at the same time. Best if you no longer use the remote much.* See [Using an existing remote](#existing-remote) |
+| **Same as the remote “Global”**, one card per suitable remote | *Nothing to pair: the motors already obey this remote. Its 15 devices join the group and start at the same time. Only if you hardly use the remote anymore: each command from the group makes it miss about one press.* See [Using an existing remote](#existing-remote) |
 | **Paired group** *(recommended)*, chosen in advance | *More efficient: a single radio command, all start at the same time. Each device has to be paired once.* |
 | **Free group** | *More flexible: no pairing, devices can be changed at any time. They start one after the other (about 1 s in all).* This time, from the first start to the last, is worked out from the number of radio devices ticked and the radio setting |
 
@@ -207,7 +207,7 @@ transmitter**, with a single counter. But each keeps its own on its side.
 |---|---|
 | A press on the remote, heard by the controller | the group takes its code if it is newer: it keeps working, with nothing to do |
 | A press on the remote, **out of range** of the controller | the group falls behind: its commands may be ignored, until its counter passes the remote's or the controller hears another press |
-| A command from the group | the remote falls behind: it does not listen, and cannot catch up with the group. After 10 commands from the group, about its next 10 presses may have no effect |
+| A command from the group | the remote falls behind: it does not listen, and cannot catch up with the group. After 10 commands from the group, about its next 10 presses have no effect, and the displayed position does not move either |
 
 A remote that is “behind” is neither damaged nor unpaired: a few more presses and it works again.
 The shutters' other remotes, and their individual commands in ESPSomfy-RTS, have their own address
