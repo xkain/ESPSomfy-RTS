@@ -831,6 +831,66 @@ select.ui option {
     color: var(--text);
 }
 
+/* The system-drawn list leaves the options unpadded: where supported, the page draws it instead.
+   The margins stretch it to the edges of the field, whose 13px (padding + border) are around the select. */
+@supports (appearance: base-select) {
+    select.ui,
+    select.ui::picker(select) {
+        appearance: base-select;
+    }
+
+    select.ui::picker-icon {
+        display: none;
+    }
+
+    select.ui::picker(select) {
+        min-width: calc(anchor-size(width) + 26px);
+        max-height: 320px;
+        margin: 4px -13px;
+        padding: 6px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background-color: var(--surface);
+        color: var(--text);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        scrollbar-width: thin;
+        scrollbar-color: var(--text-3) transparent;
+    }
+
+    /* The leading icon (18px + 8px gap) shifts the select further inside the field. */
+    .ub-ic + select.ui::picker(select) {
+        min-width: calc(anchor-size(width) + 52px);
+        margin-left: -39px;
+    }
+
+    select.ui option {
+        padding: 9px 12px;
+        border-radius: 8px;
+    }
+
+    select.ui option:not(:disabled):is(:hover, :focus-visible) {
+        background-color: var(--surface-2);
+    }
+
+    select.ui option:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+    }
+
+    select.ui option:checked {
+        background-color: var(--info-bg);
+        color: var(--info);
+    }
+
+    select.ui option:disabled {
+        color: var(--text-3);
+    }
+
+    select.ui option::checkmark {
+        display: none;
+    }
+}
+
 /* Hides the label visually but keeps it in the accessibility tree. */
 .sr-only {
     position: absolute;
