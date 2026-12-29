@@ -1,5 +1,5 @@
 ---
-fr_source: 0524b4cd0cc8
+fr_source: 1fd7a24bb89a
 ---
 
 # Editing a group
@@ -159,7 +159,13 @@ The device is saved as a member as soon as `Yes, it is paired` is pressed. `Fini
 window (*“Left curtain” added to the group*).
 
 A wired device (`IO-Relay`, `IO_Remote`) does not have these two steps: `Continue`, after picking
-it, adds it to the group and closes the window.
+it, adds it to the group and closes the window. The same goes for a device that already obeys the
+remote [used by the group](create.md#existing-remote): it is at the top of the list, marked *No
+pairing needed*.
+
+For such a group, a message warns before any other device is paired: the group uses the remote's
+address, so the remote will control that device too. Then link the remote to the device, so that its
+displayed position follows the presses.
 
 ### Removing a device { #remove }
 
@@ -182,7 +188,7 @@ For a wired device, there is no memory to clear: `Remove from the group` only as
 A member of a group that [uses a remote](create.md#existing-remote) cannot leave on its own: its motor
 obeys the remote, and so the group. `Remove from the group` explains it and changes nothing. To take
 it out, unpair its motor from the remote, then unlink the remote from the device: it then leaves the
-group too.
+group too. Linking the remote to the device again puts it back.
 
 !!! tip "If the motor no longer responds"
 

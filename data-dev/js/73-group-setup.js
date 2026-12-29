@@ -17,6 +17,13 @@ class GroupSetup {
         const sh = (somfy.shades || []).find(x => x.shadeId === id), addr = Number(g.remoteAddress);
         return addr ? ((sh && sh.linkedRemotes) || []).find(r => Number(r.remoteAddress) === addr) : undefined;
     }
+    // The physical remote whose address the group uses, if any.
+    groupRemote(g) { return (g.linkedShades || []).map(x => this.sharedRemote(g, x.shadeId)).find(Boolean); }
+    // Pairing a device with such a group also pairs it with the remote: said before anything is sent.
+    remoteWarn(g, name) {
+        const r = this.groupRemote(g);
+        return r ? `<p class="wiz-warn">${this.t('GSETUP_L_REMOTE_WARN', { DEVICE: escHtml(name), NAME: escHtml(this.remoteLabel(r)) })}</p>` : '';
+    }
     remoteLabel(r) { return r.name || `ID ${r.address || r.remoteAddress}`; }
     // Remotes that already control every ticked radio device, and at least two in all. `ids`: all the
     // devices linked to them, since a frame with their address moves them all.
@@ -425,7 +432,9 @@ class GroupSetup {
             if (err) return ui.serviceError(err);
             const avail = data.availShades || [];
             if (!avail.some(a => this.canJoin(a))) return ui.errorMessage(tr('ERR_NO_DEVICE_AVAILABLE_GROUP'));
-            this.avail = avail;
+            // First those that already obey the group's remote: nothing to pair.
+            const known = a => this.sharedRemote(data, a.shadeId) ? 0 : 1;
+            this.avail = avail.sort((a, b) => known(a) - known(b));
             this.startLink('link', data, []);
         });
     }
@@ -483,8 +492,8 @@ class GroupSetup {
         if (key === 'pick') {
             main.innerHTML = `${head(tr('GSETUP_PICK_Q'))}<p class="wiz-lead">${this.t('GSETUP_L_PICK_DESC', { name: escHtml(s.group.name) })}</p>
             <div class="wiz-grid">${this.avail.map(a => {
-                const sh = (somfy.shades || []).find(x => x.shadeId === a.shadeId) || a, on = w.pick === a.shadeId, off = !this.canJoin(a);
-                const sub = off ? tr('GSETUP_S_UNPAIRED') : [tr(somfy.shadeTypeKey(sh.shadeType) || ''), sh.roomId !== undefined ? somfy._cfgRoomName(sh.roomId) : ''].filter(Boolean).join(' · ');
+                const sh = (somfy.shades || []).find(x => x.shadeId === a.shadeId) || a, on = w.pick === a.shadeId, off = !this.canJoin(a), known = !off && this.sharedRemote(s.group, a.shadeId);
+                const sub = off ? tr('GSETUP_S_UNPAIRED') : [tr(somfy.shadeTypeKey(sh.shadeType) || ''), sh.roomId !== undefined ? somfy._cfgRoomName(sh.roomId) : '', known ? tr('GSETUP_L_NO_PAIR') : ''].filter(Boolean).join(' · ');
                 return `<button type="button" class="wiz-check${on ? ' on' : ''}" ${off ? 'disabled' : ''} aria-pressed="${on}" onclick="groupSetup.pickLink(${a.shadeId})">
                 <span class="wiz-check-icon"><svg><use href="#${this.icoOf(sh)}"></use></svg></span>
                 <span class="wiz-check-text"><b>${escHtml(a.name)}</b>${sub ? `<small>${escHtml(sub)}</small>` : ''}</span>
@@ -492,7 +501,7 @@ class GroupSetup {
             }).join('')}</div>`;
             ok = w.pick !== null;
         } else if (key === 'mem') {
-            main.innerHTML = `${head(this.t('GSETUP_L_MEM_H', { name: nm }))}<div class="wiz-grid"><div class="gen-tile"><h3 class="gen-tile-title">${tr('GSETUP_L_MEM_T')}</h3>${this.memBody(T, nm, un ? 'GSETUP_MEM_DESC_UN' : 'GSETUP_MEM_DESC')}</div></div>`;
+            main.innerHTML = `${head(this.t('GSETUP_L_MEM_H', { name: nm }))}${un ? '' : this.remoteWarn(s.group, T.name)}<div class="wiz-grid"><div class="gen-tile"><h3 class="gen-tile-title">${tr('GSETUP_L_MEM_T')}</h3>${this.memBody(T, nm, un ? 'GSETUP_MEM_DESC_UN' : 'GSETUP_MEM_DESC')}</div></div>`;
             ok = memOk;
             if (!ok) hint = tr('GSETUP_L_MEM_HINT');
         } else {
@@ -517,11 +526,14 @@ class GroupSetup {
         this.$('.wiz-sum-text b').textContent = s.group.name;
         this.$('.wiz-sum-text span').textContent = tr('GSETUP_W_COUNT').replace('{N}', (s.group.linkedShades || []).length);
         const dev = un ? `<p class="wiz-lead"><b>${escHtml(s.tasks[0].name)}</b></p>`
-            : `<div class="gen-field"><label class="gen-field-label" for="gsetupXPick">${tr('GSETUP_L_STEP_DEVICE')}</label><div class="gen-input-box"><select id="gsetupXPick" class="gen-input" onchange="groupSetup.w.pick = parseInt(this.value, 10)">${this.avail.filter(a => this.canJoin(a)).map(a => `<option value="${a.shadeId}"${a.shadeId === w.pick ? ' selected' : ''}>${escHtml(a.name)}</option>`).join('')}</select></div></div>`;
+            : `<div class="gen-field"><label class="gen-field-label" for="gsetupXPick">${tr('GSETUP_L_STEP_DEVICE')}</label><div class="gen-input-box"><select id="gsetupXPick" class="gen-input" onchange="groupSetup.pickLink(parseInt(this.value, 10))">${this.avail.filter(a => this.canJoin(a)).map(a => `<option value="${a.shadeId}"${a.shadeId === w.pick ? ' selected' : ''}>${escHtml(a.name)}</option>`).join('')}</select></div></div>`;
         const prog = un ? 'onclick="groupSetup.xProgOnce()"'
             : 'onmousedown="groupSetup.holdStart(event)" ontouchstart="event.preventDefault(); groupSetup.holdStart()" onmouseup="groupSetup.holdEnd(event)" ontouchend="groupSetup.holdEnd()"';
-        const main = this.$('.wiz-main');
-        main.innerHTML = `${dev}<div class="pair-mode-col">
+        const main = this.$('.wiz-main'), a = un ? null : this.avail.find(x => x.shadeId === w.pick);
+        const known = !!a && (this.wired(a) || !!this.sharedRemote(s.group, a.shadeId));
+        if (known) main.innerHTML = `${dev}<p class="gen-tile-desc">${tr('GSETUP_L_NO_PAIR')}</p><div class="pair-mode-col">
+            <button type="button" class="gen-btn gen-btn-primary" onclick="groupSetup.linkNext()">${tr('BT_CONTINUE')}</button></div>`;
+        else main.innerHTML = `${dev}${a ? this.remoteWarn(s.group, a.name) : ''}<div class="pair-mode-col">
             <button type="button" class="gen-btn" onclick="groupSetup.xMem()">${tr('GSETUP_MEM_BTN')}</button>
             <button type="button" class="gen-btn" ${prog}>${tr('PAIR_X_GRP_PROG')}</button>
             <button type="button" class="gen-btn gen-btn-primary" onclick="groupSetup.xDone()">${tr('PAIR_X_JOGGED')}</button></div>
@@ -568,7 +580,8 @@ class GroupSetup {
         const w = this.w, key = this.linkKeys()[w.step];
         if (key === 'pick') {
             const a = this.avail.find(x => x.shadeId === w.pick);
-            if (this.wired(a)) return this.linkWired(a, false);
+            // Nothing to pair either if the motor already obeys the remote whose address the group uses.
+            if (this.wired(a) || this.sharedRemote(this.s.group, w.pick)) return this.linkWired(a, false);
             this.s.tasks = [{ id: 'link', shadeId: w.pick, name: a ? a.name : '', sub: 'mem', state: null }];
             this.s.cur = 0;
         }

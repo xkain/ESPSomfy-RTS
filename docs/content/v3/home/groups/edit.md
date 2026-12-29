@@ -159,7 +159,13 @@ L'équipement est enregistré comme membre dès `Oui, il est appairé`. `Termine
 (*« Rideau gauche » ajouté au groupe*).
 
 Un équipement câblé (`IO-Relay`, `IO_Remote`) n'a pas ces deux étapes : `Continuer`, après l'avoir
-choisi, l'ajoute au groupe et ferme la fenêtre.
+choisi, l'ajoute au groupe et ferme la fenêtre. De même pour un équipement qui obéit déjà à la
+télécommande [reprise par le groupe](create.md#existing-remote) : il est en tête de la liste, marqué
+*Sans appairage*.
+
+Pour un tel groupe, un message prévient avant l'appairage de tout autre équipement : le groupe utilise
+l'adresse de la télécommande, donc celle-ci le commandera aussi. Associez-la ensuite à cet équipement,
+pour que sa position affichée suive les appuis.
 
 ### Retirer un équipement { #remove }
 
@@ -181,7 +187,8 @@ Pour un équipement câblé, il n'y a pas de mémoire à vider : `Retirer du gro
 Un membre d'un groupe qui [reprend une télécommande](create.md#existing-remote) ne peut pas partir
 seul : son moteur obéit à la télécommande, donc au groupe. `Retirer du groupe` l'explique et ne change
 rien. Pour le retirer, désappairez son moteur de la télécommande, puis dissociez celle-ci de
-l'équipement : il quitte alors aussi le groupe.
+l'équipement : il quitte alors aussi le groupe. Associer de nouveau la télécommande à l'équipement
+l'y remet.
 
 !!! tip "Si le moteur ne répond plus"
 

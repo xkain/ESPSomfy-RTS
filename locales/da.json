@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Ja, den er fjernet",
     "GSETUP_PICK_Q": "Hvilken enhed skal parres med denne gruppe?",
     "GSETUP_L_PICK_DESC": "Kun de enheder, der endnu ikke er i »{name}«, vises.",
+    "GSETUP_L_NO_PAIR": "Ingen parring nødvendig",
+    "GSETUP_L_REMOTE_WARN": "“{DEVICE}” adlyder endnu ikke fjernbetjeningen “{NAME}”. Denne gruppe bruger dens adresse: når enheden parres med gruppen, parres den også med denne fjernbetjening.",
     "GSETUP_L_STEP_DEVICE": "Enhed",
     "GSETUP_L_STEP_MEM": "Hukommelse",
     "GSETUP_L_STEP_UNPAIR": "Fjernelse",

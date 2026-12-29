@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Tak, zostało usunięte",
     "GSETUP_PICK_Q": "Które urządzenie sparować z tą grupą?",
     "GSETUP_L_PICK_DESC": "Proponowane są tylko urządzenia, których nie ma jeszcze w grupie „{name}”.",
+    "GSETUP_L_NO_PAIR": "Bez parowania",
+    "GSETUP_L_REMOTE_WARN": "„{DEVICE}” nie reaguje jeszcze na pilota „{NAME}”. Ta grupa używa jego adresu: sparowanie urządzenia z grupą sparuje je także z tym pilotem.",
     "GSETUP_L_STEP_DEVICE": "Urządzenie",
     "GSETUP_L_STEP_MEM": "Pamięć",
     "GSETUP_L_STEP_UNPAIR": "Usuwanie",

@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Sim, foi retirado",
     "GSETUP_PICK_Q": "Que equipamento emparelhar com este grupo?",
     "GSETUP_L_PICK_DESC": "Só são propostos os que ainda não estão em «{name}».",
+    "GSETUP_L_NO_PAIR": "Sem emparelhamento",
+    "GSETUP_L_REMOTE_WARN": "“{DEVICE}” ainda não obedece ao comando “{NAME}”. Este grupo usa o endereço dele: emparelhar o dispositivo com o grupo também o emparelha com este comando.",
     "GSETUP_L_STEP_DEVICE": "Equipamento",
     "GSETUP_L_STEP_MEM": "Memória",
     "GSETUP_L_STEP_UNPAIR": "Remoção",

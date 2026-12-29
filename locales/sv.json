@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Ja, den är borttagen",
     "GSETUP_PICK_Q": "Vilken enhet ska parkopplas med den här gruppen?",
     "GSETUP_L_PICK_DESC": "Endast enheter som ännu inte finns i ”{name}” visas.",
+    "GSETUP_L_NO_PAIR": "Ingen parning behövs",
+    "GSETUP_L_REMOTE_WARN": "”{DEVICE}” lyder ännu inte fjärrkontrollen ”{NAME}”. Den här gruppen använder dess adress: när enheten paras med gruppen paras den även med fjärrkontrollen.",
     "GSETUP_L_STEP_DEVICE": "Enhet",
     "GSETUP_L_STEP_MEM": "Minne",
     "GSETUP_L_STEP_UNPAIR": "Borttagning",

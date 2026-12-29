@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Ja, es ist entfernt",
     "GSETUP_PICK_Q": "Welches Gerät soll an diese Gruppe angelernt werden?",
     "GSETUP_L_PICK_DESC": "Nur Geräte, die noch nicht in „{name}“ sind, werden angezeigt.",
+    "GSETUP_L_NO_PAIR": "Kein Anlernen nötig",
+    "GSETUP_L_REMOTE_WARN": "„{DEVICE}“ gehorcht der Fernbedienung „{NAME}“ noch nicht. Diese Gruppe nutzt deren Adresse: Wird das Gerät an die Gruppe angelernt, ist es auch an diese Fernbedienung angelernt.",
     "GSETUP_L_STEP_DEVICE": "Gerät",
     "GSETUP_L_STEP_MEM": "Speicher",
     "GSETUP_L_STEP_UNPAIR": "Entfernen",

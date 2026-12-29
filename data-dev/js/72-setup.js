@@ -1067,6 +1067,8 @@ class ShadeSetup {
             s.rshared = other ? other.name : null;
             s.rstate = 'linked';
             somfy.setLinkedRemotesList(data);
+            // A group sharing the address of this remote takes the device in.
+            if ((somfy.groups || []).some(g => Number(g.remoteAddress) === Number(frame.address))) somfy.updateGroupList();
             this.render();
         });
     }

@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Sì, è stato rimosso",
     "GSETUP_PICK_Q": "Quale dispositivo abbinare a questo gruppo?",
     "GSETUP_L_PICK_DESC": "Vengono proposti solo quelli non ancora in «{name}».",
+    "GSETUP_L_NO_PAIR": "Nessuna associazione necessaria",
+    "GSETUP_L_REMOTE_WARN": "“{DEVICE}” non obbedisce ancora al telecomando “{NAME}”. Questo gruppo usa il suo indirizzo: associare il dispositivo al gruppo lo associa anche a questo telecomando.",
     "GSETUP_L_STEP_DEVICE": "Dispositivo",
     "GSETUP_L_STEP_MEM": "Memoria",
     "GSETUP_L_STEP_UNPAIR": "Rimozione",

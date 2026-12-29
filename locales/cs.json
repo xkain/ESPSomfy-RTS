@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Ano, je odebráno",
     "GSETUP_PICK_Q": "Které zařízení spárovat s touto skupinou?",
     "GSETUP_L_PICK_DESC": "Nabízejí se jen ta, která ještě nejsou ve skupině „{name}“.",
+    "GSETUP_L_NO_PAIR": "Bez párování",
+    "GSETUP_L_REMOTE_WARN": "„{DEVICE}“ zatím neposlouchá ovladač „{NAME}“. Tato skupina používá jeho adresu: spárováním zařízení se skupinou se zařízení spáruje i s tímto ovladačem.",
     "GSETUP_L_STEP_DEVICE": "Zařízení",
     "GSETUP_L_STEP_MEM": "Paměť",
     "GSETUP_L_STEP_UNPAIR": "Odebrání",

@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Igen, eltávolítva",
     "GSETUP_PICK_Q": "Melyik eszközt párosítsuk ehhez a csoporthoz?",
     "GSETUP_L_PICK_DESC": "Csak a(z) „{name}” csoportban még nem szereplő eszközök jelennek meg.",
+    "GSETUP_L_NO_PAIR": "Nem kell párosítani",
+    "GSETUP_L_REMOTE_WARN": "„{DEVICE}” még nem hallgat a(z) „{NAME}” távirányítóra. Ez a csoport annak a címét használja: ha az eszközt a csoporttal párosítja, ezzel a távirányítóval is párosítja.",
     "GSETUP_L_STEP_DEVICE": "Eszköz",
     "GSETUP_L_STEP_MEM": "Memória",
     "GSETUP_L_STEP_UNPAIR": "Eltávolítás",

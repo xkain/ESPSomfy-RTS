@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Ja, het is eruit gehaald",
     "GSETUP_PICK_Q": "Welk apparaat wil je aan deze groep koppelen?",
     "GSETUP_L_PICK_DESC": "Alleen apparaten die nog niet in “{name}” zitten, worden getoond.",
+    "GSETUP_L_NO_PAIR": "Koppelen niet nodig",
+    "GSETUP_L_REMOTE_WARN": "“{DEVICE}” luistert nog niet naar de afstandsbediening “{NAME}”. Deze groep gebruikt het adres daarvan: het apparaat aan de groep koppelen koppelt het ook aan deze afstandsbediening.",
     "GSETUP_L_STEP_DEVICE": "Apparaat",
     "GSETUP_L_STEP_MEM": "Geheugen",
     "GSETUP_L_STEP_UNPAIR": "Verwijderen",

@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Sí, se ha quitado",
     "GSETUP_PICK_Q": "¿Qué dispositivo emparejar con este grupo?",
     "GSETUP_L_PICK_DESC": "Solo se muestran los que aún no están en «{name}».",
+    "GSETUP_L_NO_PAIR": "Sin emparejamiento",
+    "GSETUP_L_REMOTE_WARN": "«{DEVICE}» aún no obedece al mando «{NAME}». Este grupo usa su dirección: emparejar el dispositivo con el grupo también lo empareja con este mando.",
     "GSETUP_L_STEP_DEVICE": "Dispositivo",
     "GSETUP_L_STEP_MEM": "Memoria",
     "GSETUP_L_STEP_UNPAIR": "Retirada",

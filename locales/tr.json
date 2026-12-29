@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Evet, çıkarıldı",
     "GSETUP_PICK_Q": "Bu gruba hangi cihaz eşleştirilsin?",
     "GSETUP_L_PICK_DESC": "Yalnızca henüz “{name}” içinde olmayanlar önerilir.",
+    "GSETUP_L_NO_PAIR": "Eşleştirme gerekmez",
+    "GSETUP_L_REMOTE_WARN": "“{DEVICE}” henüz “{NAME}” kumandasına uymuyor. Bu grup onun adresini kullanır: cihazı grupla eşleştirmek onu bu kumandayla da eşleştirir.",
     "GSETUP_L_STEP_DEVICE": "Cihaz",
     "GSETUP_L_STEP_MEM": "Bellek",
     "GSETUP_L_STEP_UNPAIR": "Çıkarma",

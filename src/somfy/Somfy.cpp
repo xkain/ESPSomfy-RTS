@@ -155,6 +155,11 @@ int8_t SomfyShade::linkRemote(uint32_t address, uint16_t rollingCode) {
     if(this->linkedRemotes[i].getRemoteAddress() == 0) {
       this->linkedRemotes[i].setRemoteAddress(address);
       this->linkedRemotes[i].setRollingCode(rollingCode);
+      // The motor obeys this remote, and so the group sharing its address: it is one of its members.
+      for(uint8_t g = 0; g < SOMFY_MAX_GROUPS; g++) {
+        SomfyGroup &group = somfy.groups[g];
+        if(group.getGroupId() != 255 && !group.isFree() && group.getRemoteAddress() == address) group.linkShade(this->shadeId);
+      }
       this->commit();
       this->publishRemotes();
       return 0;

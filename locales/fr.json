@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Oui, il est retiré",
     "GSETUP_PICK_Q": "Quel équipement appairer à ce groupe ?",
     "GSETUP_L_PICK_DESC": "Seuls ceux qui ne sont pas encore dans « {name} » sont proposés.",
+    "GSETUP_L_NO_PAIR": "Sans appairage",
+    "GSETUP_L_REMOTE_WARN": "« {DEVICE} » n'obéit pas encore à la télécommande « {NAME} ». Ce groupe utilise son adresse : appairer l'équipement au groupe l'appaire aussi à cette télécommande.",
     "GSETUP_L_STEP_DEVICE": "Équipement",
     "GSETUP_L_STEP_MEM": "Mémoire",
     "GSETUP_L_STEP_UNPAIR": "Retrait",

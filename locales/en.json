@@ -900,6 +900,8 @@
     "GSETUP_UNGRP_YES": "Yes, it is removed",
     "GSETUP_PICK_Q": "Which device should be paired with this group?",
     "GSETUP_L_PICK_DESC": "Only devices not yet in “{name}” are listed.",
+    "GSETUP_L_NO_PAIR": "No pairing needed",
+    "GSETUP_L_REMOTE_WARN": "“{DEVICE}” does not obey the remote “{NAME}” yet. This group uses its address: pairing the device with the group also pairs it with this remote.",
     "GSETUP_L_STEP_DEVICE": "Device",
     "GSETUP_L_STEP_MEM": "Memory",
     "GSETUP_L_STEP_UNPAIR": "Removal",
