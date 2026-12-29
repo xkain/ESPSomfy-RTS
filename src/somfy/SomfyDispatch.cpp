@@ -641,14 +641,16 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat, uint
   }
   this->setMovement(dir);
 }
+// Code equal to a known one, or a few presses after it.
+static bool followsCode(uint16_t code, uint16_t known) { return known != 0 && (uint16_t)(code - known) <= 100; }
 // A paired group may use the address of a physical remote its motors already know. Both then share
 // one rolling code on the motor side, so the group moves up to the code of each press it hears: that
 // sets it up, and keeps it working after the remote was used. Never down: the motors know the higher
-// of the two. Two identical frames are required (a press repeats its frame), since a corrupted code
-// taken as is would put the group out of the motors' reach.
+// of the two. A corrupted code taken as is would put the group out of the motors' reach, so a code far
+// from the group's needs a second frame, repeated or from the next press. Not for a near one: a short
+// press may leave a single readable frame.
 void SomfyGroup::followRemote(somfy_frame_t &frame) {
   if(this->isFree() || frame.cmd == somfy_commands::Sensor) return;
-  if(this->heardCode != frame.rollingCode) { this->heardCode = frame.rollingCode; return; }
   // Group just created: a code may be stored already for this address, from an earlier group.
   if(this->lastRollingCode == 0) {
     Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
@@ -656,7 +658,10 @@ void SomfyGroup::followRemote(somfy_frame_t &frame) {
     this->p_lastRollingCode(pref.getUShort(this->getRemotePrefId(), 0));
     pref.end();
   }
-  if(this->lastRollingCode == 0 || (int16_t)(frame.rollingCode - this->lastRollingCode) > 0) this->setRollingCode(frame.rollingCode);
+  const uint16_t code = frame.rollingCode;
+  const bool sure = followsCode(code, this->lastRollingCode) || followsCode(code, this->heardCode);
+  this->heardCode = code;
+  if(sure && (this->lastRollingCode == 0 || (int16_t)(code - this->lastRollingCode) > 0)) this->setRollingCode(code);
 }
 void SomfyShadeController::processFrame(somfy_frame_t &frame, bool internal) {
   SomfyGroup *sender = nullptr;
