@@ -143,7 +143,7 @@ bool somfy_rx_queue_t::pop(somfy_rx_t *rx) {
 static uint32_t g_lastTxEndUs = 0;
 
 void Transceiver::sendFrame(byte *frame, uint8_t sync, uint8_t bitLength) {
-  if(!this->config.enabled) return;
+  if(!this->config.ready()) return;
   // Last line of defence: every caller passes a `byte frm[10]` (80 bits). A larger bitLength would
   // read the caller's stack and broadcast it over the air. Callers validate it too (0, 56 or 80).
   if(bitLength > 80) bitLength = 80;
@@ -343,7 +343,7 @@ float markFreq = 433.0f;
 int markRSSI = -100;
 uint32_t lastScan = 0;
 void Transceiver::beginFrequencyScan() {
-  if(this->config.enabled) {
+  if(this->config.ready()) {
     this->disableReceive();
     rxmode = 3;
     pinMode(this->config.RXPin, INPUT);
@@ -359,7 +359,7 @@ void Transceiver::beginFrequencyScan() {
   }
 }
 void Transceiver::processFrequencyScan(bool received) {
-  if(this->config.enabled && rxmode == 3) {
+  if(this->config.ready() && rxmode == 3) {
     if(received) {
       currRSSI = ELECHOUSE_cc1101.getRssi();
       if((long)(markFreq * 100) == (long)(currFreq * 100)) {
@@ -442,13 +442,13 @@ void Transceiver::emitFrame(somfy_frame_t *frame, somfy_rx_t *rx) {
   }
 }
 void Transceiver::clearReceived(void) {
-    if(this->config.enabled)
+    if(this->config.ready())
       attachInterrupt(interruptPin, handleReceive, CHANGE);
 }
 void Transceiver::enableReceive(void) {
     uint32_t timing = millis();
     if(rxmode > 0) return;
-    if(this->config.enabled) {
+    if(this->config.ready()) {
       rxmode = 1;
       pinMode(this->config.RXPin, INPUT);
       interruptPin = digitalPinToInterrupt(this->config.RXPin);
@@ -807,8 +807,8 @@ void transceiver_config_t::apply() {
       }
       else {
           DBG_PRINTLN("Successfully set up the radio");
+          this->radioInit = true;   // before enableReceive(), which checks it
           somfy.transceiver.enableReceive();
-          this->radioInit = true;
       }
       pref.begin("CC1101");
       pref.putUChar("radioTries", 0);
@@ -893,7 +893,7 @@ somfy_frame_t& Transceiver::lastFrame() { return this->frame; }
 // portMAX_DELAY: the wait is bounded by one burst (17 to 320 ms); on a timeout the only choices
 // would be sending unlocked or dropping the command silently.
 //
-// Taken/given UNCONDITIONALLY, outside `if(config.enabled)`: the flag can change in between
+// Taken/given UNCONDITIONALLY, outside `if(config.ready())`: the flag can change in between
 // (concurrent /saveRadio).
 //
 // LOCK ORDER: radio, then socket (emitRadioActivity() takes g_sockMutex). WebSocket message
@@ -909,7 +909,7 @@ void Transceiver::beginTransmit() {
     // would distort the frame.
     if(settings.ledRfBlink) statusLed.blink();
     emitRadioActivity();
-    if(this->config.enabled) {
+    if(this->config.ready()) {
       this->disableReceive();
       pinMode(this->config.TXPin, OUTPUT);
       digitalWrite(this->config.TXPin, 0);
@@ -918,7 +918,7 @@ void Transceiver::beginTransmit() {
 }
 bool Transceiver::rxBusy() { return somfy_rx.cpt_synchro_hw > 0; }
 void Transceiver::endTransmit() {
-    if(this->config.enabled) {
+    if(this->config.ready()) {
       ELECHOUSE_cc1101.setSidle();
       this->enableReceive();
     }
