@@ -1,5 +1,5 @@
 ---
-fr_source: 10b25b18e124
+fr_source: f3f646766633
 ---
 
 # Published topics and commands
@@ -193,6 +193,11 @@ misread.
 | `position/set`, `tiltPosition/set` | `0`-`100` | **Resynchronizes** the stored position without moving the motor (useful with an external sensor) |
 | `sunFlag/set` | `0`, `1` | Turns sun sensor tracking on or off |
 | `sunny/set`, `windy/set` | `0`, `1` | Simulates the state of a sun or wind sensor — see [Devices](../../home/devices/index.md) |
+
+**Clearing the favorite position**: `-1` on either of the two topics clears both the height and the
+tilt. **The device first goes to its favorite position**, because the motor only forgets it once
+there. A simulated favorite position is cleared without any movement. `-1` is ignored if the device
+is moving or has no favorite position.
 
 ### Groups (`[root]/groups/[groupId]/…/set`) { #set-groups }
 
