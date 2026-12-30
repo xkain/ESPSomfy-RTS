@@ -588,6 +588,16 @@ bool SomfyShade::learnMyPosition(int8_t pos, int8_t tilt) {
   this->emitState();
   return true;
 }
+void SomfyShade::repeatMy() {
+  // My stops a moving motor.
+  if(!this->isIdle() || this->hasPendingTiltStep()) return;
+  const bool onFavorite = this->supportsMyPosition() && !this->simMy() && this->tiltType != tilt_types::tiltonly
+    && this->myPos >= 0.0f && this->currentPos == this->myPos
+    && (this->tiltType == tilt_types::none || this->currentTiltPos == this->myTiltPos);
+  // moveToMyPosition() would send nothing here.
+  if(onFavorite) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
+  else this->sendCommand(somfy_commands::My, this->repeats);
+}
 void SomfyShade::moveToMyPosition() {
   if(!this->isIdle()) return;
   DBG_PRINTLN("Moving to My Position");

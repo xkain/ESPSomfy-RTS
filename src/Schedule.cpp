@@ -866,6 +866,16 @@ void ScheduleController::executeAction(const pending_action_t &act) {
     }
   }
 }
+// A My sent to a moving motor stops it, so a My retry waits for a full travel after the previous one.
+// The estimate alone is not enough: it does not move for a favorite the board does not know, nor when
+// a retry is the first frame the motor receives.
+#define MY_RETRY_MARGIN_MS 5000
+static uint32_t fullTravel(SomfyShade *shade) {
+  uint32_t t = max(shade->upTime, shade->downTime);
+  if(shade->tiltType != tilt_types::none) t += max(shade->tiltTimeUp, shade->tiltTimeDown);
+  return t;
+}
+static bool isBusy(SomfyShade *shade) { return !shade->isIdle() || shade->hasPendingTiltStep(); }
 // Reliability resends: RTS gives no confirmation, so each attempt compares the estimated position
 // with the target and resends only on mismatch. Groups and MY mode (nothing to compare) resend
 // blindly.
@@ -880,16 +890,34 @@ void ScheduleController::checkVerifications() {
       continue;
     }
     if(now - rule->lastVerifyAt < rule->verifyInterval) continue;
+    bool isMy = (rule->positionMode == schedule_position_mode_t::MY);
+    if(isMy) {
+      uint32_t travel = 0;
+      bool busy = false;
+      if(rule->targetType == schedule_target_t::SHADE) {
+        if(SomfyShade *shade = somfy.getShadeById(rule->targetId)) { travel = fullTravel(shade); busy = isBusy(shade); }
+      }
+      else if(SomfyGroup *group = somfy.getGroupById(rule->targetId)) {
+        for(uint8_t k = 0; k < SOMFY_MAX_GROUPED_SHADES; k++) {
+          SomfyShade *shade = group->linkedShades[k] != 0 ? somfy.getShadeById(group->linkedShades[k]) : nullptr;
+          if(!shade || !shade->supportsMyPosition()) continue;
+          travel = max(travel, fullTravel(shade));
+          busy = busy || isBusy(shade);
+        }
+      }
+      if(now - rule->lastVerifyAt < travel + MY_RETRY_MARGIN_MS) continue;
+      // Another command moves it: wait again, without using up the retry.
+      if(busy) { rule->lastVerifyAt = now; continue; }
+    }
     rule->lastVerifyAt = now;
     rule->verifyAttemptsLeft--;
-    bool isMy = (rule->positionMode == schedule_position_mode_t::MY);
     bool isTiltOnly = (rule->positionMode == schedule_position_mode_t::TILT_ONLY);
     if(rule->targetType == schedule_target_t::SHADE) {
       SomfyShade *shade = somfy.getShadeById(rule->targetId);
       if(!shade) { rule->verifyAttemptsLeft = 0; continue; }
       if(isMy) {
         DBG_PRINTF("Schedule %u: reliability retry (shade %u, MY command)\n", rule->getId(), rule->targetId);
-        radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::My);
+        radioJobs.shadeRepeatMy(shade->getShadeId());
         continue;
       }
       if(isTiltOnly) {
@@ -915,7 +943,7 @@ void ScheduleController::checkVerifications() {
       if(!group) { rule->verifyAttemptsLeft = 0; continue; }
       if(isMy) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, MY command)\n", rule->getId(), rule->targetId);
-        radioJobs.groupMy(group->getGroupId());
+        radioJobs.groupMy(group->getGroupId(), true);
       }
       else if(isTiltOnly) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, tilt only)\n", rule->getId(), rule->targetId);
