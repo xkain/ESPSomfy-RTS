@@ -917,7 +917,7 @@ void ScheduleController::checkVerifications() {
       if(!shade) { rule->verifyAttemptsLeft = 0; continue; }
       if(isMy) {
         DBG_PRINTF("Schedule %u: reliability retry (shade %u, MY command)\n", rule->getId(), rule->targetId);
-        radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::My);
+        radioJobs.shadeRepeatMy(shade->getShadeId());
         continue;
       }
       if(isTiltOnly) {
@@ -943,7 +943,7 @@ void ScheduleController::checkVerifications() {
       if(!group) { rule->verifyAttemptsLeft = 0; continue; }
       if(isMy) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, MY command)\n", rule->getId(), rule->targetId);
-        radioJobs.groupMy(group->getGroupId());
+        radioJobs.groupMy(group->getGroupId(), true);
       }
       else if(isTiltOnly) {
         DBG_PRINTF("Schedule %u: reliability retry (group %u, tilt only)\n", rule->getId(), rule->targetId);

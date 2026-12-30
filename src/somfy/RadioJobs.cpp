@@ -223,7 +223,10 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
     if(!shade) return;
     uint8_t rep = job.repeat == RADIO_REPEAT_DEFAULT ? shade->repeats : job.repeat;
     switch(job.kind) {
-      case radio_job_t::ShadeCmd: shade->sendCommand(job.cmd, rep, job.stepSize); break;
+      case radio_job_t::ShadeCmd:
+        if(job.again) shade->repeatMy();
+        else shade->sendCommand(job.cmd, rep, job.stepSize);
+        break;
       case radio_job_t::ShadeTarget: shade->moveToTarget(job.pos < 0.0f ? shade->currentPos : job.pos, job.tilt); break;
       case radio_job_t::ShadeTilt: shade->sendTiltCommand(job.cmd); break;
       case radio_job_t::ShadeTiltTarget: shade->moveToTiltTarget(job.pos); break;
@@ -247,7 +250,8 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
     else if(job.kind == radio_job_t::GroupEach) {
       const bool up = job.cmd == somfy_commands::Up;
       rep = job.repeat == RADIO_REPEAT_DEFAULT ? shade->repeats : job.repeat;
-      if(job.cmd == somfy_commands::Sensor) { shade->sendSensorCommand(job.windy, job.sunny, rep); shade->emitState(); }
+      if(job.again) shade->repeatMy();
+      else if(job.cmd == somfy_commands::Sensor) { shade->sendSensorCommand(job.windy, job.sunny, rep); shade->emitState(); }
       else if((up || job.cmd == somfy_commands::Down) && (shade->isDryContact() || shade->isToggle())) shade->moveToTarget(memberTarget(group, shade, up ? 0.0f : 100.0f));
       else shade->sendCommand(job.cmd, rep, job.stepSize);
     }
@@ -299,6 +303,10 @@ bool RadioJobQueue::shadeCommand(uint8_t id, somfy_commands cmd, uint8_t repeat,
   radio_job j; j.kind = radio_job_t::ShadeCmd; j.id = id; j.cmd = cmd; j.repeat = repeat; j.stepSize = stepSize;
   return this->push(j);
 }
+bool RadioJobQueue::shadeRepeatMy(uint8_t id) {
+  radio_job j; j.kind = radio_job_t::ShadeCmd; j.id = id; j.cmd = somfy_commands::My; j.again = true;
+  return this->push(j);
+}
 bool RadioJobQueue::shadeTarget(uint8_t id, float pos, float tilt) {
   radio_job j; j.kind = radio_job_t::ShadeTarget; j.id = id; j.pos = pos; j.tilt = tilt;
   return this->push(j);
@@ -348,10 +356,10 @@ bool RadioJobQueue::groupStop(uint8_t id) {
   radio_job j; j.kind = radio_job_t::GroupHalt; j.id = id;
   return this->push(j);
 }
-bool RadioJobQueue::groupMy(uint8_t id) {
+bool RadioJobQueue::groupMy(uint8_t id, bool again) {
   SomfyGroup *group = somfy.getGroupById(id);
   if(!group || !group->isFree()) return this->groupCommand(id, somfy_commands::My);
-  radio_job j; j.kind = radio_job_t::GroupEach; j.id = id; j.cmd = somfy_commands::My;
+  radio_job j; j.kind = radio_job_t::GroupEach; j.id = id; j.cmd = somfy_commands::My; j.again = again;
   return this->push(j);
 }
 bool RadioJobQueue::groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat, uint8_t stepSize) {

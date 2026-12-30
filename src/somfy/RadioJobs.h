@@ -26,6 +26,7 @@ struct radio_job {
   somfy_commands cmd = somfy_commands::My;
   uint8_t repeat = RADIO_REPEAT_DEFAULT;
   uint8_t stepSize = 0;
+  bool again = false;   // My only: reliability repeat, see SomfyShade::repeatMy()
   int8_t windy = -1;
   int8_t sunny = -1;
   uint8_t cursor = 0;
@@ -41,6 +42,7 @@ struct radio_job {
 class RadioJobQueue {
   public:
     bool shadeCommand(uint8_t id, somfy_commands cmd, uint8_t repeat = RADIO_REPEAT_DEFAULT, uint8_t stepSize = 0);
+    bool shadeRepeatMy(uint8_t id);
     bool shadeTarget(uint8_t id, float pos, float tilt = -1.0f);
     bool shadeTilt(uint8_t id, somfy_commands cmd);
     bool shadeTiltTarget(uint8_t id, float tilt);
@@ -48,7 +50,7 @@ class RadioJobQueue {
     bool shadeSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat);
     bool groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat = RADIO_REPEAT_DEFAULT, uint8_t stepSize = 0);
     bool groupStop(uint8_t id);
-    bool groupMy(uint8_t id);
+    bool groupMy(uint8_t id, bool again = false);
     bool groupTarget(uint8_t id, float pos, float tilt = -1.0f);
     bool groupTiltOnly(uint8_t id, float tilt);
     bool groupSensor(uint8_t id, int8_t windy, int8_t sunny, uint8_t repeat);
