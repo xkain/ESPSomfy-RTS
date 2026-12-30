@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Inga enheter tillgängliga att koppla till den här gruppen.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Den angivna enheten hittades inte i den här gruppen.",
     "ERR_RTSDEVICE_0": "Dra ↓",
-    "ERR_LED_PIN_INVALID": "Det här GPIO-numret finns inte på det här kortet.",
+    "ERR_LED_PIN_INVALID": "Det här stiftet kan inte användas som utgång.",
     "ERR_LED_COLOR_INVALID": "Statuslampans färger måste anges i formatet #rrggbb.",
     "ERR_LED_COLOR_ORDER_INVALID": "Okänd byteordning för färger.",
     "ERR_UNSPECIFIED": "Fil saknas eller version inte tillgänglig för din ESP32",

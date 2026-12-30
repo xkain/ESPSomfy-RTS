@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Nincs ehhez a csoporthoz társítható eszköz.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "A megadott eszköz nem található ebben a csoportban.",
     "ERR_RTSDEVICE_0": "Húzza ↓",
-    "ERR_LED_PIN_INVALID": "Ez a GPIO-szám nem létezik ezen a panelen.",
+    "ERR_LED_PIN_INVALID": "Ez a láb nem használható kimenetként.",
     "ERR_LED_COLOR_INVALID": "A jelzőfény színeinek #rrggbb formátumúnak kell lenniük.",
     "ERR_LED_COLOR_ORDER_INVALID": "Ismeretlen színbájt-sorrend.",
     "ERR_UNSPECIFIED": "Hiányzó fájl, vagy a verzió nem érhető el az ESP32-dhöz",

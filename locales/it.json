@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Nessun dispositivo disponibile da associare a questo gruppo.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Il dispositivo specificato non è presente in questo gruppo.",
     "ERR_RTSDEVICE_0": "Tirare ↓",
-    "ERR_LED_PIN_INVALID": "Questo numero di GPIO non esiste su questa scheda.",
+    "ERR_LED_PIN_INVALID": "Questo pin non può essere usato come uscita.",
     "ERR_LED_COLOR_INVALID": "I colori della spia devono essere nel formato #rrggbb.",
     "ERR_LED_COLOR_ORDER_INVALID": "Ordine dei byte di colore sconosciuto.",
     "ERR_UNSPECIFIED": "File mancante o versione non disponibile per il tuo ESP32",

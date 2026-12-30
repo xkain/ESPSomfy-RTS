@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Keine Geräte verfügbar, die dieser Gruppe zugeordnet werden können.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Das angegebene Gerät wurde in dieser Gruppe nicht gefunden.",
     "ERR_RTSDEVICE_0": "Ziehen ↓",
-    "ERR_LED_PIN_INVALID": "Diese GPIO-Nummer existiert auf dieser Platine nicht.",
+    "ERR_LED_PIN_INVALID": "Dieser Pin kann nicht als Ausgang verwendet werden.",
     "ERR_LED_COLOR_INVALID": "Die Farben der Status-LED müssen im Format #rrggbb angegeben werden.",
     "ERR_LED_COLOR_ORDER_INVALID": "Unbekannte Byte-Reihenfolge der Pixelfarben.",
     "ERR_UNSPECIFIED": "Datei fehlt oder Version für Ihren ESP32 nicht verfügbar",

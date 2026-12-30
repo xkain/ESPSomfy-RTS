@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Bu grupla ilişkilendirilebilecek cihaz yok.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Belirtilen cihaz bu grupta bulunamadı.",
     "ERR_RTSDEVICE_0": "Çekin ↓",
-    "ERR_LED_PIN_INVALID": "Bu GPIO numarası bu kartta yok.",
+    "ERR_LED_PIN_INVALID": "Bu pin çıkış olarak kullanılamaz.",
     "ERR_LED_COLOR_INVALID": "Işık renkleri #rrggbb biçiminde olmalıdır.",
     "ERR_LED_COLOR_ORDER_INVALID": "Bilinmeyen renk baytı sırası.",
     "ERR_UNSPECIFIED": "Dosya eksik ya da ESP32'niz için sürüm yok",
