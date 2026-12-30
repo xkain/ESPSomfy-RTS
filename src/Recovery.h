@@ -5,6 +5,9 @@
 #define RECOVERY_H
 
 #include <Arduino.h>
+#if !defined(ESP_ARDUINO_VERSION_MAJOR) || (ESP_ARDUINO_VERSION_MAJOR < 3)
+#include <driver/rmt.h>   // rmt_set_gpio(), see ledPixelWrite()
+#endif
 
 // Successive power cuts (each one within the BOOT_TIMEOUT window of the previous boot) that lead
 // to Install mode.
@@ -65,10 +68,9 @@
 // The pin is passed as is. Both cores remap RGB_BUILTIN to the onboard LED pin, but RGB_BUILTIN is
 // SOC_GPIO_PIN_COUNT + n (39 on C6, 97 on S3): a real GPIO number cannot hit it by accident.
 //
-// CORE 2.0.17 LIMITATION no guard fixes: its neopixelWrite() keeps the pin of the FIRST call in a
-// `static` and never changes it. On those eight environments, MOVING an addressable LED from the UI
-// has no effect until reboot. Core 3.x re-inits per pin -- the C6, the only board of the project
-// with a factory addressable LED, is not affected.
+// Core 2.0.17 attaches the pin to RMT on the FIRST neopixelWrite() only, and any pinMode() detaches
+// it: hence rmt_set_gpio() before each write. Channel 0 because nothing else here allocates one.
+// Core 3.x re-inits per pin.
 // Pixel byte order. PREFIXED names: core 3.x already defines LED_COLOR_ORDER_RGB and friends in
 // esp32-hal-rgb-led.h, and reusing them would pull in an enum that does not exist on core 2.0.17.
 #define LED_PIXEL_ORDER_GRB 0
@@ -85,6 +87,7 @@ static inline void ledPixelWrite(uint8_t pin, uint8_t r, uint8_t g, uint8_t b,
   #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
   rgbLedWrite(pin, r, g, b);
   #else
+  rmt_set_gpio(RMT_CHANNEL_0, RMT_MODE_TX, (gpio_num_t)pin, false);
   neopixelWrite(pin, r, g, b);
   #endif
 }

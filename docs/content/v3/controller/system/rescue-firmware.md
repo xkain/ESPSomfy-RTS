@@ -43,7 +43,7 @@ pas ou plus de Wi-Fi : voir [la comparaison plus bas](#access-point).
 | **Mise à jour** (en ligne ou par fichier) | l'interface fait passer l'appareil sur le firmware de secours, envoie l'image, puis le ramène sur le nouveau firmware ; vous n'avez rien à faire |
 | **Bouton** `Redémarrer sur le firmware de secours` | page **Appareil › Système**, onglet **Mises à jour**, tuile **Installation manuelle** ; sa page s'ouvre ensuite d'elle-même |
 | **Trois coupures d'alimentation** | pour un appareil dont l'interface ne répond plus ; voir [la section suivante](#three-power-cuts) |
-| **Nouveau firmware qui plante** | s'il plante avant d'avoir fonctionné 60 secondes, l'appareil revient seul sur le firmware de secours |
+| **Nouveau firmware qui plante** | s'il plante, ou si le courant est coupé, avant 60 secondes de fonctionnement, l'appareil revient seul sur le firmware de secours |
 | **Stockage illisible** | si le système de fichiers ne se monte plus, même après un formatage, l'appareil y bascule seul |
 
 ## 2. Trois coupures d'alimentation { #three-power-cuts }
@@ -199,8 +199,8 @@ Dans ces deux cas, utilisez l'[installateur web](../../../tools/web-installer.md
 !!! important "Boîtier Wi-Fi & Ethernet"
 
     Maintenez le **bouton poussoir** situé sous le boîtier enfoncé avant de cliquer sur
-    `Installer` dans l'installateur web. Relâchez-le une fois l'effacement terminé et l'écriture
-    commencée. À la fin, débranchez puis rebranchez le boîtier pour qu'il quitte le mode flash.
+    `Installer` dans l'installateur web. Relâchez-le dès que l'effacement commence.
+    À la fin, le boîtier quitte le mode flash en redémarrant de lui-même.
 
 ## 9. Si vous veniez de la v2 { #v2 }
 

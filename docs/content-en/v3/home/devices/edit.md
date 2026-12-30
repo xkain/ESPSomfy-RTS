@@ -1,5 +1,5 @@
 ---
-fr_source: 1b75a6cd80c2
+fr_source: b6eba3ff1943
 ---
 
 # Editing a device
@@ -182,7 +182,7 @@ same way: it only has to transmit while listening.
 | Tile | What it shows or allows |
 |---|---|
 | **Setup** | the type's steps and their state, *n/m* done |
-| **Travel time** | the times for each direction, and those of the slats |
+| **Travel time** | the times for each direction, slat packing, variable speed, and the slat times |
 | **Contact** | a switch's behavior |
 | **Behavior** | command direction, position direction, sun sensor, repeats, LED feedback, step size |
 | **"My" position** | the favorite position |
@@ -197,7 +197,8 @@ The tile is titled **Setup · n/m**, with a progress bar. Each line is a step of
 (*Normal direction*, *14.2 s / 13.1 s*, *My at 62 %*), or *to do*.
 
 A click on a line opens that step alone in its window, without going through the whole wizard
-again. A step already done first shows what it set, with a way to redo it. If the page has
+again. A step already done first shows what it set, with a way to redo it; **Travel time** opens
+its [window with tabs](calibration.md#window). If the page has
 pending changes, they are saved before the step starts: the step thus starts from the right
 type, and a later save of the page does not overwrite what it measured.
 
@@ -219,24 +220,28 @@ other lines: nothing says what was done.
 
 ### Travel time { #travel-time }
 
-The times for each direction (**Rise time**, **Descent time**, or opening and closing,
-retraction and extension depending on the type) and, for a slatted blind, **Slats opening** and
-**Slats closing**, in seconds, from 0.5 to 180. *Measured by the wizard; correct them here if the
-displayed position drifts at the end of travel.*
+A table: one row per setting, one column per direction (**Rise** and **Descent**, **Opening** and
+**Closing**, or **Retraction** and **Extension** depending on the type). The fields are edited directly,
+in seconds.
 
-For a **Shutter**, **Slat packing up** and **Slat packing down** follow, in seconds: see
-[Slat packing](calibration.md#slat-packing). Empty, they have no effect; when both are filled in,
-they also give the [Slots](calibration.md#slots) button, and emptying one removes it.
+| Row | For which types | Values |
+|---|---|---|
+| **Travel** | all those that travel | from 0.5 to 180 s |
+| **Packing** | Shutter | [slat packing](calibration.md#slat-packing). Empty, it has no effect; filled in for both directions, it also gives the [Slots](calibration.md#slots) button |
+| **Variable speed** | Shutter, Roller shade, Awning, Blind | the [halfway point](calibration.md#variable-speed). Empty, the speed is assumed constant |
 
-If a [variable speed](calibration.md#variable-speed) is saved, **Halfway up** and **Halfway down**
-follow. A field emptied or set to 0 removes the setting, and the pair disappears the next time the
-page opens; it is measured in the step.
+Emptying the **Packing** or **Variable speed** fields and saving removes the setting. A device never
+measured has empty fields.
+
+For a slatted blind, **Slats opening** and **Slats closing** follow, from 0.5 to 180 s.
 
 Changing the type keeps the travel times, except from or to a switch. Slat packing is kept only
 for a **Shutter**, the halfway point only for the types that offer variable speed, and the slat
 times go back to 7 s: measure them again.
 
-`Measure again` reopens the **Travel time** step (or **Slat tilt** for a tilt-only blind).
+`Measure again`, or `Measure the travel times` as long as no time is set, opens the
+[Travel time window](calibration.md#window), with one tab per setting. For a tilt-only blind, the
+button opens the **Slat tilt** step.
 
 For a blind with a **single (integrated) motor**, **Delay before tilting** follows, in seconds,
 from 0 to 5, 0 by default: see [Delay before tilting](calibration.md#tilt-delay).

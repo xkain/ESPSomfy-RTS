@@ -123,7 +123,7 @@ namespace WebNetwork {
     if (err) { webServer.handleDeserializationError(request, err); return; }
     JsonObject obj = doc.as<JsonObject>();
     int pin = obj["ledPin"] | -1;
-    if(pin < 0 || pin > 48) {
+    if(!isUsableOutputPin(pin)) {
       webServer.sendError(request, 400, "Invalid GPIO number for the status LED.", "LED_PIN_INVALID");
       return;
     }
@@ -175,7 +175,8 @@ namespace WebNetwork {
           webServer.sendError(request, 400, "The status LED is wired in hardware on this device.", "LED_PIN_FIXED");
           return;
           #else
-          if(ledPin < -1 || ledPin > 48) {
+          // -1 = no LED. A flash pin would crash the device on every boot (see Recovery::_resolveLed()).
+          if(ledPin != -1 && !isUsableOutputPin(ledPin)) {
             webServer.sendError(request, 400, "Invalid GPIO number for the status LED.", "LED_PIN_INVALID");
             return;
           }

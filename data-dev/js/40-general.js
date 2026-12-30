@@ -1061,12 +1061,11 @@ class General {
         const chip = (typeof somfy !== 'undefined' && somfy.chipFamily) ? somfy.chipFamily() : 'esp32';
         const ledOpts = ((typeof somfy !== 'undefined' && somfy.ledBoardTypes) || [])
             .filter(b => !b.chips || b.chips.includes(chip));
-        // "Manual" is not stored: it means no preset matches exactly (pin, type, then polarity or
-        // colour order). Matching on the pin alone fails: XIAO ESP32-S3 (plain) and ESP32-S3 Zero
-        // (RGB) both use GPIO21, and the next save would overwrite a manual setup.
+        // "Manual" is not stored: it means no preset matches (pin, type, then polarity). Colour order is
+        // left out: it varies between S3 Zero boards. Pin alone fails: XIAO ESP32-S3 (plain) and
+        // ESP32-S3 Zero (RGB) both use GPIO21, and the next save would overwrite a manual setup.
         const preset = ledOpts.find(b => b.pin === s.ledPin && !!b.addressable === !!s.ledAddressable
-                                         && (b.addressable ? (b.order || 0) === (s.ledColorOrder || 0)
-                                                           : b.activeLow === !!s.ledActiveLow));
+                                         && (b.addressable || b.activeLow === !!s.ledActiveLow));
         let presetVal = String(NONE);
         if (preset) presetVal = String(preset.val);
         else if (s.ledPin > 0) presetVal = String(MANUAL);
@@ -1239,7 +1238,7 @@ class General {
                 const vis = (id, on) => { const row = get(id); if (row) row.style.display = on ? '' : 'none'; };
                 vis('ledTypeSwitch', manuel);
                 vis('rowLedActiveLow', manuel && !addr);
-                vis('rowLedColorOrder', manuel && addr);
+                vis('rowLedColorOrder', addr);
                 vis('rowLedColorActivity', addr);
                 // Hide the whole section when all its rows are hidden, or only its title would remain.
                 const sect = get('ledTypeSwitch').closest('.genmod-sect');

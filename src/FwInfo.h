@@ -34,8 +34,11 @@ namespace FwInfo {
   void emit(uint8_t num = 255);
   // Automatic rollback: a freshly installed firmware boots "pending verify" and is only validated
   // after FW_PROVEN_AFTER_MS running with access possible (network or AP). A reboot before that
-  // (crash, reset loop) makes the bootloader return to the previous slot. Call on every loop().
+  // (crash, power cut) makes the bootloader start the rescue firmware. Call on every loop().
   void loopRollback(bool reachable);
+  // A requested restart is not a crash: validates a reachable firmware without waiting. Call last,
+  // so that a crash while saving still counts.
+  void proveBeforeReboot(bool reachable);
 }
 #define FW_PROVEN_AFTER_MS 60000UL
 #endif

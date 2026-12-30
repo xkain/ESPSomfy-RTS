@@ -1,5 +1,5 @@
 ---
-fr_source: 859bd0a265be
+fr_source: 9ec02a49996a
 ---
 
 # Status LED
@@ -59,12 +59,13 @@ controller's chip:
 | WT32-ETH01 | ESP32 | GPIO5 | plain LED | active low |
 | ESP32-D1 mini | ESP32 | GPIO2 | plain LED | active high |
 | XIAO ESP32-S3 | ESP32-S3 | GPIO21 | plain LED | active low |
-| ESP32-S3 Zero | ESP32-S3 | GPIO21 | RGB LED | GRB order |
+| ESP32-S3 Zero | ESP32-S3 | GPIO21 | RGB LED | GRB or RGB order, depending on the board |
 | ESP32-C6-Zero | ESP32-C6 | GPIO8 | RGB LED | RGB order |
 | XIAO ESP32-C6 | ESP32-C6 | GPIO15 | plain LED | active low |
 
-A preset sets the pin, the LED type and its wiring: you do not need to know them, and the window
-does not show them.
+A preset sets the pin, the LED type and its wiring: you do not need to know them. Only the
+**Color order** of an RGB LED stays visible, because it can vary between two units of the same
+board: the ESP32-S3 Zero exists in both orders, and its preset offers `GRB`.
 
 **Set manually (advanced user)** shows instead a **GPIO** field (with its `−` and `+` buttons), a
 red warning and the **I have checked my wiring, pin by pin.** switch: as long as it is not on
@@ -83,8 +84,8 @@ WT32-ETH01 offers pin 5, which is also the radio's default CSN pin.
 
 ## Type and colors { #type-and-colors }
 
-This block only shows with **Set manually**, except for the **Activity color**, always offered for
-an RGB LED: with a preset, the type and wiring follow from the board.
+With a preset, the LED type follows from the board: this block only shows for an RGB LED, with the
+**Activity color** and the **Color order**. The other settings require **Set manually**.
 
 | | Plain LED | RGB LED |
 |---|---|---|
@@ -118,9 +119,9 @@ preference, not wiring: it stays adjustable with a preset. Brightness is deliber
 as not to dazzle; at rest, the indicator stays off.
 
 **Color order**: `GRB` or `RGB`. The protocol of these LEDs does not say in which order the
-component expects its colors. The standard is `GRB`, but some boards are wired in `RGB`. If the
-color shown does not match the one chosen, an orange that comes out green for example, change the
-order.
+component expects its colors. The standard is `GRB`, but some boards are wired in `RGB`. To
+check it, choose a pure red and click `Test the LED`: if it flashes green, change the order. White
+and blue show nothing, they are the same in both orders.
 
 !!! note "An RGB LED lights up blue at startup"
 

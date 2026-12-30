@@ -32,6 +32,7 @@ moteurs qui la connaissent la reçoivent en même temps.
 | Commande | Ce que l'appareil envoie |
 |---|---|
 | `Ouvrir`, **My**, `Fermer` (fiche, tableau de bord, télécommande virtuelle) | une seule trame, avec l'adresse du groupe ; l'appareil met ensuite à jour l'état de chaque membre |
+| **My** quand une partie seulement des membres bouge | un arrêt **par membre** en mouvement : la trame du groupe enverrait les autres en position My. Un second appui dans les 2 secondes est ignoré |
 | Tout ouvrir ou tout fermer par une position, 0 ou 100 % (planning, MQTT, Home Assistant) | une seule trame aussi, si elle a le même effet pour tous les membres ; sinon une commande par membre |
 | Une autre position en pourcentage | une commande **par membre**, chacun avec sa propre adresse : chaque équipement part de sa position et rejoint la cible pour son compte |
 

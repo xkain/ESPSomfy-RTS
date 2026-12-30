@@ -1,5 +1,5 @@
 ---
-fr_source: a1267703e103
+fr_source: a4e45bb4d93d
 ---
 
 # Travel time and slats
@@ -7,8 +7,9 @@ fr_source: a1267703e103
 To show an **accurate position**, ESPSomfy-RTS needs to know the **duration of a full travel**.
 We **time it together**: you start it, you click when the device reaches its end stop.
 
-These measurements are steps of the [setup](create.md). They can be redone one by one from the
-[Settings](edit.md#setup) tab of the device's page, in a window of their own.
+These measurements are steps of the [setup](create.md), where the wizard chains them. They can
+then be redone one by one from the [Settings](edit.md#setup) tab of the device's page. The travel
+times then have [their own window](#window), with one tab per setting.
 
 !!! tip "Stand where you can see"
 
@@ -48,10 +49,36 @@ Awning, Blind). On `Yes`, their fields appear; they are described below. `Confir
 
 ![Travel time: entering the times, with slat packing and variable speed](v3/img/calibration-course-5){ .on-glb }
 
-Reopened from the device's page, the step shows the saved times, with `Edit the times`,
-`Measure again` and, if the type allows it, `Fine tuning: variable speed`. The same times, the
-slat packing and, once measured, the halfway point can also be set directly in the
-[Travel time](edit.md#travel-time) tile of the device's page.
+When the wizard is run again on a device already set up, the step shows the saved times, with
+`Edit the times`, `Measure again` and, if the type allows it, `Fine tuning: variable speed`.
+
+### From the device's page { #window }
+
+Once the device is in service, there are two ways to go back to its times:
+
+* **correct them by hand**: they are all in the [Travel time](edit.md#travel-time) tile of the
+  **Settings** tab;
+* **measure them**: `Measure again`, in that tile, or the **Travel time** line of the setup open
+  the window below.
+
+![Travel time window, Travel time tab](v3/img/calibration-fenetre-course){ .on-glb }
+
+| Tab | For which types | What it sets |
+|---|---|---|
+| **Travel time** | all | the duration of a full travel, in each direction |
+| **Packing** | Shutter | [slat packing](#slat-packing), up and down |
+| **Variable speed** | Shutter, Roller shade, Awning, Blind | [the halfway point](#variable-speed), in each direction |
+
+Each tab has its two fields and its `Measure` button, or `Measure again` if there is already a
+value. The measurement runs as in the wizard, for this setting only, then fills in the fields of
+the tab. **Nothing is saved before** `Save`, which covers all three tabs at once; closing the
+window before that asks for confirmation. While timing, the tabs are greyed out.
+
+The banner recalls the **saved** times of the open tab, *not set* if there are none, or *to do* if
+the device has never been measured. In that last case, start with the travel times: the other two
+tabs rely on them.
+
+Measuring slat packing redoes the full travel: the travel times are updated along with it.
 
 ### Slat packing { #slat-packing }
 
@@ -78,8 +105,14 @@ nothing to measure.
 
     ![Slat packing: the rise, first mark set](v3/img/calibration-tassement-2){ .on-glb }
 
-* `Confirm the times` saves. The line on the device's page then shows *packing 1.3 s* next to
-  the time concerned.
+* `Confirm the times` ends the measurement. The line on the device's page then shows *packing
+  1.3 s* next to the time concerned.
+
+To take it up again later, open the **Packing** tab of the [Travel time window](#window). `Remove
+the slat packing` empties both fields there, and `Save` removes it: the **Slots** button goes away
+with it.
+
+![Travel time window, Packing tab](v3/img/calibration-fenetre-tassement){ .on-glb }
 
 ### The slots { #slots }
 
@@ -135,11 +168,13 @@ last, **optional** question: **Fine tuning: does its speed change along the way?
 A single measurement per direction is enough: ESPSomfy-RTS works out the full curve from it, and
 the displayed position follows the device's real pace over the whole travel.
 
-The setting can be taken up again **at any time** with `Fine tuning: variable speed`: the
-question comes back with the halfway point set (*Halfway point set: 8.1 s / 5.2 s*) and three
-choices: `Measure again`, `Confirm`, or `Go back to a constant speed`. When typing the times in,
-these are the **Halfway up (s)** and **Halfway down (s)** fields, in seconds from the motor
-starting at the end stop. The line on the device's page then shows *variable speed*.
+The setting can be taken up again **at any time** in the **Variable speed** tab of the [Travel time
+window](#window): measure again, correct **Halfway up** and **Halfway down**, in seconds from the
+motor starting at the end stop, or `Go back to a constant speed`, which empties both fields.
+`Save` applies it. As long as a halfway point is set, the line on the device's page shows *variable
+speed*.
+
+![Travel time window, Variable speed tab](v3/img/calibration-fenetre-vitesse){ .on-glb }
 
 !!! note "Halfway point and slat packing"
 

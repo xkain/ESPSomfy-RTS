@@ -1432,38 +1432,43 @@
                                             </div>
                                             <div id="divShadeTimings" class="gen-tile">
                                                 <h3 class="gen-tile-title" data-ref="13.5"><span tr="SETUP_T_TRAVEL"></span></h3>
-                                                <div id="shdTravelTimes" class="gen-field-pair">
-                                                    <div class="gen-field">
-                                                        <label id="lblShadeUpTime" class="gen-field-label" for="fldShadeUpTime"></label>
-                                                        <div class="gen-input-box dirty-target"><input id="fldShadeUpTime" class="gen-input" type="number" min="0.5" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                <div id="shdTimes" class="ed-times">
+                                                    <div class="ed-times-row is-head" aria-hidden="true"><span></span><b id="shdTimesUp"></b><b id="shdTimesDown"></b></div>
+                                                    <div id="shdTravelTimes" class="ed-times-row">
+                                                        <span tr="DEVICE_ROW_TRAVEL"></span>
+                                                        <div class="gen-field">
+                                                            <label id="lblShadeUpTime" class="sr-only" for="fldShadeUpTime"></label>
+                                                            <div class="gen-input-box dirty-target"><input id="fldShadeUpTime" class="gen-input" type="number" min="0.5" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                        </div>
+                                                        <div class="gen-field">
+                                                            <label id="lblShadeDownTime" class="sr-only" for="fldShadeDownTime"></label>
+                                                            <div class="gen-input-box dirty-target"><input id="fldShadeDownTime" class="gen-input" type="number" min="0.5" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                        </div>
                                                     </div>
-                                                    <div class="gen-field">
-                                                        <label id="lblShadeDownTime" class="gen-field-label" for="fldShadeDownTime"></label>
-                                                        <div class="gen-input-box dirty-target"><input id="fldShadeDownTime" class="gen-input" type="number" min="0.5" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                    <div id="shdSlackTimes" class="ed-times-row">
+                                                        <span tr="DEVICE_ROW_SLACK"></span>
+                                                        <div class="gen-field">
+                                                            <label id="lblShadeSlackUp" class="sr-only" for="fldShadeSlackUp"></label>
+                                                            <div class="gen-input-box dirty-target"><input id="fldShadeSlackUp" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                        </div>
+                                                        <div class="gen-field">
+                                                            <label id="lblShadeSlackDown" class="sr-only" for="fldShadeSlackDown"></label>
+                                                            <div class="gen-input-box dirty-target"><input id="fldShadeSlackDown" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="shdMidTimes" class="ed-times-row">
+                                                        <span tr="DEVICE_MIDCOURSE"></span>
+                                                        <div class="gen-field">
+                                                            <label id="lblShadeMidUp" class="sr-only" for="fldShadeMidUp"></label>
+                                                            <div class="gen-input-box dirty-target"><input id="fldShadeMidUp" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                        </div>
+                                                        <div class="gen-field">
+                                                            <label id="lblShadeMidDown" class="sr-only" for="fldShadeMidDown"></label>
+                                                            <div class="gen-input-box dirty-target"><input id="fldShadeMidDown" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div id="shdSlackTimes" class="gen-field-pair">
-                                                    <div class="gen-field">
-                                                        <label id="lblShadeSlackUp" class="gen-field-label" for="fldShadeSlackUp"></label>
-                                                        <div class="gen-input-box dirty-target"><input id="fldShadeSlackUp" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
-                                                    </div>
-                                                    <div class="gen-field">
-                                                        <label id="lblShadeSlackDown" class="gen-field-label" for="fldShadeSlackDown"></label>
-                                                        <div class="gen-input-box dirty-target"><input id="fldShadeSlackDown" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
-                                                    </div>
-                                                </div>
-                                                <div id="shdMidTimes" class="gen-field-pair">
-                                                    <div class="gen-field">
-                                                        <label id="lblShadeMidUp" class="gen-field-label" for="fldShadeMidUp"></label>
-                                                        <div class="gen-input-box dirty-target"><input id="fldShadeMidUp" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
-                                                    </div>
-                                                    <div class="gen-field">
-                                                        <label id="lblShadeMidDown" class="gen-field-label" for="fldShadeMidDown"></label>
-                                                        <div class="gen-input-box dirty-target"><input id="fldShadeMidDown" class="gen-input" type="number" min="0" max="180" step="0.1"><span class="gen-input-unit" tr="UNIT_SEC"></span></div>
-                                                    </div>
-                                                </div>
-                                                <p class="gen-tile-desc" tr="DEVICE_TIMES_DESC"></p>
-                                                <button type="button" class="gen-btn" onclick="shadeSetup.fromEdit(parseInt(document.getElementById('spanShadeId').innerText, 10), 'cal');"><svg><use href="#svg-tiltTime"></use></svg><span tr="SETUP_REMEASURE"></span></button>
+                                                <button type="button" id="btnShadeTimes" class="gen-btn" onclick="shadeSetup.fromEdit(parseInt(document.getElementById('spanShadeId').innerText, 10), 'cal');"><svg><use href="#svg-tiltTime"></use></svg><span></span></button>
                                             </div>
                                             <div id="divShadeTilt" class="gen-tile">
                                                 <h3 class="gen-tile-title" data-ref="13.12"><span tr="SETUP_T_TILT"></span></h3>

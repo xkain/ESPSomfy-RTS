@@ -1,5 +1,5 @@
 ---
-fr_source: ba330b384caa
+fr_source: 21e2846fc07b
 ---
 
 # Groups
@@ -35,6 +35,7 @@ that knows it receives it at the same time.
 | Command | What the controller sends |
 |---|---|
 | `Open`, **My**, `Close` (group page, dashboard, virtual remote) | a single frame, with the group's address; the controller then updates the state of each member |
+| **My** when only some of the members are moving | one stop **per moving member**: the group frame would send the others to their My position. A second press within 2 seconds is ignored |
 | Opening or closing everything with a position, 0 or 100 % (schedule, MQTT, Home Assistant) | a single frame too, if it has the same effect on all the members; otherwise one command per member |
 | Any other position as a percentage | one command **per member**, each with its own address: each device starts from its position and reaches the target on its own |
 

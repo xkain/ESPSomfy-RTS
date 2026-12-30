@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Wi-Fi-Edition",
     "installer_box_eth_title": "Ethernet- & Wi-Fi-Edition",
     "installer_box_only_notice": "Nur für die ESPSomfy-RTS-Gehäuse, die ich fertig montiert verkaufe. Eigene Platine aufgebaut? Wählen Sie sie im Reiter „ESP32-Boards“.",
-    "installer_box_eth_boot_notice": "Bei diesem Modell: Halten Sie den Taster unter dem Gehäuse gedrückt, bevor Sie auf „Installieren“ klicken. Lassen Sie ihn los, sobald das Löschen abgeschlossen ist und das Schreiben der Firmware begonnen hat. Nach Abschluss der Installation verlässt es den Flash-Modus von selbst, indem es neu startet.",
+    "installer_box_eth_boot_notice": "Bei diesem Modell: Halten Sie den Taster unter dem Gehäuse gedrückt, bevor Sie auf „Installieren“ klicken. Lassen Sie ihn los, sobald das Löschen beginnt. Nach Abschluss der Installation verlässt es den Flash-Modus von selbst, indem es neu startet.",
     "installer_prerelease_notice": "Dies ist eine Vorabversion: Sie wird zum Ausprobieren veröffentlicht, nicht für den täglichen Gebrauch. Sie kann Fehler enthalten, die anderswo bereits behoben sind. Bevorzugen Sie die neueste stabile Version, sofern Sie nicht gezielt diese testen möchten.",
     "installer_version_label": "Zu installierende Version:",
     "installer_version_pick_hw": "Wählen Sie zuerst Ihre Hardware",

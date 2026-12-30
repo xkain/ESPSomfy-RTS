@@ -710,6 +710,7 @@ void SomfyShade::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSiz
 }
 void SomfyGroup::sendCommand(somfy_commands cmd) { this->sendCommand(cmd, this->repeats); }
 void SomfyGroup::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSize) {
+  this->haltAt = 0;
   // External entry point; SomfyRemote::sendCommand is the internal one.
   if(this->bitLength == 0) this->bitLength = somfy.transceiver.config.type;
   // Status LED blink here, at the external entry point, not per repeat. A group does not

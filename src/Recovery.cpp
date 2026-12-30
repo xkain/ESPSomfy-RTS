@@ -7,11 +7,13 @@
 #include <Preferences.h>
 #include <sdkconfig.h>
 #include <esp_ota_ops.h>
+#include <esp_system.h>
 #include "Recovery.h"
 #include "FwInfo.h"
 #include "somfy/Somfy.h"
 #include "ConfigSettings.h"
 #include "ConfigFile.h"
+#include "Utils.h"   // isUsableOutputPin()
 
 extern ConfigSettings settings;
 extern SomfyShadeController somfy;
@@ -65,6 +67,9 @@ void Recovery::_resolveLed() {
     this->_ledAddressable = p.getBool("ledAddr", false);
     p.end();
   }
+  // Driving a flash pin crashes here, before the boot cycle is counted: Install mode would be out of
+  // reach. The value may come from a restored backup or an older firmware.
+  if(this->_ledPin >= 0 && !isUsableOutputPin(this->_ledPin)) this->_ledPin = -1;
   #endif
 }
 void Recovery::_led(bool on) {
@@ -81,6 +86,16 @@ void Recovery::_led(bool on) {
   else digitalWrite(this->_ledPin, (on != this->_ledActiveLow) ? HIGH : LOW);
 }
 
+// The last boot hung in the radio init (see transceiver_config_t::apply()). radioTries reaches 3 once
+// the radio is kept off: a later crash is no longer blamed on it and counts again.
+static bool radioInitHung() {
+  if(esp_reset_reason() != ESP_RST_TASK_WDT) return false;
+  Preferences p;
+  if(!p.begin("CC1101", true)) return false;
+  const uint8_t tries = p.getUChar("radioTries", 0);
+  p.end();
+  return tries == 1 || tries == 2;
+}
 void Recovery::beginDetection() {
   this->_resolveLed();
   if(this->_ledPin >= 0) {
@@ -103,7 +118,7 @@ void Recovery::beginDetection() {
     if(run && esp_ota_get_state_partition(run, &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY)
       esp_ota_mark_app_valid_cancel_rollback();
   }
-  this->_cycle = p.getInt("c", 0) + 1;
+  this->_cycle = (radioInitHung() ? 0 : p.getInt("c", 0)) + 1;
   p.putInt("c", this->_cycle);
   // Decided here, before the filesystem mount and settings load, so that firmware crashing later
   // in its boot can still be recovered.

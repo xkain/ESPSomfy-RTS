@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Edição Wi-Fi",
     "installer_box_eth_title": "Edição Ethernet e Wi-Fi",
     "installer_box_only_notice": "Apenas para as caixas ESPSomfy-RTS que vendo já montadas. Montou a sua própria placa? Escolha-a no separador «Placas ESP32».",
-    "installer_box_eth_boot_notice": "Para este modelo: mantenha premido o botão de pressão situado por baixo da caixa antes de clicar em \"Instalar\". Solte-o quando o apagamento terminar e a escrita do firmware tiver começado. Concluída a instalação, sai do modo de gravação reiniciando-se sozinha.",
+    "installer_box_eth_boot_notice": "Para este modelo: mantenha premido o botão de pressão situado por baixo da caixa antes de clicar em \"Instalar\". Solte-o assim que o apagamento começar. Concluída a instalação, sai do modo de gravação reiniciando-se sozinha.",
     "installer_prerelease_notice": "Esta é uma pré-versão: é publicada para ser experimentada, não para uso diário. Pode conter defeitos já corrigidos noutras versões. Prefira a versão estável mais recente, a menos que pretenda testar precisamente esta.",
     "installer_version_label": "Versão a instalar:",
     "installer_version_pick_hw": "Escolha primeiro o seu hardware",

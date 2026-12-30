@@ -154,7 +154,8 @@ namespace WebRadioCommands {
           return;
         }
         // Held key: a free group has no frame of its own to repeat, except Prog while pairing.
-        if(group->isFree() && command != somfy_commands::Prog) {}
+        // Nor has a paired group just stopped member by member: its My would move those at rest.
+        if(group->isFree() ? command != somfy_commands::Prog : command == somfy_commands::My && group->haltAt != 0) {}
         else if(!group->isLastCommand(command)) {
           group->sendCommand(command, repeat >= 0 ? repeat : group->repeats, stepSize);
         }

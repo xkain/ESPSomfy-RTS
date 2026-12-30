@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Edice Wi-Fi",
     "installer_box_eth_title": "Edice Ethernet a Wi-Fi",
     "installer_box_only_notice": "Pouze pro krabičky ESPSomfy-RTS, které prodávám kompletně sestavené. Sestavili jste vlastní desku? Vyberte ji na kartě „Desky ESP32“.",
-    "installer_box_eth_boot_notice": "U tohoto modelu: před kliknutím na „Instalovat“ podržte stisknuté tlačítko na spodní straně krabičky. Uvolněte ho, jakmile skončí mazání a začne zápis firmwaru. Po dokončení instalace opustí režim nahrávání sama, restartem.",
+    "installer_box_eth_boot_notice": "U tohoto modelu: před kliknutím na „Instalovat“ podržte stisknuté tlačítko na spodní straně krabičky. Uvolněte ho, jakmile začne mazání. Po dokončení instalace opustí režim nahrávání sama, restartem.",
     "installer_prerelease_notice": "Toto je předběžná verze: je vydána k vyzkoušení, ne pro každodenní použití. Může obsahovat chyby, které jsou jinde už opravené. Dejte přednost poslední stabilní verzi, pokud právě tuto nechcete otestovat.",
     "installer_version_label": "Verze k instalaci:",
     "installer_version_pick_hw": "Nejprve vyberte hardware",
