@@ -5485,11 +5485,12 @@ class Somfy {
         if (steps) Object.assign(obj, steps.fields, times.length ? Object.fromEntries(times.map(t => [t.k, obj[t.k]])) : null);
         if (times.some(t => !t.k.startsWith('tilt'))) {
             const T = Object.assign({}, this._shdData, obj), su = T.slackUp || 0, sd = T.slackDown || 0, mu = T.upMidTime || 0, md = T.downMidTime || 0;
-            const vis = id => get(id).offsetParent !== null ? id : null;
-            if (T.upTime - su < SETUP_MIN_MS) return ui.fieldError(vis('fldShadeSlackUp') || 'fldShadeUpTime', tr('ERR_DEADZONE_TOO_LONG'));
-            if (T.downTime - sd < SETUP_MIN_MS) return ui.fieldError(vis('fldShadeSlackDown') || 'fldShadeDownTime', tr('ERR_DEADZONE_TOO_LONG'));
-            if (mu && !(mu > su && mu < T.upTime)) return ui.fieldError(vis('fldShadeMidUp') || 'fldShadeUpTime', tr('ERR_MIDCOURSE_INVALID'));
-            if (md && !(md < T.downTime - sd)) return ui.fieldError(vis('fldShadeMidDown') || 'fldShadeDownTime', tr('ERR_MIDCOURSE_INVALID'));
+            // The time just typed is the one at fault, even when its neighbour fails the check.
+            const at = (...ids) => ids.find(id => times.some(t => t.id === id)) || ids.find(id => get(id).offsetParent !== null);
+            if (T.upTime - su < SETUP_MIN_MS) return ui.fieldError(at('fldShadeSlackUp', 'fldShadeUpTime'), tr('ERR_DEADZONE_TOO_LONG'));
+            if (T.downTime - sd < SETUP_MIN_MS) return ui.fieldError(at('fldShadeSlackDown', 'fldShadeDownTime'), tr('ERR_DEADZONE_TOO_LONG'));
+            if (mu && !(mu > su && mu < T.upTime)) return ui.fieldError(at('fldShadeMidUp', 'fldShadeSlackUp', 'fldShadeUpTime'), tr('ERR_MIDCOURSE_INVALID'));
+            if (md && !(md < T.downTime - sd)) return ui.fieldError(at('fldShadeMidDown', 'fldShadeSlackDown', 'fldShadeDownTime'), tr('ERR_MIDCOURSE_INVALID'));
         }
         if (times.some(t => t.k.startsWith('tilt')) && parseInt(obj.tiltType ?? (this._shdData || {}).tiltType, 10) === 2) {
             const T = Object.assign({}, this._shdData, obj);

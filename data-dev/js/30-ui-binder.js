@@ -521,9 +521,10 @@ class UIBinder {
         el.setAttribute('aria-describedby', msg.id);
         el.focus({ preventScroll: true });
         el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        const clear = () => this.clearFieldError(el);
-        el.addEventListener('input', clear, { once: true });
-        el.addEventListener('change', clear, { once: true });
+        // Whole tile: a value is often judged against its neighbours, and fixing any of them is enough.
+        const scope = el.closest('.gen-tile') || wrap, clear = () => this.clearFieldError(el);
+        scope.addEventListener('input', clear, { once: true });
+        scope.addEventListener('change', clear, { once: true });
         return msg;
     }
     clearFieldError(field) {
@@ -532,8 +533,9 @@ class UIBinder {
         if (!wrap) return;
         wrap.querySelector('.gen-input-box.is-invalid')?.classList.remove('is-invalid');
         wrap.querySelector('.gen-field-error')?.remove();
-        el.removeAttribute('aria-invalid');
-        el.removeAttribute('aria-describedby');
+        const input = wrap.querySelector('[aria-invalid]');
+        input?.removeAttribute('aria-invalid');
+        input?.removeAttribute('aria-describedby');
     }
     errorMessage(el, title, subMsg, extraMsg) {
         const args = (el instanceof HTMLElement ? [title, subMsg, extraMsg] : [el, title, subMsg, extraMsg])
