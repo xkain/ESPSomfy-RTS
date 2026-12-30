@@ -5172,12 +5172,13 @@ class Somfy {
         get('shdSlackTimes').style.display = lift && SETUP_SLACK_TYPES.includes(type) || saved && (d.slackUp || d.slackDown) ? 'grid' : 'none';
         get('shdMidTimes').style.display = lift && SETUP_CURVE_TYPES.includes(type) || saved && (d.upMidTime || d.downMidTime) ? 'grid' : 'none';
     }
-    // Visible fields whose value differs from the loaded one.
+    // Hidden by the device type, not by its tab: offsetParent would also drop a time typed in a tab left since.
+    timeShown(id) { return !get(id).closest('#somfyShade [style*="display: none"]'); }
+    // Fields this device uses whose value differs from the loaded one.
     changedShadeTimes() {
         if (!this._shdData) return [];
         return Somfy.SHADE_TIMES.filter(([id, k]) => {
-            const el = get(id);
-            return el.offsetParent !== null && el.value !== String(this.shadeTimeOf(this._shdData, k));
+            return this.timeShown(id) && get(id).value !== String(this.shadeTimeOf(this._shdData, k));
         }).map(([id, k]) => ({ id, k, el: get(id) }));
     }
     relayoutOptionGrids() {
@@ -5486,7 +5487,7 @@ class Somfy {
         if (times.some(t => !t.k.startsWith('tilt'))) {
             const T = Object.assign({}, this._shdData, obj), su = T.slackUp || 0, sd = T.slackDown || 0, mu = T.upMidTime || 0, md = T.downMidTime || 0;
             // The time just typed is the one at fault, even when its neighbour fails the check.
-            const at = (...ids) => ids.find(id => times.some(t => t.id === id)) || ids.find(id => get(id).offsetParent !== null);
+            const at = (...ids) => ids.find(id => times.some(t => t.id === id)) || ids.find(id => this.timeShown(id));
             if (T.upTime - su < SETUP_MIN_MS) return ui.fieldError(at('fldShadeSlackUp', 'fldShadeUpTime'), tr('ERR_DEADZONE_TOO_LONG'));
             if (T.downTime - sd < SETUP_MIN_MS) return ui.fieldError(at('fldShadeSlackDown', 'fldShadeDownTime'), tr('ERR_DEADZONE_TOO_LONG'));
             if (mu && !(mu > su && mu < T.upTime)) return ui.fieldError(at('fldShadeMidUp', 'fldShadeSlackUp', 'fldShadeUpTime'), tr('ERR_MIDCOURSE_INVALID'));
