@@ -170,13 +170,13 @@ void MQTTClass::receive(const char *topic, byte* payload, uint32_t length) {
         if(val == -1) shade->clearMyPosition();
         else if(val >= 0 && shade->tiltType != tilt_types::tiltonly)
           shade->setMyPosition(shade->transformPosition(constrain(val, 0, 100)),
-            shade->tiltType == tilt_types::none ? -1 : static_cast<int8_t>(shade->myTiltPos));
+            shade->tiltType == tilt_types::none ? -1.0f : shade->myTiltPos);
       }
       else if(strcmp(command, "myTiltPos") == 0) {
         if(shade->tiltType == tilt_types::none) return;
         if(val == -1) shade->clearMyPosition();
         // No height stored yet: the current one.
-        else if(val >= 0) shade->setMyPosition(static_cast<int8_t>(shade->myPos >= 0.0f ? shade->myPos : shade->currentPos),
+        else if(val >= 0) shade->setMyPosition(shade->myPos >= 0.0f ? shade->myPos : shade->currentPos,
           shade->transformPosition(constrain(val, 0, 100)));
       }
       else if(strcmp(command, "sunFlag") == 0) radioJobs.shadeCommand(shade->getShadeId(), val > 0 ? somfy_commands::SunFlag : somfy_commands::Flag);

@@ -446,7 +446,7 @@ void SomfyShade::setMovement(int8_t dir) {
     this->emitState();
   }
 }
-void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
+void SomfyShade::setMyPosition(float pos, float tilt) {
   if(!this->supportsMyPosition()) return;
   if(!this->isIdle()) return; // Don't do this if it is moving.
   // simMy: no motor memory to respect, My is just a percentage kept for moveToTarget(), so it is
@@ -454,12 +454,12 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
   if(this->simMy()) {
     if(this->tiltType == tilt_types::tiltonly) {
       this->p_myPos(-1.0f);
-      if(tilt == floor(this->myTiltPos)) this->p_myTiltPos(-1.0f); // already stored: toggle off
+      if(this->sameShown(tilt, this->myTiltPos)) this->p_myTiltPos(-1.0f); // already stored: toggle off
       else this->p_myTiltPos(tilt);
     }
     else if(this->tiltType != tilt_types::none) {
       if(tilt < 0) tilt = 0;
-      if(pos == floor(this->myPos) && tilt == floor(this->myTiltPos)) {
+      if(this->sameShown(pos, this->myPos) && this->sameShown(tilt, this->myTiltPos)) {
         this->p_myPos(-1.0f);
         this->p_myTiltPos(-1.0f);
       }
@@ -469,7 +469,7 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
       }
     }
     else {
-      if(pos == floor(this->myPos)) this->p_myPos(-1.0f);
+      if(this->sameShown(pos, this->myPos)) this->p_myPos(-1.0f);
       else this->p_myPos(pos);
       this->p_myTiltPos(-1.0f);
     }
@@ -479,17 +479,17 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
   }
   if(this->tiltType == tilt_types::tiltonly) {
     this->p_myPos(-1.0f);
-    if(tilt != floor(this->currentTiltPos)) {
+    if(!this->sameShown(tilt, this->currentTiltPos)) {
       // settingMyPos set AFTER the call: checkMovement() runs on another task (loopTask vs the
       // HTTP handler). Set before, it could see settingMyPos true with the old tiltTarget, which
       // equals currentTiltPos on an idle device, and commit myTiltPos on the START position.
-      if(tilt == floor(this->myTiltPos))
+      if(this->sameShown(tilt, this->myTiltPos))
         this->moveToMyPosition();
       else
         this->moveToTarget(100, tilt);
       this->settingMyPos = true;
     }
-    else if(tilt == floor(this->myTiltPos)) {
+    else if(this->sameShown(tilt, this->myTiltPos)) {
       // Clearing My: these motors are finicky, so first make sure we are at the My position
       // with a My command, then send the clear command.
       if(this->currentTiltPos != this->myTiltPos) {
@@ -511,15 +511,15 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
   }
   else if(this->tiltType != tilt_types::none) {
       if(tilt < 0) tilt = 0;
-      if(pos != floor(this->currentPos) || tilt != floor(this->currentTiltPos)) {
+      if(!this->sameShown(pos, this->currentPos) || !this->sameShown(tilt, this->currentTiltPos)) {
         // settingMyPos AFTER the call: same race with checkMovement() as in the tiltonly branch.
-        if(pos == floor(this->myPos) && tilt == floor(this->myTiltPos))
+        if(this->sameShown(pos, this->myPos) && this->sameShown(tilt, this->myTiltPos))
           this->moveToMyPosition();
         else
           this->moveToTarget(pos, tilt);
         this->settingMyPos = true;
       }
-      else if(pos == floor(this->myPos) && tilt == floor(this->myTiltPos)) {
+      else if(this->sameShown(pos, this->myPos) && this->sameShown(tilt, this->myTiltPos)) {
         // Clearing My: same sequence as in the tiltonly branch.
         if(this->currentPos != this->myPos || this->currentTiltPos != this->myTiltPos) {
           this->moveToMyPosition();
@@ -540,15 +540,15 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
       this->emitState();
   }
   else {
-    if(pos != floor(this->currentPos)) {
+    if(!this->sameShown(pos, this->currentPos)) {
       // settingMyPos AFTER the call: same race with checkMovement() as in the tiltonly branch.
-      if(pos == floor(this->myPos))
+      if(this->sameShown(pos, this->myPos))
         this->moveToMyPosition();
       else
         this->moveToTarget(pos);
       this->settingMyPos = true;
     }
-    else if(pos == floor(this->myPos)) {
+    else if(this->sameShown(pos, this->myPos)) {
       // Clearing My: same sequence as in the tiltonly branch.
       if(this->myPos != this->currentPos) {
         this->moveToMyPosition();
@@ -591,7 +591,7 @@ void SomfyShade::clearMyPosition() {
       if(this->myTiltPos < 0.0f) this->p_myTiltPos(this->currentTiltPos);
     }
   }
-  this->setMyPosition(static_cast<int8_t>(this->myPos), static_cast<int8_t>(this->myTiltPos));
+  this->setMyPosition(this->myPos, this->myTiltPos);
 }
 // Learns the My position of a motor that ALREADY has one, without transmitting: a long My press
 // there (setMyPosition path) would erase it. The device is physically stopped there, hence the
