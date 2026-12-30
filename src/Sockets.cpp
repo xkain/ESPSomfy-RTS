@@ -30,6 +30,11 @@ static AsyncWebSocket sockWs("/");
 // clients by slot.
 static volatile uint32_t g_slotId[SOCK_MAX_CLIENTS];
 static uint8_t g_initStep[SOCK_MAX_CLIENTS];
+// Device states waiting for each client, one bit per index in somfy.shades. Written from any task
+// under g_deferMux.
+static_assert(SOMFY_MAX_SHADES <= 32, "g_shadeDirty holds one bit per device");
+static volatile uint32_t g_shadeDirty[SOCK_MAX_CLIENTS];
+static uint8_t g_shadeNext[SOCK_MAX_CLIENTS];   // where the next pass starts, main task only
 
 static char g_response[SOCK_MAX_RESPONSE];
 
@@ -244,6 +249,7 @@ void SocketEmitter::loop() {
   }
   this->initClients();
   this->drainDeferred();
+  this->sendShadeStates();
   // Frees departed clients; WS_EVT_DISCONNECT fires here, so on the main task.
   sockWs.cleanupClients(255);
   xSemaphoreGiveRecursive(g_sockMutex);
@@ -356,6 +362,36 @@ void SocketEmitter::initClients() {
     }
   }
 }
+void SocketEmitter::queueShadeState(uint8_t index) {
+  if(index >= SOMFY_MAX_SHADES) return;
+  portENTER_CRITICAL(&g_deferMux);
+  for(uint8_t i = 0; i < SOCK_MAX_CLIENTS; i++)
+    if(g_slotId[i]) g_shadeDirty[i] |= (1UL << index);
+  portEXIT_CRITICAL(&g_deferMux);
+}
+// A client takes one message per acknowledgement, about 20 per second for a browser. 15 devices
+// moving together change 75 times per second: sent one by one, these states filled the queue and
+// the client was closed.
+void SocketEmitter::sendShadeStates() {
+  for(uint8_t num = 0; num < SOCK_MAX_CLIENTS; num++) {
+    if(!g_shadeDirty[num]) continue;
+    AsyncWebSocketClient *c = sockClient(num);
+    if(!c || !sockClientAuthorized(num)) continue;
+    // Round robin, so the last devices are not starved by the first ones.
+    for(uint8_t n = 0; n < SOMFY_MAX_SHADES && g_shadeDirty[num]; n++) {
+      if(c->queueLen() >= SOCK_INIT_QUEUE) break;
+      uint8_t index = g_shadeNext[num];
+      g_shadeNext[num] = (index + 1) % SOMFY_MAX_SHADES;
+      if(!(g_shadeDirty[num] & (1UL << index))) continue;
+      // Cleared before the state is read: a change made meanwhile marks it again.
+      portENTER_CRITICAL(&g_deferMux);
+      g_shadeDirty[num] &= ~(1UL << index);
+      portEXIT_CRITICAL(&g_deferMux);
+      SomfyShade *shade = &somfy.shades[index];
+      if(shade->getShadeId() != 255) shade->emitState(num);
+    }
+  }
+}
 void SocketEmitter::end() {
   xSemaphoreTakeRecursive(g_sockMutex, portMAX_DELAY);
   sockWs.closeAll();
@@ -376,6 +412,7 @@ void SocketEmitter::wsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client
       for(uint8_t i = 0; i < SOCK_MAX_CLIENTS; i++) {
         if(g_slotId[i]) continue;
         g_slotId[i] = client->id();
+        g_shadeDirty[i] = 0;
         num = i;
         break;
       }
@@ -401,6 +438,7 @@ void SocketEmitter::wsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client
       portENTER_CRITICAL(&g_deferMux);
       g_slotId[num] = 0;
       g_initStep[num] = 0;
+      g_shadeDirty[num] = 0;
       g_authedClients &= ~(1u << num);
       g_pendingDisconnect &= ~(1u << num);
       portEXIT_CRITICAL(&g_deferMux);
