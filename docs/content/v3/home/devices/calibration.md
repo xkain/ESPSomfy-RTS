@@ -4,9 +4,9 @@ Pour afficher une **position juste**, ESPSomfy-RTS doit connaître la **durée d
 complète**. On la **chronomètre ensemble** : vous lancez, vous cliquez quand l'équipement arrive
 en butée.
 
-Ces mesures sont des étapes de la [mise en service](create.md). Elles se refont une par
-une depuis l'onglet [Réglages](edit.md#setup) de la fiche, dans une fenêtre à
-elles.
+Ces mesures sont des étapes de la [mise en service](create.md), où l'assistant les enchaîne.
+Elles se refont ensuite une par une depuis l'onglet [Réglages](edit.md#setup) de la fiche. Les
+temps de course ont alors [leur propre fenêtre](#window), avec un onglet par réglage.
 
 !!! tip "Placez-vous bien"
 
@@ -47,10 +47,38 @@ ci-dessous. `Valider` enregistre.
 
 ![Temps de course : la saisie des temps, avec tassement et vitesse variable](v3/img/calibration-course-5){ .on-glb }
 
-Rouverte depuis la fiche, l'étape montre les temps enregistrés, avec `Modifier les temps`, `Mesurer
-à nouveau` et, si le type s'y prête, `Réglage fin : vitesse variable`. Les mêmes temps, le
-tassement et, une fois mesurée, la mi-course se règlent aussi directement dans la tuile
-[Temps de course](edit.md#travel-time) de la fiche.
+Quand l'assistant est relancé sur un équipement déjà réglé, l'étape montre les temps enregistrés,
+avec `Modifier les temps`, `Mesurer à nouveau` et, si le type s'y prête, `Réglage fin : vitesse
+variable`.
+
+### Depuis la fiche { #window }
+
+Une fois l'équipement en service, il y a deux façons de reprendre ses temps :
+
+* **les corriger à la main** : ils sont tous dans la tuile
+  [Temps de course](edit.md#travel-time) de l'onglet **Réglages** ;
+* **les mesurer** : `Mesurer à nouveau`, dans cette tuile, ou la ligne **Temps de course** de la
+  mise en service ouvrent la fenêtre ci-dessous.
+
+![Fenêtre Temps de course, onglet Temps de course](v3/img/calibration-fenetre-course){ .on-glb }
+
+| Onglet | Pour quels types | Ce qu'on y règle |
+|---|---|---|
+| **Temps de course** | tous | la durée d'une course complète, dans chaque sens |
+| **Tassement** | Volet | [le tassement des lames](#slat-packing), à la montée et à la descente |
+| **Vitesse variable** | Volet, Store enrouleur, Store banne, Store vénitien | [le passage à mi-course](#variable-speed), dans chaque sens |
+
+Chaque onglet a ses deux champs et son bouton `Mesurer`, ou `Mesurer à nouveau` si une valeur
+existe déjà. La mesure se déroule comme dans l'assistant, pour ce seul réglage, puis remplit les
+champs de l'onglet. **Rien n'est enregistré avant** `Enregistrer`, qui vaut pour les trois onglets
+à la fois ; fermer la fenêtre avant demande confirmation. Pendant le chrono, les onglets sont
+grisés.
+
+Le bandeau rappelle les temps **enregistrés** de l'onglet ouvert, *non réglé* s'il n'y en a pas, ou
+*à faire* si l'équipement n'a jamais été mesuré. Dans ce dernier cas, commencez par les temps de
+course : les deux autres onglets s'appuient dessus.
+
+Mesurer le tassement refait la course complète : les temps de course sont mis à jour en même temps.
 
 ### Le tassement des lames { #slat-packing }
 
@@ -76,8 +104,14 @@ mesurer.
 
     ![Tassement des lames : la montée, premier repère posé](v3/img/calibration-tassement-2){ .on-glb }
 
-* `Valider les temps` enregistre. La ligne de la fiche affiche alors *tassement 1,3 s* à côté
-  du temps concerné.
+* `Valider les temps` termine la mesure. La ligne de la fiche affiche alors *tassement 1,3 s* à
+  côté du temps concerné.
+
+Pour le reprendre plus tard, ouvrez l'onglet **Tassement** de la [fenêtre Temps de
+course](#window). `Retirer le tassement` y vide les deux champs, et `Enregistrer` le supprime : le
+bouton **Ajours** disparaît avec lui.
+
+![Fenêtre Temps de course, onglet Tassement](v3/img/calibration-fenetre-tassement){ .on-glb }
 
 ### Les ajours { #slots }
 
@@ -134,11 +168,13 @@ route ?**
 Une seule mesure par sens suffit : ESPSomfy-RTS en déduit la courbe complète, et la position
 affichée suit le vrai rythme de l'équipement sur toute la course.
 
-Le réglage se reprend **à tout moment** par `Réglage fin : vitesse variable` : la question revient
-avec la mi-course réglée (*Mi-course réglée : 8,1 s / 5,2 s*) et trois choix : `Mesurer à
-nouveau`, `Valider`, ou `Revenir à une vitesse constante`. En saisie manuelle, ce sont les champs
-**Mi-course montée (s)** et **Mi-course descente (s)**, en secondes depuis le départ du moteur en
-butée. La ligne de la fiche affiche alors *vitesse variable*.
+Le réglage se reprend **à tout moment** dans l'onglet **Vitesse variable** de la [fenêtre Temps de
+course](#window) : mesurer à nouveau, corriger **Mi-course montée** et **Mi-course descente**, en
+secondes depuis le départ du moteur en butée, ou `Revenir à une vitesse constante`, qui vide les
+deux champs. `Enregistrer` applique. Tant qu'une mi-course est réglée, la ligne de la fiche affiche
+*vitesse variable*.
+
+![Fenêtre Temps de course, onglet Vitesse variable](v3/img/calibration-fenetre-vitesse){ .on-glb }
 
 !!! note "Mi-course et tassement"
 

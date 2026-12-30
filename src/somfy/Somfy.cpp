@@ -430,7 +430,13 @@ void emitRadioActivity() {
   json->endObject();
   sockEmit.endEmit();
 }
-void SomfyShade::emitState(const char *evt) { this->emitState(255, evt); }
+void SomfyShade::emitState(const char *evt) {
+  // Plain updates are merged per client (see SocketEmitter::queueShadeState). An added or removed
+  // device is its own event and goes out at once.
+  if(strcmp(evt, "shadeState") == 0 && this >= somfy.shades && this < somfy.shades + SOMFY_MAX_SHADES)
+    sockEmit.queueShadeState(this - somfy.shades);
+  else this->emitState(255, evt);
+}
 void SomfyShade::emitState(uint8_t num, const char *evt) {
   JsonSockEvent *json = sockEmit.beginEmit(evt);
   json->beginObject();

@@ -6554,6 +6554,20 @@ body.dash-house-off .mobile-house { display: none !important; }
 .ed-section { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 14px; }
 .ed-tip { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 16px; border-radius: var(--r-4); background: var(--surface); font-size: var(--fs-3); line-height: 1.45; color: var(--text-2); }
 .ed-tip svg { flex: none; width: 20px; height: 20px; fill: currentColor; color: var(--color-accent); }
+/* Travel times: one row per setting, rise and lowering side by side at every width. */
+.ed-times { display: flex; flex-direction: column; gap: 8px; }
+.ed-times-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px; align-items: center; gap: 0 8px; color: var(--text); }
+.ed-times-row > span { font-size: var(--fs-3); }
+.ed-times-row.is-head b { font-size: var(--fs-1); text-align: center; color: var(--text-3); }
+.ed-times .gen-field { display: contents; }
+.ed-times .gen-input-box { padding: 0 10px; gap: 4px; }
+.ed-times .gen-input { width: 100%; text-align: right; }
+.ed-times .gen-field-error { grid-column: 1 / -1; order: 1; }
+@media (max-width: 767px) {
+    .ed-times-row { grid-template-columns: minmax(0, 1fr) 78px 78px; gap: 0 6px; }
+    .ed-times-row > span { font-size: var(--fs-2); }
+    .ed-times .gen-input-box { padding: 0 7px; gap: 3px; }
+}
 .ed-tip-link { color: var(--color-accent); font-weight: 600; white-space: nowrap; cursor: pointer; }
 /* "Repeat" switch of a linked remote: wraps under the label in a narrow tile. */
 .ed-rep-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 10px; padding: 10px 12px; border-radius: var(--r-3); background: var(--surface-2); }

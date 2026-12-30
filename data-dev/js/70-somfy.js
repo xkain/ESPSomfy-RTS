@@ -5041,6 +5041,8 @@ class Somfy {
             if (W) {
                 g('lblShadeUpTime').textContent = shadeSetup.timeOf(W.upN).replace(/\s*\(s\)$/, '');
                 g('lblShadeDownTime').textContent = shadeSetup.timeOf(W.downN).replace(/\s*\(s\)$/, '');
+                g('shdTimesUp').textContent = shadeSetup.cap(W.upN);
+                g('shdTimesDown').textContent = shadeSetup.cap(W.downN);
             }
             g('lblShadeTiltUp').textContent = tr('SETUP_TILT_OPEN');
             g('lblShadeTiltDown').textContent = tr('SETUP_TILT_CLOSE');
@@ -5102,10 +5104,13 @@ class Somfy {
         ['fldShadeSlackUp', 'slackUp'], ['fldShadeSlackDown', 'slackDown'], ['fldShadeMidUp', 'upMidTime'], ['fldShadeMidDown', 'downMidTime'],
         ['fldShadeTiltDead', 'tiltDeadTime']];
     fillShadeTimes(shade) {
-        Somfy.SHADE_TIMES.forEach(([id, k]) => { get(id).value = typeof shade[k] === 'number' && shade[k] > 0 ? shade[k] / 1000 : ''; });
+        Somfy.SHADE_TIMES.forEach(([id, k]) => { get(id).value = this.shadeTimeOf(shade, k); });
         this.fillTiltSteps(shade);
         this.showShadeExtraTimes();
+        get('btnShadeTimes').querySelector('span').textContent = tr(shadeSetup.timesKnown(shade) ? 'SETUP_REMEASURE' : 'SETUP_MEASURE_TIMES');
     }
+    // What a time field shows for a device, in seconds. The factory travel times of a device never timed stay blank.
+    shadeTimeOf(d, k) { return !(d[k] > 0) || ['upTime', 'downTime'].includes(k) && !shadeSetup.timesKnown(d) ? '' : d[k] / 1000; }
     // Slat tilt by time or by motor steps. The duration of a step is the step size of the Behaviour
     // tile, which hides there meanwhile (see data-tiltsteps).
     static TILT_STEPS = [['fldTiltStepsClose', 'n'], ['fldTiltStepsOpen', 'm'], ['fldTiltStepsIdle', 'x']];
@@ -5165,14 +5170,14 @@ class Somfy {
         const d = this._shdData || {}, type = parseInt(get('selShadeType').value, 10);
         const lift = get('shdTravelTimes').style.display !== 'none', saved = lift && d.shadeType === type;
         get('shdSlackTimes').style.display = lift && SETUP_SLACK_TYPES.includes(type) || saved && (d.slackUp || d.slackDown) ? 'grid' : 'none';
-        get('shdMidTimes').style.display = saved && (d.upMidTime || d.downMidTime) ? 'grid' : 'none';
+        get('shdMidTimes').style.display = lift && SETUP_CURVE_TYPES.includes(type) || saved && (d.upMidTime || d.downMidTime) ? 'grid' : 'none';
     }
     // Visible fields whose value differs from the loaded one.
     changedShadeTimes() {
         if (!this._shdData) return [];
         return Somfy.SHADE_TIMES.filter(([id, k]) => {
-            const el = get(id), was = typeof this._shdData[k] === 'number' && this._shdData[k] > 0 ? this._shdData[k] / 1000 : '';
-            return el.offsetParent !== null && el.value !== String(was);
+            const el = get(id);
+            return el.offsetParent !== null && el.value !== String(this.shadeTimeOf(this._shdData, k));
         }).map(([id, k]) => ({ id, k, el: get(id) }));
     }
     relayoutOptionGrids() {

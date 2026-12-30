@@ -2876,6 +2876,10 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 #divShadeSetup :is(.wiz-main, .genmod-body) :is(.wiz-body, .setup-optq) > button[line], #divShadeSetup :is(.wiz-main, .genmod-body) :is(.wiz-body, .setup-optq) > button[line]:hover { background: var(--surface-2); color: var(--text); }
 #divShadeSetup :is(.wiz-main, .genmod-body) :is(.wiz-body, .setup-optq, .setup-actions) > button.btn-success, #divShadeSetup :is(.wiz-main, .genmod-body) :is(.wiz-body, .setup-optq, .setup-actions) > button.btn-success:hover { background: var(--ok); color: var(--surface); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-link { font-size: var(--fs-3); font-weight: 700; text-decoration: none; }
+#divShadeSetup :is(.wiz-main, .genmod-body) :is(.setup-link, .setup-chrono.run, .setup-mrow.der.on b) { color: var(--accent); }
+#divShadeSetup :is(.wiz-main, .genmod-body) .setup-intermark { color: var(--ok); }
+#divShadeSetup :is(.wiz-main, .genmod-body) .setup-adj button, #divShadeSetup :is(.wiz-main, .genmod-body) .setup-adj button:hover { border-color: var(--text-3); background: transparent; color: var(--text); }
+#divShadeSetup :is(.wiz-main, .genmod-body) .setup-err { color: var(--danger); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chips { gap: 4px; padding: 4px; border: 0; border-radius: var(--r-pill); background: var(--surface-2); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chip { padding: 7px 13px; border-radius: var(--r-pill); font-size: var(--fs-2); font-weight: 600; color: var(--text-3); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chip.sel { background: var(--on-fill); color: var(--on-fill-text); box-shadow: none; }
@@ -2893,6 +2897,22 @@ button.genmod-backup .genmod-backup-go { margin-left: auto; color: var(--text-3)
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-meas .cur { border-color: var(--on-fill); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chrono { font-size: clamp(40px, 4.4vw, 64px); text-align: left; }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-chrono small { color: var(--text-3); font-size: .5em; }
+/* Travel time window: the tabs add a row to the .genmod-main grid. */
+#divShadeSetup .genmod-main:has(> .setup-tabs) { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+#divShadeSetup .setup-tabs { grid-row: 2; position: static; margin: 0; padding: 0 22px; border-bottom: 1px solid var(--border); background: none; }
+#divShadeSetup .setup-tabs ~ .genmod-body { grid-row: 3; }
+#divShadeSetup .setup-tabs ~ .genmod-foot { grid-row: 4; }
+#divShadeSetup .setup-tabs .gen-tabs-names { max-height: none; }
+#divShadeSetup .setup-tabs .gen-tabs-names::after { display: none; }
+#divShadeSetup .setup-tabs .gen-tab { min-height: 44px; padding: 12px 0 9px; border-bottom: 3px solid transparent; }
+#divShadeSetup .setup-tabs .gen-tab.selected { border-color: var(--accent); }
+#divShadeSetup .setup-tabs .gen-tab:disabled { opacity: .45; }
+#divShadeSetup .genmod-body .gen-field-pair { max-width: 560px; }
+@media (max-width: 767px) {
+    #divShadeSetup .setup-tabs { padding: 0 16px; }
+    #divShadeSetup .setup-tabs .gen-tabs-names { justify-content: space-between; gap: 12px; }
+    #divShadeSetup .setup-tabs .gen-tab { font-size: var(--fs-3); }
+}
 #divShadeSetup #setupStepUndo[hidden] { display: none; }
 #divShadeSetup :is(.wiz-main, .genmod-body) .setup-meas-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #divShadeSetup :is(.wiz-main, .genmod-body) .wiz-body > button.btn:is(.setup-step-btn, .setup-step-done) { align-self: stretch; width: 100%; max-width: 420px; touch-action: manipulation; }

@@ -12,11 +12,14 @@ const SETUP_BIT = { pair: 1, dir: 2, cal: 4, tilt: 8, order: 16, opts: 32 };
 const SETUP_INIT = { pair: 'pret', unpair: 'pret', remote: 'listen', dir: 'test', cal: 'intro', tilt: 'tup', order: 'open', opts: 'q' };
 const TILT_STEPS_MAX = 127;
 const SETUP_MIN_MS = 500, SETUP_MAX_MS = 180000, SETUP_LISTEN_MS = 30000;
+const SETUP_FACTORY_MS = 10000; // SomfyShade::upTime and downTime before any measurement
 // Types whose curtain or lift tapes wind onto a tube (roller shade, blind, awning, roller shutter):
 // the only ones offering the mid-travel point.
 const SETUP_CURVE_TYPES = [0, 1, 3, 4];
 // Slat compaction at the bottom end of travel: roller shutters only.
 const SETUP_SLACK_TYPES = [4];
+// Tabs of the travel time window: saved fields, then the sub-steps that measure them.
+const SETUP_CAL_TABS = { travel: ['upTime', 'downTime', 'up', 'down'], slack: ['slackUp', 'slackDown', 'dzup', 'dzdown'], mid: ['upMidTime', 'downMidTime', 'mup', 'mdown'] };
 // Reaction time subtracted from the "It stopped" click when learning My.
 const SETUP_REACT_MS = 300;
 
@@ -103,7 +106,8 @@ class ShadeSetup {
         return s;
     }
     // The English and Turkish labels open on the lowercase movement word ("rise time").
-    timeOf(what) { const s = this.t('SETUP_TIME_OF', { what }); return s.charAt(0).toLocaleUpperCase() + s.slice(1); }
+    timeOf(what) { return this.cap(this.t('SETUP_TIME_OF', { what })); }
+    cap(s) { return s.charAt(0).toLocaleUpperCase() + s.slice(1); }
     fmt(ms) { return (ms / 1000).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s'; }
     // Movement wording: a shutter rises, a curtain opens, an awning retracts.
     words(shadeType) {
@@ -980,14 +984,17 @@ class ShadeSetup {
         } else title.classList.remove('pair-mode-title');
         this.$('.genmod-side-desc').innerHTML = side ? tr(side[1]) : tr({ dir: 'SETUP_TW_DESC_DIR', cal: 'SETUP_TW_DESC_CAL', tilt: this.byStep(s.shade) || s.tasks[s.cur].sub[0] === 's' ? 'DEVICE_TILT_STEPS_DESC' : 'SETUP_TW_DESC_TILT', order: 'SETUP_TW_DESC_ORDER', opts: 'SETUP_TW_DESC_OPTS' }[id]);
         const stateVal = remote ? `${n}/${max}` : ['pair', 'unpair'].includes(id) ? tr(s.shade.paired ? 'SETUP_PILL_PAIRED' : 'DEVICE_NOT_PAIRED')
-            : id === 'my' ? (s.shade.myPos >= 0 ? `${s.shade.myPos} %` : tr('CARD_MY_NONE')) : T.state === 'done' ? this.valueFor(s.shade, id) : tr('SETUP_S_TODO');
+            : id === 'my' ? (s.shade.myPos >= 0 ? `${s.shade.myPos} %` : tr('CARD_MY_NONE')) : id === 'cal' ? this.calState() : T.state === 'done' ? this.valueFor(s.shade, id) : tr('SETUP_S_TODO');
         this.$('#taskWinState').innerHTML = genModalState(escHtml(s.shade.name), escHtml(stateVal));
         const v = remote ? this.twRemote() : ['pair', 'unpair'].includes(id) ? this.twPair(T, id === 'unpair') : this.twTask(T, id);
         const back = (s.hist[s.cur] || []).length ? `<button type="button" class="gen-btn" onclick="shadeSetup.prev()">${tr('BT_GO_BACK')}</button>` : '';
         this.$('.genmod-head-title').textContent = v.head;
         this.$('#taskWinHint').textContent = v.hint || '';
         this.$('.genmod-body').innerHTML = v.body;
+        this.$('.setup-tabs')?.remove();
+        if (v.tabs) this.$('.genmod-body').insertAdjacentHTML('beforebegin', v.tabs);
         this.$('#taskWinFoot').innerHTML = back + `<button type="button" class="gen-btn" data-genmod-close>${tr('BT_CLOSE')}</button>` + (v.primary || '');
+        if (id === 'cal') this.calFoot();
         this.bindProg();
     }
     // The other tasks keep the wizard content (restyled by :is(.wiz-main, .genmod-body)).
@@ -999,6 +1006,7 @@ class ShadeSetup {
             return { head: this.title(T), hint: ok ? '' : tr('SETUP_W_HINT_OPTS'), body: `<div class="wiz-body">${this.bodyOpts(true)}</div>`,
                 primary: `<button type="button" class="gen-btn gen-btn-primary"${ok ? '' : ' disabled'} onclick="shadeSetup.optsDone()">${tr('SETUP_VALIDATE')}</button>` };
         }
+        if (id === 'cal') return this.twCal(T);
         return { head: this.title(T), body: `<div class="wiz-body">${this.taskBody(T)}</div>` };
     }
     twStep(state, n, title, text) {
@@ -1232,7 +1240,7 @@ class ShadeSetup {
             ${dz ? '' : `<button type="button" class="setup-link setup-start" onclick="shadeSetup.runToManual()">${tr('SETUP_CAL_KNOWN_RUN')}</button>`}`;
         }
         if (k) {
-            const next = { up: this.t('SETUP_MEASURE_NEXT', { what: W.downN }), down: tr('BT_NEXT'), dzup: this.t('SETUP_DZ_NEXT', { what: W.downN }), dzdown: tr('SETUP_VALIDATE_TIMES') }[sub];
+            const next = { up: this.t('SETUP_MEASURE_NEXT', { what: W.downN }), down: tr('BT_NEXT'), dzup: this.t('SETUP_DZ_NEXT', { what: W.downN }), dzdown: tr(this.w ? 'SETUP_VALIDATE_TIMES' : 'BT_NEXT') }[sub];
             return `${cells}
             <div class="setup-marks">
               <p class="setup-p sub">${tr('CAL_ADJUST_INTRO')}</p>
@@ -1281,6 +1289,7 @@ class ShadeSetup {
     redo() { delete this.s.marks[this.s.tasks[this.s.cur].sub]; this.s.err = ''; this.render(); }
     next() {
         const sub = this.s.tasks[this.s.cur].sub;
+        if (!this.w && ['down', 'dzdown', 'mdown'].includes(sub)) return this.calTab();
         if (sub === 'dzdown') return this.afterDz();
         if (sub === 'mdown') return this.finishCal();
         if (sub === 'down' && !this.slackOk()) return this.afterDz();
@@ -1291,7 +1300,9 @@ class ShadeSetup {
     noDz() {
         const sub = this.s.tasks[this.s.cur].sub;
         delete this.s.marks[sub];
+        if (!this.w) this.s.draft[sub === 'dzup' ? 'slackUp' : 'slackDown'] = '';
         if (sub === 'dzup') this.go('dzdown');
+        else if (!this.w) this.calTab();
         else this.afterDz();
     }
     // ---------- Fine tuning: mid-travel point (variable speed) ----------
@@ -1333,7 +1344,7 @@ class ShadeSetup {
             <button type="button" class="setup-link setup-start" onclick="shadeSetup.cancel()">${tr('SETUP_CANCEL_MEASURE')}</button>`;
         if (k) return `${cells}
             <div class="setup-marks"><p class="setup-p sub">${tr('CAL_ADJUST_INTRO')}</p>${this.rowAdj(tr('SETUP_MID_TIME'), 'final', k.final)}</div>
-            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button class="btn" type="button" onclick="shadeSetup.next()">${up ? this.t('SETUP_MID_NEXT', { what: W.downN }) : tr('SETUP_VALIDATE_TIMES')}</button></div>`;
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.redo()">${tr('CAL_BTN_REDO')}</button><button class="btn" type="button" onclick="shadeSetup.next()">${up ? this.t('SETUP_MID_NEXT', { what: W.downN }) : tr(this.w ? 'SETUP_VALIDATE_TIMES' : 'BT_NEXT')}</button></div>`;
         return `${cells}
             <p class="setup-p">${instr}</p>
             ${this.chronoHtml(false)}
@@ -1359,17 +1370,111 @@ class ShadeSetup {
         const s = this.s, num = id => { const e = this.$(id); return e && e.value !== '' ? Math.round(parseFloat(String(e.value).replace(',', '.')) * 1000) : 0; };
         const u = num('#setupUpT'), d = num('#setupDownT'), su = s.dzManual ? num('#setupDzUp') : 0, sd = s.dzManual ? num('#setupDzDown') : 0;
         const err = this.$('#setupManErr');
-        if (!(u >= SETUP_MIN_MS && u <= SETUP_MAX_MS) || !(d >= SETUP_MIN_MS && d <= SETUP_MAX_MS)) { err.textContent = tr('SETUP_ERR_TIMES'); return; }
-        if (isNaN(su) || isNaN(sd) || su < 0 || sd < 0) { err.textContent = tr('ERR_DEADZONE_INVALID'); return; }
-        if (u - su < SETUP_MIN_MS || d - sd < SETUP_MIN_MS) { err.textContent = tr('ERR_DEADZONE_TOO_LONG'); return; }
         const mid = s.midManual && this.curveOk(), mu = mid ? num('#setupMidUp') : 0, md = mid ? num('#setupMidDown') : 0;
-        if (isNaN(mu) || isNaN(md) || (mu && !(mu > su && mu < u)) || (md && !(md > 0 && md < d - sd))) { err.textContent = tr('ERR_MIDCOURSE_INVALID'); return; }
-        // Derived values entered directly: rebuild equivalent marks.
-        s.marks = { up: { inter: null, final: u }, down: { inter: null, final: d } };
-        if (su) s.marks.dzup = { inter: su, final: u };
-        if (sd) s.marks.dzdown = { inter: d - sd, final: d };
-        if (mu) s.marks.mup = { inter: null, final: mu };
-        if (md) s.marks.mdown = { inter: null, final: md };
+        const ko = this.timesError(u, d, su, sd, mu, md);
+        if (ko) { err.textContent = tr(ko[1]); return; }
+        this.typedMarks(u, d, su, sd, mu, md);
+        this.finishCal();
+    }
+    // [tab holding the wrong field, message], or null.
+    timesError(u, d, su, sd, mu, md) {
+        if (!(u >= SETUP_MIN_MS && u <= SETUP_MAX_MS) || !(d >= SETUP_MIN_MS && d <= SETUP_MAX_MS)) return ['travel', 'SETUP_ERR_TIMES'];
+        if (isNaN(su) || isNaN(sd) || su < 0 || sd < 0) return ['slack', 'ERR_DEADZONE_INVALID'];
+        if (u - su < SETUP_MIN_MS || d - sd < SETUP_MIN_MS) return ['slack', 'ERR_DEADZONE_TOO_LONG'];
+        if (isNaN(mu) || isNaN(md) || (mu && !(mu > su && mu < u)) || (md && !(md > 0 && md < d - sd))) return ['mid', 'ERR_MIDCOURSE_INVALID'];
+        return null;
+    }
+    // Derived values entered directly: rebuild equivalent marks.
+    typedMarks(u, d, su, sd, mu, md) {
+        const M = this.s.marks = { up: { inter: null, final: u }, down: { inter: null, final: d } };
+        if (su) M.dzup = { inter: su, final: u };
+        if (sd) M.dzdown = { inter: d - sd, final: d };
+        if (mu) M.mup = { inter: null, final: mu };
+        if (md) M.mdown = { inter: null, final: md };
+    }
+
+    // ---------- Travel time window of the device sheet: one tab per setting ----------
+    // s.draft holds the six fields as typed, in seconds. A measurement only fills it: nothing is sent before "Save".
+    timesKnown(sh) {
+        const steps = sh.setupSteps || 0;
+        return !!(steps & SETUP_BIT.cal) || (!steps && !!sh.paired) || sh.upTime !== SETUP_FACTORY_MS || sh.downTime !== SETUP_FACTORY_MS;
+    }
+    draftOf(sh) {
+        const known = this.timesKnown(sh), D = {};
+        Object.values(SETUP_CAL_TABS).forEach(k => k.slice(0, 2).forEach(f => { D[f] = known && sh[f] > 0 ? String(sh[f] / 1000) : ''; }));
+        return D;
+    }
+    draftMs() { return ['upTime', 'downTime', 'slackUp', 'slackDown', 'upMidTime', 'downMidTime'].map(f => Math.round(parseFloat(this.s.draft[f] || 0) * 1000)); }
+    calState() {
+        const sh = this.s.shade, [a, b] = SETUP_CAL_TABS[this.s.tab || 'travel'], f = ms => ms ? this.fmt(ms) : '—';
+        return !this.timesKnown(sh) ? tr('SETUP_S_TODO') : sh[a] || sh[b] ? `${f(sh[a])} / ${f(sh[b])}` : tr('SETUP_S_UNSET');
+    }
+    twCal(T) {
+        const s = this.s;
+        if (!s.draft) { s.draft = this.draftOf(s.shade); s.tab = 'travel'; }
+        const home = ['intro', 'view', 'manual', 'tabs'].includes(T.sub);
+        if (home) { T.sub = 'tabs'; s.hist[s.cur] = []; this.calTake(); }
+        const tabs = [['travel', 'SETUP_T_TRAVEL'], this.slackOk() && ['slack', 'DEVICE_ROW_SLACK'], this.curveOk() && ['mid', 'DEVICE_MIDCOURSE']].filter(Boolean);
+        return { head: this.title(T), body: `<div class="wiz-body">${home ? this.bodyTab() : this.taskBody(T)}</div>`,
+            tabs: tabs.length < 2 ? '' : `<nav class="gen-tabs setup-tabs" role="tablist"><div class="gen-tabs-names">${tabs.map(([t, k]) => `<button type="button" class="gen-tab${t === s.tab ? ' selected' : ''}" role="tab" aria-selected="${t === s.tab}"${s.timer ? ' disabled' : ''} onclick="shadeSetup.calTab('${t}')">${tr(k)}</button>`).join('')}</div></nav>`,
+            primary: home ? `<button type="button" id="btnCalSave" class="gen-btn gen-btn-primary" onclick="shadeSetup.calSave()">${tr('BT_SAVE')}</button>` : '' };
+    }
+    bodyTab() {
+        const s = this.s, D = s.draft, [a, b] = SETUP_CAL_TABS[s.tab], set = D[a] || D[b];
+        if (s.tab !== 'travel' && !(D.upTime && D.downTime)) return `<p class="setup-p">${tr('SETUP_TIMES_FIRST')}</p>`;
+        const [desc, la, lb] = { travel: ['SETUP_TAB_TRAVEL_DESC', this.timeOf(s.W.upN), this.timeOf(s.W.downN)],
+            slack: ['SETUP_TAB_SLACK_DESC', tr('DEVICE_DEADZONE_UP'), tr('DEVICE_DEADZONE_DOWN')],
+            mid: ['DEVICE_MIDCOURSE_DESC', tr('DEVICE_MIDCOURSE_UP'), tr('DEVICE_MIDCOURSE_DOWN')] }[s.tab];
+        const field = (f, label) => `<div class="gen-field"><label class="gen-field-label" for="setup_${f}">${label.replace(/\s*\(s\)$/, '')}</label>
+            <div class="gen-input-box"><input id="setup_${f}" class="gen-input" type="number" min="0" max="180" step="0.1" value="${D[f]}" oninput="shadeSetup.calType('${f}', this.value)"><span class="gen-input-unit">${tr('UNIT_SEC')}</span></div></div>`;
+        return `<p class="setup-p">${tr(desc)}</p>
+            <div class="gen-field-pair">${field(a, la)}${field(b, lb)}</div>
+            ${s.err ? `<div class="setup-err">${s.err}</div>` : ''}
+            <div class="setup-actions"><button class="btn" type="button" line onclick="shadeSetup.calMeasure()">${tr(set ? 'SETUP_REMEASURE' : 'BT_MEASURE')}</button></div>
+            ${s.tab !== 'travel' && set ? `<button type="button" class="setup-link setup-start" onclick="shadeSetup.calClear()">${tr(s.tab === 'mid' ? 'SETUP_MID_CLEAR' : 'SETUP_SLACK_CLEAR')}</button>` : ''}`;
+    }
+    // .is-dirty makes closing the window ask first (confirmDiscardChanges), a measurement not yet back in its tab included.
+    calFoot() {
+        const s = this.s, D = s.draft, was = this.draftOf(s.shade), dirty = Object.keys(D).some(f => D[f] !== was[f]) || (s.meas || []).some(k => s.marks[k]);
+        this.$('#taskWinFoot').classList.toggle('is-dirty', dirty);
+        const b = this.$('#btnCalSave');
+        if (b) b.disabled = !dirty;
+    }
+    calType(f, v) { this.s.draft[f] = v; this.calFoot(); }
+    calClear() { SETUP_CAL_TABS[this.s.tab].slice(0, 2).forEach(f => { this.s.draft[f] = ''; }); this.render(); }
+    // Back to a tab, the current one by default, with what was just measured.
+    calTab(tab) {
+        const s = this.s;
+        s.err = '';
+        s.tasks[s.cur].sub = 'tabs';
+        this.calTake();
+        s.tab = tab || s.tab;
+        this.render();
+    }
+    calTake() {
+        const s = this.s, r = ms => ms ? String(Math.round(ms / 100) / 10) : '';
+        (s.meas || []).filter(k => s.marks[k]).forEach(k => {
+            const up = this.dirOf(k) === 'up', m = s.marks[k];
+            if (k[0] === 'm') { s.draft[up ? 'upMidTime' : 'downMidTime'] = r(m.final); return; }
+            s.draft[up ? 'upTime' : 'downTime'] = r(m.final);
+            if (m.inter != null) s.draft[up ? 'slackUp' : 'slackDown'] = r(this.slackOf(k));
+        });
+        s.meas = null;
+    }
+    calMeasure() {
+        const s = this.s, subs = SETUP_CAL_TABS[s.tab].slice(2);
+        this.typedMarks(...this.draftMs());
+        if (s.tab === 'travel') s.marks = {};
+        subs.forEach(k => delete s.marks[k]);
+        s.meas = subs;
+        this.go(subs[0]);
+    }
+    calSave() {
+        const s = this.s, v = this.draftMs(), ko = this.timesError(...v);
+        if (ko) { s.tab = ko[0]; s.err = tr(ko[1]); return this.render(); }
+        this.typedMarks(...v);
+        // The window is still in the page, fading out, when the sheet reloads: it would mark it as modified.
+        this.$('#taskWinFoot').classList.remove('is-dirty');
         this.finishCal();
     }
 

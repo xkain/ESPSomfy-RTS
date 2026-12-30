@@ -182,6 +182,13 @@ void FwInfo::loopRollback(bool reachable) {
   }
 }
 
+void FwInfo::proveBeforeReboot(bool reachable) {
+  const esp_partition_t *running = esp_ota_get_running_partition();
+  esp_ota_img_states_t state;
+  if(!reachable || !running || esp_ota_get_state_partition(running, &state) != ESP_OK || state != ESP_OTA_IMG_PENDING_VERIFY) return;
+  if(esp_ota_mark_app_valid_cancel_rollback() == ESP_OK) Serial.println("New firmware proven by a requested restart");
+}
+
 void FwInfo::emit(uint8_t num) {
   JsonSockEvent *json = sockEmit.beginEmit("fwStatus");
   json->beginObject();

@@ -31,6 +31,9 @@ struct transceiver_config_t {
     uint8_t CSNPin = 5;
     bool radioInit = false;
     uint8_t radioFault = 0;           // 0 none, 1 CC1101 silent, 2 off after boots lost in init
+    // Required before any CC1101 access: the library waits on MISO with no timeout, so a chip that did
+    // not answer in apply() would hang the device until the watchdog.
+    bool ready() const { return this->enabled && this->radioInit; }
     float frequency = 433.42;         // TRANSMIT frequency, the motors'.
     float rxFrequency = 433.42;       // LISTEN frequency, the remotes': their resonators drift, the motors' do not.
     float rxBandwidth = 99.97;        // Receive bandwidth in kHz.  Value from 58.03 to 812.50.  Default is 99.97kHz.

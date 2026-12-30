@@ -88,7 +88,7 @@ connexion de la carte, choix de la version, écriture. Deux points à retenir&nb
 
 - l'installation commence par un **effacement complet** de la mémoire&nbsp;;
 - sur le **boîtier Wi-Fi & Ethernet**, maintenez le bouton poussoir sous le
-  boîtier enfoncé pendant l'opération (le détail est sur la page de
+  boîtier enfoncé jusqu'au début de l'effacement (le détail est sur la page de
   l'installateur).
 
 Si l'installateur ne fonctionne pas pour vous, l'[installateur de

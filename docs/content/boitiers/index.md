@@ -159,11 +159,26 @@ Un boîtier en v2.x.x peut passer en v3 : voir
 
 ## Bien alimenter son boîtier
 
-Utilisez de préférence un chargeur de téléphone stable, d'au moins 1 A pour l'édition Wi-Fi.
-Pour l'édition Ethernet & Wi-Fi, un chargeur stable et de bonne qualité d'au moins
-1,5 A : le WT32-ETH01 supporte mal les micro-coupures et les sous-tensions, qui peuvent
-l'endommager définitivement. Un petit onduleur l'en protège. Vous pouvez aussi brancher
-le boîtier sur un port USB (box, TV, ordinateur).
+Utilisez un chargeur de téléphone (5 V) stable et de bonne qualité :
+
+| Votre boîtier | Chargeur |
+|---|---|
+| Édition Wi-Fi | **1 A** au minimum |
+| Édition Ethernet & Wi-Fi | **1,5 A** au minimum |
+
+Si vous avez un doute sur la puissance fournie par le port USB d'une box, d'une TV ou
+d'un autre appareil, préférez un chargeur branché sur une prise de courant.
+
+Le WT32-ETH01 de l'édition Ethernet & Wi-Fi supporte mal les micro-coupures et les
+sous-tensions, qui peuvent l'endommager définitivement. Un petit onduleur l'en protège.
+
+**Quel câble ?** Un câble **USB-A vers USB-C** ordinaire, sur un chargeur à prise USB-A.
+
+!!! warning "Le boîtier ne s'allume pas avec un câble USB-C vers USB-C ?"
+
+    Il n'est pas forcément en panne. Un chargeur à prise USB-C ne fournit du courant que
+    s'il reconnaît l'appareil branché, ce qui n'est pas garanti avec ce boîtier. Essayez
+    avec un câble USB-A vers USB-C et un chargeur à prise USB-A.
 
 ## Où les trouver
 

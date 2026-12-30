@@ -6,6 +6,7 @@
 #include "Recovery.h"   // LED_PROFILE_*, LED_ADDRESSABLE_LEVEL, ledPixelWrite(), recovery
 #include "somfy/Somfy.h"      // somfyPinInUse()
 #include "StatusLed.h"
+#include "Utils.h"   // isUsableOutputPin()
 
 extern ConfigSettings settings;
 
@@ -46,6 +47,10 @@ void StatusLed::_resolve() {
   this->_colorOrder = settings.ledColorOrder;
   // Safety net beyond the check in WebNetwork::handleSetGeneral: the value may come from a
   // restored backup or clash with a radio pin changed later. Driving a radio pin breaks it silently.
+  if(this->_pin >= 0 && !isUsableOutputPin(this->_pin)) {
+    Serial.printf("Status LED disabled: GPIO%d cannot be used as an output\n", this->_pin);
+    this->_pin = -1;
+  }
   const char *owner = nullptr;
   if(somfyPinInUse(this->_pin, &owner)) {
     Serial.printf("Status LED disabled: GPIO%d already used by %s\n", this->_pin, owner ? owner : "?");
@@ -140,6 +145,8 @@ void StatusLed::_testLoop() {
     this->_testing = true;
     this->_tStep = 0;
     this->_tNext = millis();
+    // The RMT signal feeds every pin attached to it: the saved LED would flash with the tested one.
+    if(this->_tAddressable && this->_addressable && this->_pin >= 0 && this->_pin != this->_tPin) pinMode(this->_pin, INPUT);
     if(!this->_tAddressable) pinMode(this->_tPin, OUTPUT);
   }
   if(!this->_testing || (int32_t)(millis() - this->_tNext) < 0) return;

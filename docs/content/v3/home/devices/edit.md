@@ -183,7 +183,7 @@ remonte), liez-le de la même façon : il faut seulement le faire émettre penda
 | Tuile | Ce qu'elle montre ou permet |
 |---|---|
 | **Mise en service** | les étapes du type et leur état, *n/m* faites |
-| **Temps de course** | les temps de chaque sens, et ceux des lames |
+| **Temps de course** | les temps de chaque sens, le tassement, la vitesse variable, et les temps des lames |
 | **Contact** | le comportement d'un interrupteur |
 | **Comportement** | sens des commandes, sens de la position, capteur solaire, répétitions, retour lumineux, taille du pas |
 | **Position "My"** | la position favorite |
@@ -198,7 +198,8 @@ de la [mise en service](create.md#setup) : son numéro, ou une coche quand elle 
 son titre et ce qu'elle a réglé (*Sens normal*, *14,2 s / 13,1 s*, *My à 62 %*), ou *à faire*.
 
 Un clic sur une ligne ouvre cette seule étape dans sa fenêtre, sans repasser par tout l'assistant.
-Une étape déjà faite montre d'abord ce qu'elle a réglé, avec de quoi la refaire. Si la fiche a des
+Une étape déjà faite montre d'abord ce qu'elle a réglé, avec de quoi la refaire ; **Temps de
+course** ouvre sa [fenêtre à onglets](calibration.md#window). Si la fiche a des
 modifications en attente, elles sont enregistrées avant que l'étape démarre : l'étape part ainsi
 du bon type, et un enregistrement ultérieur de la fiche n'écrase pas ce qu'elle a mesuré.
 
@@ -220,25 +221,28 @@ les autres lignes : rien ne dit ce qui a été fait.
 
 ### Temps de course { #travel-time }
 
-Les temps de chaque sens (**Temps de montée**, **Temps de descente**, ou d'ouverture et de
-fermeture, de repli et de déploiement selon le type) et, pour un store à lames, **Ouverture des
-lames** et **Fermeture des lames**, en secondes, de 0,5 à 180. *Mesurés par l'assistant ; à
-corriger ici si la position affichée dérive en fin de course.*
+Un tableau : une ligne par réglage, une colonne par sens (**Montée** et **Descente**, **Ouverture**
+et **Fermeture**, ou **Repli** et **Déploiement** selon le type). Les champs se modifient
+directement, en secondes.
 
-Pour un **Volet**, **Tassement montée** et **Tassement descente** suivent, en secondes : voir
-[Le tassement des lames](calibration.md#slat-packing). Vides, ils n'ont aucun effet ; remplis tous
-les deux, ils donnent aussi le bouton [Ajours](calibration.md#slots), et en vider un le retire.
+| Ligne | Pour quels types | Valeurs |
+|---|---|---|
+| **Course** | tous ceux qui ont une course | de 0,5 à 180 s |
+| **Tassement** | Volet | le [tassement des lames](calibration.md#slat-packing). Vide, il n'a aucun effet ; rempli dans les deux sens, il donne aussi le bouton [Ajours](calibration.md#slots) |
+| **Vitesse variable** | Volet, Store enrouleur, Store banne, Store vénitien | le [passage à mi-course](calibration.md#variable-speed). Vide, la vitesse est supposée constante |
 
-Si une [vitesse variable](calibration.md#variable-speed) est enregistrée, **Mi-course montée** et
-**Mi-course descente** suivent. Un champ vidé ou mis à 0 retire le réglage, et la paire disparaît à
-la prochaine ouverture ; elle se mesure dans l'étape.
+Vider les champs **Tassement** ou **Vitesse variable** puis enregistrer retire le réglage.
+Un équipement jamais mesuré a des champs vides.
+
+Pour un store à lames, **Ouverture des lames** et **Fermeture des lames** suivent, de 0,5 à 180 s.
 
 Changer le type garde les temps de course, sauf depuis ou vers un interrupteur. Le tassement
 n'est gardé que pour un **Volet**, la mi-course que pour les types qui proposent la vitesse
 variable, et les temps des lames reviennent à 7 s : ils sont à mesurer à nouveau.
 
-`Mesurer à nouveau` rouvre l'étape **Temps de course** (ou **Orientation des lames** pour un store à
-orientation seule).
+`Mesurer à nouveau`, ou `Mesurer les temps de course` tant qu'aucun temps n'est réglé, ouvre la
+[fenêtre Temps de course](calibration.md#window), avec un onglet par réglage. Pour un store à
+orientation seule, le bouton ouvre l'étape **Orientation des lames**.
 
 Pour un store à **moteur unique (intégré)**, **Délai avant pivotement** suit, en secondes, de 0 à 5,
 0 par défaut : voir [Délai avant pivotement](calibration.md#tilt-delay).

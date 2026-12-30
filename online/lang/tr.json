@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Wi-Fi sürümü",
     "installer_box_eth_title": "Ethernet ve Wi-Fi sürümü",
     "installer_box_only_notice": "Yalnızca hazır monte olarak sattığım ESPSomfy-RTS kutuları için. Kendi kartınızı mı kurdunuz? “ESP32 kartları” sekmesinden seçin.",
-    "installer_box_eth_boot_notice": "Bu model için: “Kur” düğmesine tıklamadan önce kutunun altındaki basmalı düğmeyi basılı tutun. Silme bitip ürün yazılımının yazılması başladığında bırakın. Kurulum bittiğinde, kendiliğinden yeniden başlayarak yükleme modundan çıkar.",
+    "installer_box_eth_boot_notice": "Bu model için: “Kur” düğmesine tıklamadan önce kutunun altındaki basmalı düğmeyi basılı tutun. Silme başlar başlamaz bırakın. Kurulum bittiğinde, kendiliğinden yeniden başlayarak yükleme modundan çıkar.",
     "installer_prerelease_notice": "Bu sürüm bir ön sürümdür: günlük kullanım için değil, denenmek için yayımlanmıştır. Başka yerde zaten düzeltilmiş hatalar içerebilir. Özellikle bu sürümü sınamak istemiyorsanız son kararlı sürümü tercih edin.",
     "installer_version_label": "Kurulacak sürüm:",
     "installer_version_pick_hw": "Önce donanımınızı seçin",
