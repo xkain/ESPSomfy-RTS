@@ -408,8 +408,10 @@ class SomfyShade : public SomfyRemote {
     void emitState(uint8_t num, const char *evt = "shadeState");
     void emitCommand(somfy_commands cmd, const char *source, uint32_t sourceAddress, const char *evt = "shadeCommand");
     void emitCommand(uint8_t num, somfy_commands cmd, const char *source, uint32_t sourceAddress, const char *evt = "shadeCommand");
-    void setMyPosition(int8_t pos, int8_t tilt = -1);
+    void setMyPosition(float pos, float tilt = -1.0f);
     void clearMyPosition();
+    // Any other command before the favorite is reached: the My press on arrival no longer applies.
+    void cancelMySetting() { this->settingMyPos = false; }
     static void setFavorites(uint8_t *dst, JsonArray arr);
     bool learnMyPosition(int8_t pos, int8_t tilt = -1);
     void moveToMyPosition();
@@ -464,6 +466,8 @@ class SomfyShade : public SomfyRemote {
     void commitMyPosition();
     void clear();
     int8_t transformPosition(float fpos);
+    // Same percentage once displayed. floor() alone differs by one on a flipped position (37.6 shows 62, read back as 38).
+    bool sameShown(float a, float b) { return this->transformPosition(a) == this->transformPosition(b); }
     void setGPIOs();
     // Sets up a relay device's output pins; an unusable pin read from a file is discarded (255)
     // instead of crashing the device at boot.

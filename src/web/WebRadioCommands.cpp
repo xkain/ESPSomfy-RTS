@@ -492,8 +492,8 @@ namespace WebRadioCommands {
         // Falls back to myTiltPos, never myPos: a /setMyPosition without `tilt` would otherwise
         // store the favorite height as the favorite tilt. -1 keeps the "not set" meaning.
         // myTiltPos is already internal, only a supplied tilt goes through transformPosition().
-        tilt = tilt >= 0 ? shade->transformPosition(tilt) : static_cast<int8_t>(shade->myTiltPos);
-        if(shade->tiltType == tilt_types::none) tilt = -1;
+        float myTilt = tilt >= 0 ? shade->transformPosition(tilt) : shade->myTiltPos;
+        if(shade->tiltType == tilt_types::none) myTilt = -1.0f;
         if(pos < 0 || pos > 100) {
           webServer.sendError(request, 500, "A position between 0 and 100 is required.");
           return;
@@ -505,12 +505,12 @@ namespace WebRadioCommands {
         // learn: the motor already has its My position and the device is stopped there; it is
         // stored without transmitting (see SomfyShade::learnMyPosition).
         if(learn) {
-          if(!shade->learnMyPosition(shade->transformPosition(pos), tilt)) {
+          if(!shade->learnMyPosition(shade->transformPosition(pos), myTilt)) {
             webServer.sendError(request, 500, "The my position can only be learned on an idle shade without simulated my.");
             return;
           }
         }
-        else shade->setMyPosition(shade->transformPosition(pos), tilt);
+        else shade->setMyPosition(shade->transformPosition(pos), myTilt);
         {
           JsonAsyncResponse resp;
           resp.beginResponse(request);
