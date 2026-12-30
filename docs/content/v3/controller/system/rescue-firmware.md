@@ -43,7 +43,7 @@ pas ou plus de Wi-Fi : voir [la comparaison plus bas](#access-point).
 | **Mise à jour** (en ligne ou par fichier) | l'interface fait passer l'appareil sur le firmware de secours, envoie l'image, puis le ramène sur le nouveau firmware ; vous n'avez rien à faire |
 | **Bouton** `Redémarrer sur le firmware de secours` | page **Appareil › Système**, onglet **Mises à jour**, tuile **Installation manuelle** ; sa page s'ouvre ensuite d'elle-même |
 | **Trois coupures d'alimentation** | pour un appareil dont l'interface ne répond plus ; voir [la section suivante](#three-power-cuts) |
-| **Nouveau firmware qui plante** | s'il plante avant d'avoir fonctionné 60 secondes, l'appareil revient seul sur le firmware de secours |
+| **Nouveau firmware qui plante** | s'il plante, ou si le courant est coupé, avant 60 secondes de fonctionnement, l'appareil revient seul sur le firmware de secours |
 | **Stockage illisible** | si le système de fichiers ne se monte plus, même après un formatage, l'appareil y bascule seul |
 
 ## 2. Trois coupures d'alimentation { #three-power-cuts }

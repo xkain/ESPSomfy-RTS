@@ -116,6 +116,7 @@ void setup() {
 // counter would stay incremented (see closeDetection()).
 static void rebootNow() {
   recovery.closeDetection();
+  const bool reachable = net.connected() || net.softAPOpened;   // read before net.end()
   if(rebootDelay.wipe) {
     // No commit: it would rewrite what is being erased. fsLocked keeps file uploads out.
     fsLocked = true;
@@ -129,6 +130,7 @@ static void rebootNow() {
     scenes.commit();
     net.end();
   }
+  FwInfo::proveBeforeReboot(reachable);
   ESP.restart();
 }
 
