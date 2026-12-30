@@ -126,6 +126,7 @@
     "home_c_sledwina": "As medições num estore veneziano de 80 bits que permitiram corrigir o passo a passo sem repetição.",
     "home_c_olliemaller": "A limpeza MQTT ao reconectar limitada aos equipamentos removidos, o diagnóstico dos reinícios causados pelas pesquisas SSDP e uma correção da integração Home Assistant.",
     "home_c_schnidrig": "A correção da inclinação após um movimento: o temporizador arranca agora após o envio do comando, e as lâminas voltam a abrir por completo.",
+    "home_c_fredm67": "Quatro correções integradas: o LED de estado num pino inadequado, o rádio ausente no arranque, a posição My dos agendamentos e a página que perdia a ligação quando vários equipamentos se moviam. E relatórios de erros muito precisos.",
     "home_tag_code": "Código",
     "home_tag_trad": "Tradução",
     "home_tag_tests": "Testes",

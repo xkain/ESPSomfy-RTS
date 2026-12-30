@@ -126,6 +126,7 @@
     "home_c_sledwina": "Målingerne på en 80-bit persienne, der gjorde det muligt at rette trinvis kørsel uden gentagelser.",
     "home_c_olliemaller": "MQTT-oprydningen ved genforbindelse begrænset til fjernede enheder, diagnosen af genstarterne forårsaget af SSDP-søgninger og en rettelse til Home Assistant-integrationen.",
     "home_c_schnidrig": "Rettelsen af vipningen efter en bevægelse: timeren starter nu først, når kommandoen er sendt, så lamellerne åbner helt igen.",
+    "home_c_fredm67": "Fire indarbejdede rettelser: status-LED'en på en uegnet pin, en radio der mangler ved opstart, My-positionen i tidsplaner og siden, der mistede forbindelsen, når mange enheder bevægede sig. Plus meget præcise fejlrapporter.",
     "home_tag_code": "Kode",
     "home_tag_trad": "Oversættelse",
     "home_tag_tests": "Test",

@@ -126,6 +126,7 @@
     "home_c_sledwina": "Pomiary na 80-bitowej żaluzji fasadowej, które pozwoliły poprawić sterowanie krokowe bez powtórzeń.",
     "home_c_olliemaller": "Czyszczenie MQTT po ponownym połączeniu ograniczone do usuniętych urządzeń, diagnoza restartów wywoływanych przez wyszukiwania SSDP oraz poprawka integracji Home Assistant.",
     "home_c_schnidrig": "Poprawka pochylenia po ruchu: licznik czasu startuje teraz po wysłaniu polecenia, więc lamele znów otwierają się całkowicie.",
+    "home_c_fredm67": "Cztery włączone poprawki: dioda LED stanu na nieodpowiednim pinie, brak modułu radiowego przy starcie, pozycja My w harmonogramach oraz strona tracąca połączenie, gdy porusza się wiele urządzeń. Do tego bardzo dokładne zgłoszenia błędów.",
     "home_tag_code": "Kod",
     "home_tag_trad": "Tłumaczenie",
     "home_tag_tests": "Testy",

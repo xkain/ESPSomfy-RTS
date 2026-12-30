@@ -126,6 +126,7 @@
     "home_c_sledwina": "Měření na 80bitové venkovní žaluzii, díky nimž se podařilo opravit krokování bez opakování.",
     "home_c_olliemaller": "Úklid MQTT při opětovném připojení omezený na odebraná zařízení, diagnostika restartů způsobených vyhledáváním SSDP a oprava integrace Home Assistant.",
     "home_c_schnidrig": "Oprava naklápění po pohybu: časovač se nyní spouští až po odeslání příkazu, takže se lamely opět otevřou úplně.",
+    "home_c_fredm67": "Čtyři začleněné opravy: stavová LED na nevhodném pinu, rádio chybějící při startu, poloha My v plánech a stránka, která ztrácela spojení při pohybu více zařízení. A k tomu velmi přesná hlášení chyb.",
     "home_tag_code": "Kód",
     "home_tag_trad": "Překlad",
     "home_tag_tests": "Testy",
