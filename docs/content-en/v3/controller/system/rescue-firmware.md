@@ -1,5 +1,5 @@
 ---
-fr_source: 92c66e7cdefd
+fr_source: de46bfd8b6ea
 ---
 
 # Rescue firmware
@@ -45,7 +45,7 @@ has no Wi-Fi or has lost it: see [the comparison below](#access-point).
 | **Update** (online or by file) | the interface switches the controller to the rescue firmware, sends the image, then brings it back on the new firmware; you have nothing to do |
 | **Button** `Restart on the rescue firmware` | **Controller › System** page, **Updates** tab, **Manual installation** tile; its page then opens on its own |
 | **Three power cuts** | for a controller whose interface no longer responds; see [the next section](#three-power-cuts) |
-| **New firmware that crashes** | if it crashes before having run for 60 seconds, the controller goes back to the rescue firmware on its own |
+| **New firmware that crashes** | if it crashes, or loses power, before having run for 60 seconds, the controller goes back to the rescue firmware on its own |
 | **Unreadable storage** | if the file system no longer mounts, even after formatting, the controller switches to it on its own |
 
 ## 2. Three power cuts { #three-power-cuts }

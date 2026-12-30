@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Ingen tilgængelige enheder at tilknytte denne gruppe.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Den angivne enhed blev ikke fundet i denne gruppe.",
     "ERR_RTSDEVICE_0": "Træk ↓",
-    "ERR_LED_PIN_INVALID": "Dette GPIO-nummer findes ikke på dette board.",
+    "ERR_LED_PIN_INVALID": "Dette ben kan ikke bruges som udgang.",
     "ERR_LED_COLOR_INVALID": "Indikatorens farver skal være i formatet #rrggbb.",
     "ERR_LED_COLOR_ORDER_INVALID": "Ukendt rækkefølge af farvebytes.",
     "ERR_UNSPECIFIED": "Fil mangler, eller versionen er ikke tilgængelig til din ESP32",

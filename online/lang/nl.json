@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Wi-Fi-editie",
     "installer_box_eth_title": "Ethernet- en Wi-Fi-editie",
     "installer_box_only_notice": "Alleen voor de ESPSomfy-RTS-behuizingen die ik kant-en-klaar verkoop. Zelf een bord gebouwd? Kies het op het tabblad ‘ESP32-borden’.",
-    "installer_box_eth_boot_notice": "Voor dit model: houd de drukknop onder de behuizing ingedrukt voordat je op \"Installeren\" klikt. Laat hem los zodra het wissen klaar is en het schrijven van de firmware is begonnen. Is de installatie voltooid, dan verlaat hij de flashmodus vanzelf door opnieuw op te starten.",
+    "installer_box_eth_boot_notice": "Voor dit model: houd de drukknop onder de behuizing ingedrukt voordat je op \"Installeren\" klikt. Laat hem los zodra het wissen begint. Is de installatie voltooid, dan verlaat hij de flashmodus vanzelf door opnieuw op te starten.",
     "installer_prerelease_notice": "Dit is een pre-release: hij is gepubliceerd om uit te proberen, niet voor dagelijks gebruik. Hij kan fouten bevatten die elders al zijn opgelost. Kies liever de nieuwste stabiele versie, tenzij je juist deze wilt testen.",
     "installer_version_label": "Te installeren versie:",
     "installer_version_pick_hw": "Kies eerst je hardware",

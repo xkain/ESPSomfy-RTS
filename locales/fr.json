@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Aucun équipement disponible à associer à ce groupe.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "L'équipement spécifié est introuvable dans ce groupe.",
     "ERR_RTSDEVICE_0": "Tirez ↓",
-    "ERR_LED_PIN_INVALID": "Ce numéro de GPIO n'existe pas sur cette carte.",
+    "ERR_LED_PIN_INVALID": "Cette broche ne peut pas servir de sortie.",
     "ERR_LED_COLOR_INVALID": "Les couleurs du témoin doivent être au format #rrggbb.",
     "ERR_LED_COLOR_ORDER_INVALID": "Ordre des octets de couleur inconnu.",
     "ERR_UNSPECIFIED": "Fichier manquant ou version indisponible pour votre ESP32",

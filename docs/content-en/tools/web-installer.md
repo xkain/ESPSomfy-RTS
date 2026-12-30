@@ -1,5 +1,5 @@
 ---
-fr_source: 18c06063a62e
+fr_source: e1edd1865074
 ---
 
 # Web installer
@@ -197,7 +197,7 @@ to the `Connection` step.
 ## Boards that do not enter write mode on their own { #write-mode }
 
 Some boards do not enter write mode by themselves. **Hold the BOOT button down** before clicking
-`Install`, and release it once the erase is finished and the writing has started. At the end,
+`Install`, and release it as soon as the erase starts. At the end,
 the board leaves this mode by restarting on its own.
 
 ## Uploading a file { #upload }

@@ -61,12 +61,13 @@ ceux de la puce de votre appareil :
 | WT32-ETH01 | ESP32 | GPIO5 | LED simple | active à l'état bas |
 | ESP32-D1 mini | ESP32 | GPIO2 | LED simple | active à l'état haut |
 | XIAO ESP32-S3 | ESP32-S3 | GPIO21 | LED simple | active à l'état bas |
-| ESP32-S3 Zero | ESP32-S3 | GPIO21 | LED RGB | ordre GRB |
+| ESP32-S3 Zero | ESP32-S3 | GPIO21 | LED RGB | ordre GRB ou RGB, selon la carte |
 | ESP32-C6-Zero | ESP32-C6 | GPIO8 | LED RGB | ordre RGB |
 | XIAO ESP32-C6 | ESP32-C6 | GPIO15 | LED simple | active à l'état bas |
 
-Un préréglage pose la broche, le type de LED et son câblage : vous n'avez pas à les connaître, et
-la fenêtre ne les affiche pas.
+Un préréglage pose la broche, le type de LED et son câblage : vous n'avez pas à les connaître. Seul
+l'**Ordre des couleurs** d'une LED RGB reste affiché, car il peut varier d'un exemplaire à l'autre
+de la même carte : l'ESP32-S3 Zero existe dans les deux ordres, et son préréglage propose `GRB`.
 
 **Définir manuellement (utilisateur avancé)** affiche à la place un champ **GPIO** (avec ses
 boutons `−` et `+`), un avertissement rouge et l'interrupteur **J'ai vérifié mon câblage, broche par
@@ -87,8 +88,9 @@ CSN de la radio par défaut.
 
 ## Type et couleurs { #type-and-colors }
 
-Ce bloc n'apparaît qu'avec **Définir manuellement**, sauf pour la **Couleur d'activité**, toujours
-proposée pour une LED RGB : avec un préréglage, le type et le câblage découlent de la carte.
+Avec un préréglage, le type de LED découle de la carte : ce bloc n'apparaît que pour une LED RGB,
+avec la **Couleur d'activité** et l'**Ordre des couleurs**. Les autres réglages demandent
+**Définir manuellement**.
 
 | | LED simple | LED RGB |
 |---|---|---|
@@ -125,8 +127,8 @@ volontairement limitée pour ne pas éblouir ; au repos, le témoin reste étein
 
 **Ordre des couleurs** : `GRB` ou `RGB`. Le protocole de ces LED ne dit pas dans quel ordre le
 composant attend ses couleurs. Le standard est `GRB`, mais certaines cartes sont câblées en `RGB`.
-Si la couleur affichée ne correspond pas à celle choisie, un orange qui sort vert par exemple,
-changez d'ordre.
+Pour le vérifier, choisissez un rouge pur et cliquez sur `Tester la LED` : si elle clignote en vert,
+changez d'ordre. Le blanc et le bleu ne montrent rien, ils sont identiques dans les deux ordres.
 
 !!! note "Une LED RGB s'allume en bleu au démarrage"
 

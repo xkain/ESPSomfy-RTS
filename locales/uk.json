@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Немає пристроїв, які можна додати до цієї групи.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Указаний пристрій не знайдено в цій групі.",
     "ERR_RTSDEVICE_0": "Потягніть ↓",
-    "ERR_LED_PIN_INVALID": "Такого номера GPIO на цій платі немає.",
+    "ERR_LED_PIN_INVALID": "Цей вивід не може бути виходом.",
     "ERR_LED_COLOR_INVALID": "Кольори індикатора мають бути у форматі #rrggbb.",
     "ERR_LED_COLOR_ORDER_INVALID": "Невідомий порядок байтів кольору.",
     "ERR_UNSPECIFIED": "Файл відсутній або версія недоступна для вашого ESP32",

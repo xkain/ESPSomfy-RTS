@@ -76,6 +76,7 @@ class RadioJobQueue {
     int8_t indexOf(uint16_t seq);
     void cancelGroupStarts(uint32_t stopped);
     bool groupBusy(SomfyGroup *group);
+    bool groupHalt(SomfyGroup *group);
     uint32_t nextAddress(radio_job &job, uint8_t &member);
     void run(radio_job &job, uint8_t member);
     void emitSceneProgress(uint8_t id, uint8_t step, bool done);

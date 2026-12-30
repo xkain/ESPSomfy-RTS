@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Édition Wi-Fi",
     "installer_box_eth_title": "Édition Ethernet & Wi-Fi",
     "installer_box_only_notice": "Uniquement pour les boîtiers ESPSomfy-RTS que je vends tout montés. Vous avez assemblé votre propre carte ? Choisissez-la dans l'onglet « Cartes ESP32 ».",
-    "installer_box_eth_boot_notice": "Pour ce modèle : maintenez le bouton poussoir situé sous le boîtier enfoncé avant de cliquer sur « Installer ». Relâchez-le une fois l'effacement terminé et l'écriture du firmware commencée. Une fois l'installation terminée, il quitte le mode flash en redémarrant de lui-même.",
+    "installer_box_eth_boot_notice": "Pour ce modèle : maintenez le bouton poussoir situé sous le boîtier enfoncé avant de cliquer sur « Installer ». Relâchez-le dès que l'effacement commence. Une fois l'installation terminée, il quitte le mode flash en redémarrant de lui-même.",
     "installer_prerelease_notice": "Cette version est une pré-version : elle est publiée pour être essayée, pas pour un usage quotidien. Elle peut contenir des défauts déjà corrigés ailleurs. Préférez la dernière version stable, sauf si vous cherchez précisément à éprouver celle-ci.",
     "installer_version_label": "Version à installer :",
     "installer_version_pick_hw": "Choisissez d'abord votre matériel",

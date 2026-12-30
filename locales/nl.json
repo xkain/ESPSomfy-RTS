@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Geen apparaat beschikbaar om aan deze groep te koppelen.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Het opgegeven apparaat is niet gevonden in deze groep.",
     "ERR_RTSDEVICE_0": "Trekken ↓",
-    "ERR_LED_PIN_INVALID": "Dit GPIO-nummer bestaat niet op dit bord.",
+    "ERR_LED_PIN_INVALID": "Deze pin kan niet als uitgang dienen.",
     "ERR_LED_COLOR_INVALID": "De kleuren van de LED moeten de vorm #rrggbb hebben.",
     "ERR_LED_COLOR_ORDER_INVALID": "Onbekende bytevolgorde van de kleuren.",
     "ERR_UNSPECIFIED": "Bestand ontbreekt of versie niet beschikbaar voor je ESP32",

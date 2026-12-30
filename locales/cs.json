@@ -2385,7 +2385,7 @@
     "ERR_NO_DEVICE_AVAILABLE_GROUP": "Žádné zařízení k přiřazení do této skupiny.",
     "ERR_DEVICE_NOT_FOUND_GROUP": "Zadané zařízení v této skupině nebylo nalezeno.",
     "ERR_RTSDEVICE_0": "Zatáhněte ↓",
-    "ERR_LED_PIN_INVALID": "Toto číslo GPIO na této desce neexistuje.",
+    "ERR_LED_PIN_INVALID": "Tento pin nelze použít jako výstup.",
     "ERR_LED_COLOR_INVALID": "Barvy kontrolky musí být ve formátu #rrggbb.",
     "ERR_LED_COLOR_ORDER_INVALID": "Neznámé pořadí bajtů barvy.",
     "ERR_UNSPECIFIED": "Chybějící soubor nebo verze nedostupná pro vaše ESP32",

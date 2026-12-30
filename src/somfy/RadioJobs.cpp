@@ -331,7 +331,7 @@ bool RadioJobQueue::groupBusy(SomfyGroup *group) {
       for(uint8_t k = it.cursor; scene && k < SCENE_MAX_STEPS; k++) if(shadeBit(scene->steps[k].shadeId) & members & ~it.skipMask) busy = true;
     }
     else if(!isGroupJob(it)) busy = (isMove(it) || isTiltMove(it)) && (shadeBit(it.id) & members);
-    else if(it.id == group->getGroupId()) busy = isGroupMove(it) || it.kind == radio_job_t::GroupHalt;
+    else if(it.id == group->getGroupId()) busy = isGroupMove(it) || isMove(it) || it.kind == radio_job_t::GroupHalt;
     else if(isGroupMove(it) || isMove(it)) busy = (pendingMembers(it, somfy.getGroupById(it.id)) & members) != 0;
   }
   portEXIT_CRITICAL(&this->mux);
@@ -341,17 +341,27 @@ bool RadioJobQueue::groupBusy(SomfyGroup *group) {
   }
   return busy;
 }
+static bool allMoving(SomfyGroup *group) {
+  for(uint8_t k = 0; k < SOMFY_MAX_GROUPED_SHADES && group->linkedShades[k] != 0; k++) {
+    SomfyShade *shade = somfy.getShadeById(group->linkedShades[k]);
+    if(shade && (shade->isDryContact() || shade->isIdle())) return false;
+  }
+  return true;
+}
+bool RadioJobQueue::groupHalt(SomfyGroup *group) {
+  group->haltAt = millis();
+  radio_job j; j.kind = radio_job_t::GroupHalt; j.id = group->getGroupId();
+  return this->push(j);
+}
 bool RadioJobQueue::groupStop(uint8_t id) {
   SomfyGroup *group = somfy.getGroupById(id);
   if(!group || !group->isFree()) return this->groupCommand(id, somfy_commands::My);
-  group->haltAt = millis();
-  radio_job j; j.kind = radio_job_t::GroupHalt; j.id = id;
-  return this->push(j);
+  return this->groupHalt(group);
 }
 bool RadioJobQueue::groupMy(uint8_t id) {
   SomfyGroup *group = somfy.getGroupById(id);
-  if(!group || !group->isFree()) return this->groupCommand(id, somfy_commands::My);
-  radio_job j; j.kind = radio_job_t::GroupEach; j.id = id; j.cmd = somfy_commands::My;
+  radio_job j; j.id = id; j.cmd = somfy_commands::My;
+  j.kind = group && group->isFree() ? radio_job_t::GroupEach : radio_job_t::GroupCmd;
   return this->push(j);
 }
 bool RadioJobQueue::groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat, uint8_t stepSize) {
@@ -375,6 +385,11 @@ bool RadioJobQueue::groupCommand(uint8_t id, somfy_commands cmd, uint8_t repeat,
     }
     radio_job e; e.kind = radio_job_t::GroupEach; e.id = id; e.cmd = cmd; e.repeat = repeat; e.stepSize = stepSize;
     return this->push(e);
+  }
+  // The My frame of a paired group stops the members that move, but sends those at rest to My.
+  if(group && cmd == somfy_commands::My) {
+    if(this->groupBusy(group)) { if(!allMoving(group)) return this->groupHalt(group); }
+    else if(group->haltAt != 0 && millis() - group->haltAt < GROUP_HALT_GUARD_MS) return true;
   }
   radio_job j; j.kind = radio_job_t::GroupCmd; j.id = id; j.cmd = cmd; j.repeat = repeat; j.stepSize = stepSize;
   return this->push(j);

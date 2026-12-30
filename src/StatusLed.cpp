@@ -145,6 +145,8 @@ void StatusLed::_testLoop() {
     this->_testing = true;
     this->_tStep = 0;
     this->_tNext = millis();
+    // The RMT signal feeds every pin attached to it: the saved LED would flash with the tested one.
+    if(this->_tAddressable && this->_addressable && this->_pin >= 0 && this->_pin != this->_tPin) pinMode(this->_pin, INPUT);
     if(!this->_tAddressable) pinMode(this->_tPin, OUTPUT);
   }
   if(!this->_testing || (int32_t)(millis() - this->_tNext) < 0) return;

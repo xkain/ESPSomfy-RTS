@@ -451,7 +451,7 @@ class GroupSetup {
         this.$('.wiz-sum-text b').textContent = s.group.name;
         this.$('.wiz-sum-text span').textContent = tr('GSETUP_W_COUNT').replace('{N}', (s.group.linkedShades || []).length);
         const dev = un ? `<p class="wiz-lead"><b>${escHtml(s.tasks[0].name)}</b></p>`
-            : `<div class="gen-field"><label class="gen-field-label" for="gsetupXPick">${tr('GSETUP_L_STEP_DEVICE')}</label><div class="gen-input-box"><select id="gsetupXPick" class="gen-input" onchange="groupSetup.w.pick = parseInt(this.value, 10)">${this.avail.filter(a => this.canJoin(a)).map(a => `<option value="${a.shadeId}"${a.shadeId === w.pick ? ' selected' : ''}>${escHtml(a.name)}</option>`).join('')}</select></div></div>`;
+            : `<div class="gen-field"><label class="gen-field-label" for="gsetupXPick">${tr('GSETUP_L_STEP_DEVICE')}</label><div class="gen-input-box"><select id="gsetupXPick" class="gen-input" onchange="groupSetup.w.pick = parseInt(this.value, 10)">${this.avail.filter(a => this.canJoin(a)).map(a => `<option value="${a.shadeId}"${a.shadeId === w.pick ? ' selected' : ''}>${escHtml(a.roomId ? `${a.name} · ${somfy._cfgRoomName(a.roomId)}` : a.name)}</option>`).join('')}</select></div></div>`;
         const prog = un ? 'onclick="groupSetup.xProgOnce()"'
             : 'onmousedown="groupSetup.holdStart(event)" ontouchstart="event.preventDefault(); groupSetup.holdStart()" onmouseup="groupSetup.holdEnd(event)" ontouchend="groupSetup.holdEnd()"';
         const main = this.$('.wiz-main');

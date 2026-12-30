@@ -752,7 +752,7 @@ void transceiver_config_t::apply() {
       // off until the next save; a single reset (power cut) only costs a retry.
       pref.begin("CC1101");
       uint8_t tries = pref.getUChar("radioTries", 0);
-      if(tries < 2) pref.putUChar("radioTries", tries + 1);
+      if(tries < 3) pref.putUChar("radioTries", tries + 1);   // 3: see Recovery.cpp
       pref.end();
       this->radioInit = false;
       this->radioFault = tries >= 2 ? 2 : 0;
