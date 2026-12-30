@@ -40,6 +40,13 @@ static bool targetExists(schedule_target_t t, uint8_t id) {
   return found;
 }
 
+// My toggles a contact or a one-button gate: a repeat would undo the command.
+static bool togglesTarget(const ScheduleRule *rule) {
+  if(rule->targetType != schedule_target_t::SHADE || rule->positionMode != schedule_position_mode_t::MY) return false;
+  SomfyShade *shade = somfy.getShadeById(rule->targetId);
+  return shade && !shade->supportsMyPosition();
+}
+
 #define SCHEDULE_MQTT_NAMESPACE "mqttpub"
 static const char * const SCHEDULE_MQTT_TOPICS[] = {
   "scheduleId", "name", "enabled", "targetType", "targetId", "dayMask", "timeRef",
@@ -794,7 +801,7 @@ void ScheduleController::checkSchedules() {
       DBG_PRINTF("Schedule %u: target %u not found, skipped\n", rule->getId(), rule->targetId);
       continue;
     }
-    if(rule->retries > 0 && rule->targetType != schedule_target_t::SCENE) {
+    if(rule->retries > 0 && rule->targetType != schedule_target_t::SCENE && !togglesTarget(rule)) {
       rule->verifyAttemptsLeft = rule->retries;
       rule->verifyWindowStart = millis();
       rule->lastVerifyAt = millis();

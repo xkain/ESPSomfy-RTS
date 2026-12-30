@@ -1,5 +1,5 @@
 ---
-fr_source: f75efd5989bd
+fr_source: 47ddc143e8f5
 ---
 
 # Schedules
@@ -175,8 +175,13 @@ open.
 **Repeat commands** makes the radio sending more reliable, since the RTS protocol has no feedback
 from the motor: the resends are spread over the two minutes after the trigger fires. For a device
 targeted by percentage or tilt, each resend only happens if the position **estimated** by the
-controller does not match the target yet. For a group, or with `My position`, the resends go out
-unconditionally.
+controller does not match the target yet. For a group targeted the same way,
+the resends go out unconditionally.
+
+With `My position`, a resend would stop a motor that is still moving. Each one therefore waits for
+the full travel of the device, or of the slowest member of the group, plus 5 seconds: the longer the
+travel, the fewer the resends, and none if it is close to two minutes. The
+[travel times](../devices/calibration.md) must therefore be right.
 
 !!! note "What schedules do not do"
 

@@ -175,8 +175,13 @@ d'être ouverts.
 **Répéter commandes** fiabilise l'envoi radio, le protocole RTS n'ayant aucun retour du moteur :
 les renvois sont répartis sur les deux minutes qui suivent le déclenchement. Pour un équipement
 visé en pourcentage ou en inclinaison, chaque renvoi n'a lieu que si la position **estimée** par
-l'appareil ne correspond pas encore à la consigne. Pour un groupe, ou avec `Ma position`, les
-renvois partent sans condition.
+l'appareil ne correspond pas encore à la consigne. Pour un groupe visé de
+la même façon, les renvois partent sans condition.
+
+Avec `Ma position`, un renvoi arrêterait un moteur encore en route. Chacun attend donc la course
+complète de l'équipement, ou du membre le plus lent du groupe, plus 5 secondes : plus la course est
+longue, moins il y a de renvois, et aucun si elle approche deux minutes. Les
+[temps de course](../devices/calibration.md) doivent donc être justes.
 
 !!! note "Ce que les plannings ne font pas"
 
