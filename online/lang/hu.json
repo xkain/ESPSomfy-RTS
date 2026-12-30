@@ -126,6 +126,7 @@
     "home_c_sledwina": "Mérések egy 80 bites velencei redőnyön, amelyek lehetővé tették az ismétlés nélküli léptetés javítását.",
     "home_c_olliemaller": "Az újracsatlakozáskori MQTT-takarítás a törölt eszközökre szűkítve, az SSDP-keresések okozta újraindulások diagnózisa és egy javítás a Home Assistant-integrációhoz.",
     "home_c_schnidrig": "A mozgás utáni billentés javítása: az időzítő most a parancs elküldése után indul, így a lamellák ismét teljesen kinyílnak.",
+    "home_c_fredm67": "Négy beépített javítás: az állapotjelző LED nem megfelelő lábon, az induláskor hiányzó rádió, az ütemezések My pozíciója, valamint az oldal, amely sok eszköz mozgásakor elvesztette a kapcsolatot. Továbbá nagyon pontos hibajelentések.",
     "home_tag_code": "Kód",
     "home_tag_trad": "Fordítás",
     "home_tag_tests": "Tesztelés",

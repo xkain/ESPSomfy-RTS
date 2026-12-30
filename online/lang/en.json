@@ -126,6 +126,7 @@
     "home_c_sledwina": "The measurements on an 80-bit venetian blind that made it possible to fix stepping without repeats.",
     "home_c_olliemaller": "The MQTT cleanup on reconnect limited to removed devices, the diagnosis of the reboots caused by SSDP searches, and a fix to the Home Assistant integration.",
     "home_c_schnidrig": "The fix for tilting after a lift move: the timer now starts once the command is sent, so the slats open fully again.",
+    "home_c_fredm67": "Four fixes merged: the status LED on an unsuitable pin, a radio missing at startup, the My position in schedules, and the page dropping its connection while many devices move. Plus very precise bug reports.",
     "home_tag_code": "Code",
     "home_tag_trad": "Translation",
     "home_tag_tests": "Testing",

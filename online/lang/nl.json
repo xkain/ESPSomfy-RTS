@@ -126,6 +126,7 @@
     "home_c_sledwina": "De metingen op een 80-bits lamellenjaloezie waarmee stapsgewijs bewegen zonder herhalingen gecorrigeerd kon worden.",
     "home_c_olliemaller": "Het MQTT-opruimen bij herverbinden beperkt tot verwijderde apparaten, de diagnose van de herstarts door SSDP-zoekopdrachten en een fix voor de Home Assistant-integratie.",
     "home_c_schnidrig": "De correctie van het kantelen na een beweging: de timer start nu pas na het verzenden van het commando, zodat de lamellen weer volledig openen.",
+    "home_c_fredm67": "Vier opgenomen correcties: de status-led op een ongeschikte pin, een radio die bij het opstarten ontbreekt, de My-positie in schema's en de pagina die de verbinding verloor wanneer veel apparaten bewegen. Plus zeer nauwkeurige bugmeldingen.",
     "home_tag_code": "Code",
     "home_tag_trad": "Vertaling",
     "home_tag_tests": "Tests",
