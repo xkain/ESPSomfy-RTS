@@ -92,7 +92,10 @@ void SomfyShade::processWaitingFrame() {
         break;
       case somfy_commands::My:
         if(this->lastFrame.repeats >= SETMY_REPEATS && this->isIdle()) {
-          if(floor(this->myPos) == floor(this->currentPos)) {
+          const bool tiltOnly = this->tiltType == tilt_types::tiltonly;
+          const bool sameLift = tiltOnly || floor(this->myPos) == floor(this->currentPos);
+          const bool sameTilt = floor(this->myTiltPos) == floor(this->currentTiltPos) || (!tiltOnly && this->myTiltPos < 0.0f);
+          if(sameLift && sameTilt) {
             // We are clearing it.
             this->p_myPos(-1);
             this->p_myTiltPos(-1);
@@ -533,6 +536,7 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat, uint
   if(this->shadeId == 255) return;
   // A group command: whatever it does, a tilt waiting for this motor no longer applies.
   this->clearTiltStepPending();
+  this->cancelMySetting();
   const uint32_t curTime = millis();
   int8_t dir = 0;
   this->moveStart = this->tiltStart = curTime;

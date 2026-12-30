@@ -42,6 +42,7 @@ static const uint32_t SLOTS_REACT_MS = 300;
 // Fraction of useful travel <-> position, see SomfyShade::hasSlots().
 static float travelPos(float frac, bool slots) { return slots && frac > 0.98f ? 98.0f + (frac - 0.98f) * 50.0f : frac * 100.0f; }
 static float travelFrac(float pos, bool slots) { return slots && pos > 98.0f ? min(1.0f, 0.98f + (pos - 98.0f) / 50.0f) : pos / 100.0f; }
+static bool samePos(float a, float b) { return fabs(a - b) < .00001f; }
 
 void SomfyShade::checkMovement() {
   if(this->txHold) return;
@@ -391,7 +392,7 @@ void SomfyShade::checkMovement() {
     // Set this position before sending the command.  If you don't the processFrame function
     // will send the shade back to its original My position.
     if(this->tiltType != tilt_types::none) {
-      if(this->myTiltPos == this->currentTiltPos && this->myPos == this->currentPos) { this->p_myPos(-1); this->p_myTiltPos(-1); }
+      if(samePos(this->myTiltPos, this->currentTiltPos) && (this->tiltType == tilt_types::tiltonly || samePos(this->myPos, this->currentPos))) { this->p_myPos(-1); this->p_myTiltPos(-1); }
       else {
         this->p_myPos(this->currentPos);
         this->p_myTiltPos(this->currentTiltPos);
@@ -399,7 +400,7 @@ void SomfyShade::checkMovement() {
     }
     else {
       this->p_myTiltPos(-1);
-      if(this->myPos == this->currentPos) this->p_myPos(-1);
+      if(samePos(this->myPos, this->currentPos)) this->p_myPos(-1);
       else this->p_myPos(this->currentPos);
     }
     SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
@@ -502,8 +503,8 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
       }
     }
     else {
-      SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
       this->p_myTiltPos(this->currentTiltPos);
+      SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
     }
     this->commitMyPosition();
     this->emitState();
@@ -531,9 +532,9 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
         }
       }
       else {
-        SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
         this->p_myPos(this->currentPos);
         this->p_myTiltPos(this->currentTiltPos);
+        SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
       }
       this->commitMyPosition();
       this->emitState();
@@ -560,9 +561,9 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
       }
     }
     else {
-      SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
       this->p_myPos(currentPos);
       this->p_myTiltPos(-1);
+      SomfyRemote::sendCommand(somfy_commands::My, SETMY_REPEATS);
       this->commitMyPosition();
       this->emitState();
     }
@@ -654,6 +655,7 @@ void SomfyShade::sendCommand(somfy_commands cmd) { this->sendCommand(cmd, this->
 void SomfyShade::sendCommand(somfy_commands cmd, uint8_t repeat, uint8_t stepSize) {
   // External entry point; SomfyRemote::sendCommand is the internal one.
   if(this->bitLength == 0) this->bitLength = somfy.transceiver.config.type;
+  this->cancelMySetting();
   if(this->hasTiltSteps()) {
     // Any command replaces a tilt waiting for the motor. A My (Stop) with a tilt waiting and the
     // motor at rest then must not transmit: it would send it to its favorite position.
@@ -791,6 +793,7 @@ void SomfyGroup::moveTiltOnly(float tilt) {
   this->emitState();
 }
 void SomfyShade::sendTiltCommand(somfy_commands cmd) {
+  this->cancelMySetting();
   if(this->hasTiltSteps()) {
     // Tilt buttons on a step shade: no plain Up/Down, which an integrated motor takes as a full
     // lift move, and no My that a motor at rest takes as "go to favorite".
@@ -906,6 +909,7 @@ void SomfyShade::moveToTiltTarget(float target) {
   }
 }
 void SomfyShade::moveToTarget(float pos, float tilt) {
+  this->cancelMySetting();
   somfy_commands cmd = somfy_commands::My;
   // Dry contact: no mid position, any target maps to on/off. SomfyDispatch ignores Up and Down for
   // a drycontact, so the generic code below would only toggle when nothing should happen.

@@ -229,7 +229,7 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
         break;
       case radio_job_t::ShadeTarget: shade->moveToTarget(job.pos < 0.0f ? shade->currentPos : job.pos, job.tilt); break;
       case radio_job_t::ShadeTilt: shade->sendTiltCommand(job.cmd); break;
-      case radio_job_t::ShadeTiltTarget: shade->moveToTiltTarget(job.pos); break;
+      case radio_job_t::ShadeTiltTarget: shade->cancelMySetting(); shade->moveToTiltTarget(job.pos); break;
       case radio_job_t::ShadeTiltStep: shade->sendPendingTiltStep(); break;
       case radio_job_t::ShadeSensor: shade->sendSensorCommand(job.windy, job.sunny, rep); shade->emitState(); break;
       case radio_job_t::ShadeHalt: if(!shade->isIdle()) shade->sendCommand(somfy_commands::My, rep); break;
