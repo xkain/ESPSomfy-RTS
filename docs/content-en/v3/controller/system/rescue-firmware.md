@@ -1,5 +1,5 @@
 ---
-fr_source: f6a45ba182ac
+fr_source: de46bfd8b6ea
 ---
 
 # Rescue firmware

@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Wi-Fi kiadás",
     "installer_box_eth_title": "Ethernet és Wi-Fi kiadás",
     "installer_box_only_notice": "Csak az általam készre szerelten árult ESPSomfy-RTS dobozokhoz. Saját panelt épített? Válassza ki az „ESP32 panelek” fülön.",
-    "installer_box_eth_boot_notice": "Ennél a típusnál: tartsd lenyomva a doboz alján lévő nyomógombot, mielőtt a „Telepítés” gombra kattintasz. Engedd fel, amint a törlés befejeződött és a firmware írása elkezdődött. A telepítés végeztével magától újraindul, és ezzel kilép a felírási módból.",
+    "installer_box_eth_boot_notice": "Ennél a típusnál: tartsd lenyomva a doboz alján lévő nyomógombot, mielőtt a „Telepítés” gombra kattintasz. Engedd fel, amint a törlés elkezdődik. A telepítés végeztével magától újraindul, és ezzel kilép a felírási módból.",
     "installer_prerelease_notice": "Ez egy előzetes kiadás: kipróbálásra jelent meg, nem mindennapi használatra. Tartalmazhat máshol már javított hibákat. Inkább a legújabb stabil verziót válaszd, hacsak nem éppen ezt szeretnéd tesztelni.",
     "installer_version_label": "Telepítendő verzió:",
     "installer_version_pick_hw": "Előbb válaszd ki a hardvert",

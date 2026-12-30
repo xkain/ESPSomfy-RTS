@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Wi-Fi-udgave",
     "installer_box_eth_title": "Ethernet- og Wi-Fi-udgave",
     "installer_box_only_notice": "Kun til de ESPSomfy-RTS-bokse, jeg sælger færdigsamlede. Har du bygget dit eget kort? Vælg det under fanen »ESP32-boards«.",
-    "installer_box_eth_boot_notice": "Til denne model: hold trykknappen under boksen inde, før du klikker på »Installér«. Slip den, når sletningen er færdig, og skrivningen af firmwaren er begyndt. Når installationen er færdig, forlader den selv flash-tilstanden ved at genstarte.",
+    "installer_box_eth_boot_notice": "Til denne model: hold trykknappen under boksen inde, før du klikker på »Installér«. Slip den, så snart sletningen begynder. Når installationen er færdig, forlader den selv flash-tilstanden ved at genstarte.",
     "installer_prerelease_notice": "Denne version er en forhåndsudgivelse: den er udgivet til afprøvning, ikke til daglig brug. Den kan indeholde fejl, der allerede er rettet andre steder. Vælg hellere den seneste stabile version, medmindre du netop vil afprøve denne.",
     "installer_version_label": "Version, der skal installeres:",
     "installer_version_pick_hw": "Vælg først din hardware",

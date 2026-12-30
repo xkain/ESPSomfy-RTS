@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Wersja Wi-Fi",
     "installer_box_eth_title": "Wersja Ethernet i Wi-Fi",
     "installer_box_only_notice": "Tylko dla obudów ESPSomfy-RTS, które sprzedaję w pełni zmontowane. Zbudowałeś własną płytkę? Wybierz ją w zakładce „Płytki ESP32”.",
-    "installer_box_eth_boot_notice": "Dla tego modelu: przytrzymaj przycisk pod obudową przed kliknięciem „Zainstaluj”. Zwolnij go, gdy kasowanie się zakończy i rozpocznie się zapis firmware. Po zakończeniu instalacji obudowa sama wychodzi z trybu wgrywania, uruchamiając się ponownie.",
+    "installer_box_eth_boot_notice": "Dla tego modelu: przytrzymaj przycisk pod obudową przed kliknięciem „Zainstaluj”. Zwolnij go, gdy tylko rozpocznie się kasowanie. Po zakończeniu instalacji obudowa sama wychodzi z trybu wgrywania, uruchamiając się ponownie.",
     "installer_prerelease_notice": "To wersja przedpremierowa: opublikowana do wypróbowania, nie do codziennego użytku. Może zawierać błędy już poprawione gdzie indziej. Wybierz najnowszą wersję stabilną, chyba że celowo chcesz przetestować tę.",
     "installer_version_label": "Wersja do instalacji:",
     "installer_version_pick_hw": "Najpierw wybierz sprzęt",

@@ -145,7 +145,7 @@ choisir, le matériel étant figé : l'installateur sait déjà quelle image éc
 ![Installateur web, onglet Boîtier officiel](tools/img/installateur-web-4){ .on-glb }
 
 Choisir l'édition Ethernet & Wi-Fi fait apparaître un avertissement : ce modèle demande
-de maintenir son bouton-poussoir au début de l'écriture (voir
+de maintenir son bouton-poussoir jusqu'au début de l'effacement (voir
 [le cas particulier](#write-mode) plus bas).
 
 ### 3. Version et langue { #version-step }
@@ -215,8 +215,8 @@ démarrage, puis restaurez votre sauvegarde.
 ## Cas particulier du boîtier Wi-Fi & Ethernet { #write-mode }
 
 Ce modèle n'entre pas seul en mode écriture. **Maintenez le bouton poussoir sous le boîtier
-enfoncé** avant de cliquer sur `Installer`, relâchez-le une fois l'effacement terminé et
-l'écriture commencée. À la fin, il quitte ce mode en redémarrant de lui-même.
+enfoncé** avant de cliquer sur `Installer`, relâchez-le dès que
+l'effacement commence. À la fin, il quitte ce mode en redémarrant de lui-même.
 
 ## Téléverser un fichier { #upload }
 

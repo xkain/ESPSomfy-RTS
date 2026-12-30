@@ -199,8 +199,8 @@ Dans ces deux cas, utilisez l'[installateur web](../../../tools/web-installer.md
 !!! important "Boîtier Wi-Fi & Ethernet"
 
     Maintenez le **bouton poussoir** situé sous le boîtier enfoncé avant de cliquer sur
-    `Installer` dans l'installateur web. Relâchez-le une fois l'effacement terminé et l'écriture
-    commencée. À la fin, débranchez puis rebranchez le boîtier pour qu'il quitte le mode flash.
+    `Installer` dans l'installateur web. Relâchez-le dès que l'effacement commence.
+    À la fin, le boîtier quitte le mode flash en redémarrant de lui-même.
 
 ## 9. Si vous veniez de la v2 { #v2 }
 

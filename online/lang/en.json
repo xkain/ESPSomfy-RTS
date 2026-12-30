@@ -232,7 +232,7 @@
     "installer_box_wifi_title": "Wi-Fi edition",
     "installer_box_eth_title": "Ethernet & Wi-Fi edition",
     "installer_box_only_notice": "Only for the ESPSomfy-RTS boxes I sell fully assembled. Built your own board? Pick it in the “ESP32 boards” tab.",
-    "installer_box_eth_boot_notice": "For this model: hold down the push button under the box before clicking \"Install\". Release it once erasing is done and firmware writing has started. Once installation is complete, it exits flashing mode by restarting on its own.",
+    "installer_box_eth_boot_notice": "For this model: hold down the push button under the box before clicking \"Install\". Release it as soon as erasing starts. Once installation is complete, it exits flashing mode by restarting on its own.",
     "installer_prerelease_notice": "This is a pre-release: it is published to be tried out, not for everyday use. It may carry faults already fixed elsewhere. Prefer the latest stable version, unless you specifically mean to test this one.",
     "installer_version_label": "Version to install:",
     "installer_version_pick_hw": "Choose your hardware first",
