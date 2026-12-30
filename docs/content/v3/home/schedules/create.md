@@ -190,7 +190,7 @@ version enregistrée au moment du déclenchement.
 
 | Réglage | Contenu |
 |---|---|
-| **Répéter commandes** | `Aucune répétition`, ou de `1 fois` à `10 fois` : renvois de fiabilité après le déclenchement (voir [Sur l'appareil](index.md#controller)) |
+| **Répéter commandes** | `Aucune répétition`, ou de `1 fois` à `10 fois` : renvois de fiabilité après le déclenchement (voir [Sur l'appareil](index.md#controller)). Absent pour un **Interrupteur (1 bouton)** : chaque renvoi le basculerait de nouveau |
 | **Horaire** | `Oui` / `Non` — *Désactivé, l'horaire reste dans la programmation mais ne se déclenche plus.* |
 
 `Confirmer` reporte l'horaire dans la fenêtre de programmation (rien n'est encore envoyé à
