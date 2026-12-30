@@ -568,6 +568,30 @@ void SomfyShade::setMyPosition(int8_t pos, int8_t tilt) {
     }
   }
 }
+// Forgets the My position. A motor that stores its own only does so with a long My press while it is
+// there: setMyPosition() called with the stored values goes there, then sends that press.
+void SomfyShade::clearMyPosition() {
+  if(!this->supportsMyPosition() || !this->isIdle()) return;
+  if(this->simMy()) {
+    this->p_myPos(-1.0f);
+    this->p_myTiltPos(-1.0f);
+    this->commitMyPosition();
+    this->emitState();
+    return;
+  }
+  if(this->tiltType == tilt_types::tiltonly) {
+    if(this->myTiltPos < 0.0f) return;
+  }
+  else {
+    if(this->myPos < 0.0f && (this->tiltType == tilt_types::none || this->myTiltPos < 0.0f)) return;
+    // Only one half stored: complete it, or setMyPosition() would see a new favorite and store it.
+    if(this->tiltType != tilt_types::none) {
+      if(this->myPos < 0.0f) this->p_myPos(this->currentPos);
+      if(this->myTiltPos < 0.0f) this->p_myTiltPos(this->currentTiltPos);
+    }
+  }
+  this->setMyPosition(static_cast<int8_t>(this->myPos), static_cast<int8_t>(this->myTiltPos));
+}
 // Learns the My position of a motor that ALREADY has one, without transmitting: a long My press
 // there (setMyPosition path) would erase it. The device is physically stopped there, hence the
 // current position is reset too.
