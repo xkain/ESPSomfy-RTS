@@ -1,5 +1,5 @@
 ---
-fr_source: 6bea32c326ac
+fr_source: f34ee3ff3aab
 ---
 
 # Scenes
@@ -28,7 +28,7 @@ do not move.
 |---|---|
 | **Position** | the device goes to the set percentage, and to the set tilt if it has slats |
 | **Slots** | the device goes down, its bottom landed and the small holes between the slats open: for a shutter that handles [slots](../devices/calibration.md#slots) |
-| **My** | the real **My** command: the motor goes to the favorite position stored in the motor |
+| **My** | the **My** command: the motor goes to the favorite position stored in the motor. If the device is already moving, the controller brings it to the favorite position it knows; if it knows none, the device stops |
 | **Tilt** only | for a device whose tilt type is **Tilt only**: the slats go to the set tilt |
 
 | Point | Behavior |

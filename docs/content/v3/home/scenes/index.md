@@ -25,7 +25,7 @@ de la liste ne bougent pas.
 |---|---|
 | **Position** | l'équipement rejoint le pourcentage réglé, et l'inclinaison réglée s'il a des lames |
 | **Ajours** | l'équipement descend, le bas posé et les petits trous entre les lames ouverts : pour un volet qui gère les [ajours](../devices/calibration.md#slots) |
-| **My** | la vraie commande **My** : le moteur rejoint la position favorite mémorisée dans le moteur |
+| **My** | la commande **My** : le moteur rejoint la position favorite mémorisée dans le moteur. Si l'équipement est déjà en mouvement, l'appareil l'amène à la position favorite qu'il connaît ; s'il n'en connaît pas, l'équipement s'arrête |
 | **Inclinaison** seule | pour un équipement de type d'inclinaison **Inclinaison seule** : les lames rejoignent l'inclinaison réglée |
 
 | Point | Comportement |
