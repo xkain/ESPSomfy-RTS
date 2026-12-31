@@ -222,6 +222,12 @@ bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
   if(canLift && left >= 1.0f) this->p_target(shift(this->currentPos, left, liftTime));
   return true;
 }
+// The motor now follows someone else (remote, sensor): no My on arrival, no favorite to store, no
+// tilt left to finish.
+void SomfyShade::abortPositioning() {
+  this->settingMyPos = this->settingPos = this->settingTiltPos = false;
+  this->clearTiltStepPending();
+}
 void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
   // The reason why we are processing all frames here is so
   // any linked remotes that may happen to be on the same ESPSomfy RTS
@@ -248,9 +254,10 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
   this->startPos = this->currentPos;
   this->startTiltPos = this->currentTiltPos;
   // If the command is coming from a remote then we are aborting all these positioning operations.
+  // Not for a sensor status or the sun switch: they leave the motor running, and without the My on
+  // arrival it would go on to its end stop. They abort only where they set a target, or in the wind.
   if(!internal) {
-    this->settingMyPos = this->settingPos = this->settingTiltPos = false;
-    this->clearTiltStepPending();
+    if(frame.cmd != somfy_commands::Sensor && frame.cmd != somfy_commands::Flag && frame.cmd != somfy_commands::SunFlag) this->abortPositioning();
   }
   else if(this->isIdle()) this->settingPos = this->settingTiltPos = false;
   somfy_commands cmd = this->transformCommand(frame.cmd);
@@ -281,6 +288,9 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
           this->flags &= ~(static_cast<uint8_t>(somfy_flags_t::DemoMode));
         const bool isSunny = this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny);
         const bool isWindy = this->flags & static_cast<uint8_t>(somfy_flags_t::Windy);
+        // Wind already reported sets no new target: the My on arrival would reach a motor that refused
+        // to move, and send it to its favorite.
+        if(!internal && isWindy) this->abortPositioning();
         if (isSunny)
         {
           this->noSunStart = 0;
@@ -359,6 +369,7 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
         if (!isWindy)
         {
           const bool isSunny = this->flags & static_cast<uint8_t>(somfy_flags_t::Sunny);
+          if(!internal && (isSunny ? this->sunDone : this->noSunDone)) this->abortPositioning();
           if (isSunny && this->sunDone) {
             if(this->tiltType == tilt_types::tiltonly)
               this->p_tiltTarget(this->myTiltPos >= 0 ? this->myTiltPos : 100.0f);
