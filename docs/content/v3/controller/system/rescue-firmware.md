@@ -82,7 +82,9 @@ reconnue. Sur une carte générique, indiquez sa broche et sa polarité dans
 ## 3. Comment s'y connecter { #connect }
 
 Le firmware de secours reprend la configuration de l'appareil : même réseau Wi-Fi ou Ethernet, même
-adresse, même nom (par exemple `http://espsomfyrts.local`), même code PIN ou mot de passe.
+adresse, même nom (par exemple `http://espsomfyrts.local`), même code PIN ou mot de passe. Si
+plusieurs points d'accès ou répéteurs portent le nom de votre réseau, il rejoint celui qu'il reçoit
+le mieux.
 
 Après les **trois coupures**, il ouvre **en plus** un réseau Wi-Fi **ouvert**, nommé
 **`ESPSomfy-RESCUE`**, à l'adresse `192.168.4.1`. Un portail captif propose généralement d'ouvrir la

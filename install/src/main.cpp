@@ -147,12 +147,42 @@ static bool waitWifi(uint32_t timeout) {
   return false;
 }
 
+// Tied to one access point by joinStrongest().
+static bool wifiPinned = false;
+
+// Joins the strongest access point of the network. With several of them under one name,
+// WiFi.begin(ssid) alone takes the first one found. False if the scan sees none: nothing is started.
+static bool joinStrongest() {
+  // 120 ms per channel, as WIFI_SCAN_MS_PER_CHAN in the main firmware.
+  int16_t n = WiFi.scanNetworks(false, cfg.hidden, false, 120, 0, cfg.ssid);
+  int16_t best = -1;
+  for(int16_t i = 0; i < n; i++) {
+    if(WiFi.SSID(i) != cfg.ssid) continue;
+    // An open network with the same name is not ours when a password is set.
+    if(cfg.passphrase[0] && WiFi.encryptionType(i) == WIFI_AUTH_OPEN) continue;
+    if(best < 0 || WiFi.RSSI(i) > WiFi.RSSI(best)) best = i;
+  }
+  if(best >= 0) {
+    Serial.printf("[INSTALL] AP %s ch=%d rssi=%d (%d found)\n", WiFi.BSSIDstr(best).c_str(), (int)WiFi.channel(best), (int)WiFi.RSSI(best), n);
+    WiFi.begin(cfg.ssid, cfg.passphrase, WiFi.channel(best), WiFi.BSSID(best));
+    wifiPinned = true;
+  }
+  WiFi.scanDelete();
+  return best >= 0;
+}
+
+static void joinAny() {
+  wifiPinned = false;
+  WiFi.begin(cfg.ssid, cfg.passphrase);
+}
+
 static bool connectWifi() {
   if(cfg.ssid[0] == '\0') return false;
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(cfg.hostname);
   if(!cfg.dhcp && cfg.ip != IPAddress()) WiFi.config(cfg.ip, cfg.gateway, cfg.subnet, cfg.dns1);
-  WiFi.begin(cfg.ssid, cfg.passphrase);
+  if(joinStrongest() && waitWifi(NET_TIMEOUT_MS)) return true;
+  joinAny();
   return waitWifi(NET_TIMEOUT_MS);
 }
 
@@ -709,7 +739,16 @@ static void loopIdle() {
   touch();
 }
 
+// The access point chosen at start may go away: after 10 s without it, any other one will do.
+static void wifiLoop() {
+  static uint32_t lost = 0;
+  if(!wifiPinned || WiFi.status() == WL_CONNECTED) { lost = 0; return; }
+  if(lost == 0) lost = millis() | 1;
+  else if(millis() - lost >= 10000) { lost = 0; joinAny(); }
+}
+
 void loop() {
+  wifiLoop();
   if(apOpen) dns.processNextRequest();
   loopIdle();
   ledLoop();
