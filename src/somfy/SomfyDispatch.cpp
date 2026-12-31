@@ -222,7 +222,7 @@ bool SomfyShade::stepTargets(int8_t dir, uint8_t steps) {
   if(canLift && left >= 1.0f) this->p_target(shift(this->currentPos, left, liftTime));
   return true;
 }
-void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
+void SomfyShade::processFrame(somfy_frame_t &frame, bool internal, bool stale) {
   // The reason why we are processing all frames here is so
   // any linked remotes that may happen to be on the same ESPSomfy RTS
   // device can trigger the appropriate actions.
@@ -240,7 +240,8 @@ void SomfyShade::processFrame(somfy_frame_t &frame, bool internal) {
       }
     }
   }
-  if(!hasRemote) return;
+  // stale: the motor ignores this press, so the device stays as it is (see SomfyGroup::followRemote()).
+  if(!hasRemote || stale) return;
   const uint32_t curTime = millis();
   this->lastFrame.copy(frame);
   int8_t dir = 0;
@@ -645,9 +646,75 @@ void SomfyShade::processInternalCommand(somfy_commands cmd, uint8_t repeat, uint
   }
   this->setMovement(dir);
 }
+// Code equal to a known one, or a few presses after it.
+static bool followsCode(uint16_t code, uint16_t known) { return known != 0 && (uint16_t)(code - known) <= 100; }
+// A paired group may use the address of a physical remote its motors already know. Both then share
+// one rolling code on the motor side, so the group moves up to the code of each press it hears: that
+// sets it up, and keeps it working after the remote was used. Never down: the motors know the higher
+// of the two. A corrupted code taken as is would put the group out of the motors' reach, so a code far
+// from the group's needs a second frame, repeated or from the next press. Not for a near one: a short
+// press may leave a single readable frame.
+// Returns true for a press the motors ignore: the group has already used its code.
+bool SomfyGroup::followRemote(somfy_frame_t &frame) {
+  if(this->isFree() || frame.cmd == somfy_commands::Sensor) return false;
+  // Group just created: a code may be stored already for this address, from an earlier group.
+  if(this->lastRollingCode == 0) {
+    Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
+    pref.begin("ShadeCodes", true);
+    this->p_lastRollingCode(pref.getUShort(this->getRemotePrefId(), 0));
+    pref.end();
+  }
+  const uint16_t code = frame.rollingCode;
+  const bool sure = followsCode(code, this->lastRollingCode) || followsCode(code, this->heardCode);
+  this->heardCode = code;
+  if(this->lastRollingCode != 0) {
+    const int16_t ahead = (int16_t)(code - this->lastRollingCode);
+    // Same code: a repeat of the press just taken, or a code the group has sent itself.
+    if(ahead <= 0) return ahead < 0 || code != this->takenCode;
+  }
+  if(sure) {
+    this->setRollingCode(code);
+    this->takenCode = code;
+  }
+  return false;
+}
+// New group with the address of a remote heard since startup: its code is known, no press to wait for.
+// The stored code alone (an earlier group) would not do, the remote may have been used since.
+void SomfyGroup::takeKnownCode() {
+  if(this->isFree() || this->lastRollingCode != 0) return;
+  uint16_t code = 0;
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPED_SHADES && this->linkedShades[i] != 0; i++) {
+    SomfyShade *shade = somfy.getShadeById(this->linkedShades[i]);
+    if(!shade) continue;
+    for(uint8_t j = 0; j < SOMFY_MAX_LINKED_REMOTES; j++) {
+      SomfyLinkedRemote &remote = shade->linkedRemotes[j];
+      if(remote.getRemoteAddress() != this->getRemoteAddress() || remote.lastRollingCode == 0) continue;
+      if(code == 0 || (int16_t)(remote.lastRollingCode - code) > 0) code = remote.lastRollingCode;
+    }
+  }
+  if(code == 0) return;
+  Preferences pref;  // LOCAL instance, see the invariant at the top of ConfigSettings.h
+  pref.begin("ShadeCodes", true);
+  const uint16_t stored = pref.getUShort(this->getRemotePrefId(), 0);
+  pref.end();
+  if(stored != 0 && (int16_t)(stored - code) > 0) code = stored;
+  this->setRollingCode(code);
+}
 void SomfyShadeController::processFrame(somfy_frame_t &frame, bool internal) {
+  SomfyGroup *sender = nullptr;
+  bool stale = false;
+  for(uint8_t i = 0; i < SOMFY_MAX_GROUPS; i++) {
+    if(this->groups[i].getGroupId() == 255 || this->groups[i].getRemoteAddress() != frame.remoteAddress) continue;
+    if(internal) sender = &this->groups[i];
+    else stale = this->groups[i].followRemote(frame);
+    break;
+  }
   for(uint8_t i = 0; i < SOMFY_MAX_SHADES; i++) {
-    if(this->shades[i].getShadeId() != 255) this->shades[i].processFrame(frame, internal);
+    if(this->shades[i].getShadeId() == 255) continue;
+    // SomfyGroup::sendCommand() updates its members itself. If the group has the address of one of
+    // their linked remotes, the frame would count twice: a My would start the move, then stop it.
+    if(sender && sender->hasShadeId(this->shades[i].getShadeId())) continue;
+    this->shades[i].processFrame(frame, internal, stale);
   }
 }
 // Press on a listened remote. Only radio-received frames: internal frames are the ones this device

@@ -1,5 +1,5 @@
 ---
-fr_source: 56e4b46ad0b0
+fr_source: 1534f07b7d6e
 ---
 
 # Creating a group
@@ -14,6 +14,7 @@ group's name to the choice of its devices, then to its [type](index.md#types).
 |---|---|
 | **Free group** | three: the name, the devices, the type. `Create` finishes |
 | **Paired group** | five: the pairing of each device and the options are added. The group is **created when leaving the type step**: pairing needs its address |
+| **Same as the remote…** | four: nothing to pair. A fifth asks for a press on the remote if the controller has not heard it since it started. Offered if a remote already controls all the ticked devices: see [Using an existing remote](#existing-remote) |
 | All the ticked devices are wired | four: the type is not asked, there is nothing to pair |
 
 If the 14 groups already exist, the wizard does not open: *Maximum group limit reached. Please
@@ -24,7 +25,7 @@ delete one before creating a new one.*
 | Area | Content |
 |---|---|
 | **Identity column** | the **Create a group** title, the name typed (*New group* while it is empty) and *2 device(s)* |
-| **Steps** | **Name and room**, **Devices**, **Type**, **Pairing**, **Options**, each with its summary: the name (or *To choose*), *2 chosen*, *Paired group*, *1 of 2* paired, *Direction and range* |
+| **Steps** | **Name and room**, **Devices**, **Type**, **Pairing** (or **Remote**), **Options**, each with its summary: the name (or *To choose*), *2 chosen*, *Paired group*, *1 of 2* paired, *Direction and range* |
 | **Footer** | the hint about what is missing to continue, then the step's buttons |
 
 The layout depends on the screen: on a computer, the steps are listed in the left column; on a
@@ -82,6 +83,7 @@ Each device is shown with its icon, its name, its type and its room. A click tic
 
 | Choice | What the card says |
 |---|---|
+| **Same as the remote “Global”**, one card per suitable remote | *Nothing to pair: the motors already obey this remote. Its 15 devices join the group and start at the same time. Only if you hardly use the remote anymore: each command from the group makes it miss about one press.* See [Using an existing remote](#existing-remote) |
 | **Paired group** *(recommended)*, chosen in advance | *More efficient: a single radio command, all start at the same time. Each device has to be paired once.* |
 | **Free group** | *More flexible: no pairing, devices can be changed at any time. They start one after the other (about 1 s in all).* This time, from the first start to the last, is worked out from the number of radio devices ticked and the radio setting |
 
@@ -160,6 +162,67 @@ In expert mode, the current device only has three buttons, with no question:
     The back-and-forths look like those of a [device](../devices/index.md)'s pairing, but here
     it is the **group** that sends Prog, with its own address. The motor keeps its individual
     address and its remotes.
+
+## Using an existing remote { #existing-remote }
+
+Did you already have a remote that controls several shutters at once? Their motors know its
+address: a group that uses **that same address** controls them all, in a single frame, without any
+pairing.
+
+The **Same as the remote…** card appears at the type step when:
+
+* the remote is [linked](../devices/index.md) in ESPSomfy-RTS to **each** ticked radio device, and
+  to at least two;
+* none of its devices is wired or not paired;
+* no other group already uses its address.
+
+**All** the devices linked to the remote join the group, even those you had not ticked: their
+motors will respond to its address anyway.
+
+!!! warning "Link the remote to every device it controls"
+
+    ESPSomfy-RTS cannot know what the motors have in memory. A shutter that obeys the remote
+    without being linked to it here will move with the group, but its displayed position will not
+    follow.
+
+### The press on the remote { #remote-press }
+
+The group has to know the remote's [code](#rolling-code). If the controller has heard the remote since
+it started, it already knows it and the wizard goes straight to the options.
+
+Otherwise, it asks for a press: **Press a button on “Global”**. Hold a button
+for about one second, near the controller. The devices move, the wizard shows *Rolling code
+received: the group can control its devices.*, and `Continue` leads to the options.
+
+`Skip this step` creates the group all the same. The motors may then ignore it until the first
+press on the remote heard by the controller, at any time.
+
+### The rolling code { #rolling-code }
+
+Each Somfy RTS frame carries a **rolling code**, a counter that increases with each command. For
+each address, the motor remembers the last code received and ignores a frame whose code is not
+newer. That is why the group has to start from the remote's counter.
+
+Here, the remote and the group have the same address: to the motors, they are **a single
+transmitter**, with a single counter. But each keeps its own on its side.
+
+| What you do | Effect |
+|---|---|
+| A press on the remote, heard by the controller | the group takes its code if it is newer: it keeps working, with nothing to do |
+| A press on the remote, **out of range** of the controller | the group falls behind: its commands may be ignored, until its counter passes the remote's or the controller hears another press |
+| A command from the group | the remote falls behind: it does not listen, and cannot catch up with the group. After 10 commands from the group, about its next 10 presses have no effect, and the displayed position does not move either |
+
+A remote that is “behind” is neither damaged nor unpaired: a few more presses and it works again.
+The shutters' other remotes, and their individual commands in ESPSomfy-RTS, have their own address
+and are not affected.
+
+!!! tip "Still using the remote every day?"
+
+    Choose a **paired group** instead, which has its own address and its own counter, or a **free
+    group**, with no pairing. The remote and the group then never get in each other's way.
+
+The group's code is shown in the [Sensitive area](edit.md#sensitive-area) tile of its page, and the
+remote's in the **Code** column of the [radio log](../../controller/radio/index.md).
 
 ## Step 5: the options { #options }
 

@@ -1,5 +1,5 @@
 ---
-fr_source: 21e2846fc07b
+fr_source: e249f872e4a1
 ---
 
 # Groups
@@ -12,7 +12,7 @@ start at the same time, or **free**, with no pairing, and they start one after t
 
 | | Paired group | Free group |
 |---|---|---|
-| **Setup** | each radio device has to be paired once with the group | none: ticking the devices is enough |
+| **Setup** | each radio device has to be paired once with the group, unless the group [uses an existing remote](create.md#existing-remote) | none: ticking the devices is enough |
 | **Start** | all together, on a single radio command | one after the other, about half a second apart per radio device |
 | **Changing the members** | one Prog procedure per radio device | a checklist, at any time |
 | **Devices accepted** | any paired or wired device | the same |
@@ -28,6 +28,10 @@ exist.
 A paired group has **its own radio address**, like one more remote. Each motor of the group learns this
 address **on top of** its own and those of its remotes: that is pairing with the group, done
 device by device with the Prog button (see [Creating a group](create.md)).
+
+If a remote already controls all these devices, the group can also use **its address**, which the
+motors know: there is nothing to pair, but the two share one rolling code. See
+[Using an existing remote](create.md#existing-remote).
 
 A group command then goes out as **a single frame**, with the group's address, and every motor
 that knows it receives it at the same time.
@@ -86,7 +90,9 @@ Two kinds of devices behave differently:
 !!! note "Addresses always unique"
 
     Each device and each group must have its own ID: otherwise both respond to the same command.
-    The interface refuses an ID already in use, naming the device or group that holds it.
+    The interface refuses an ID already in use, naming the device or group that holds it. Only
+    exception: a group can [use the address of a physical remote](create.md#existing-remote), whose
+    devices become its members.
 
 ## The list { #list }
 
@@ -121,10 +127,12 @@ the `Delete` block of the group list: see [Deleting several items](../index.md#d
 | Case | What happens |
 |---|---|
 | A paired group still has members | refused: *You cannot delete this group until all devices have been removed from it.* |
-| The group is free, or empty | confirmation **Delete "Kitchen"?** — *This cannot be undone.* —, with in addition *2 schedule(s) targeting it will also be deleted.* if it is the target of schedules; the `Delete group` button deletes it and goes back to the list |
+| The group is free, empty, or uses an existing remote | confirmation **Delete "Kitchen"?** — *This cannot be undone.* —, with in addition *2 schedule(s) targeting it will also be deleted.* if it is the target of schedules; the `Delete group` button deletes it and goes back to the list |
 
 Removing the members of a paired group goes through a real radio command to each motor, so that it
-forgets the group's address (see [Removing a device](edit.md#remove)). Deleting the group does not delete
+forgets the group's address (see [Removing a device](edit.md#remove)). A group that uses a remote
+is deleted directly: the motors keep obeying that remote, which may need a few presses before it
+[works again](create.md#rolling-code). Deleting the group does not delete
 its devices.
 
 ## Related pages { #related }
