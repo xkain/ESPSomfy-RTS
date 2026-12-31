@@ -457,6 +457,9 @@ jobs:
         shell: bash
         run: |
           cp tools/pr_size.py "$RUNNER_TEMP/pr_size.py"
+          # Same UI version in both builds: the commit hash alone can move the flash by 16 bytes.
+          ESPSOMFY_BUILD_SUFFIX=$(git rev-parse --short=7 HEAD)
+          export ESPSOMFY_BUILD_SUFFIX
           git checkout --force --quiet HEAD^1
           pio run -e ${{ matrix.env }} | tee "$RUNNER_TEMP/base.log"
 

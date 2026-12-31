@@ -45,8 +45,9 @@ python3 tools/lang/check_i18n.py
 `decode_coredump.py` needs pyelftools and the ELF whose hash is in the dump's file name (CI
 artifact `elf-<env>` or release archive `symbols_<tag>_elf.zip`).
 
-`build_data_image.py` reads two variables: `ESPSOMFY_EXTRA_LANG` adds one more language to the
-filesystem image (used by the release job), `ESBUILD` points to an esbuild binary.
+`build_data_image.py` reads three variables: `ESPSOMFY_EXTRA_LANG` adds one more language to the
+filesystem image (used by the release job), `ESPSOMFY_BUILD_SUFFIX` replaces the commit hash in the
+UI version (used by the size comparison), `ESBUILD` points to an esbuild binary.
 
 ## When the build stops
 
