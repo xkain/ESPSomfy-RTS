@@ -13,6 +13,8 @@ build/
 data/
 # Web UI compiled into the firmware, regenerated on each build by tools/build_data_image.py
 src/web/WebAssets.h
+# Version of a local build, written by the same script
+src/FwBuild.h
 .cache/
 *.bin
 *.elf

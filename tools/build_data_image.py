@@ -178,6 +178,45 @@ def resolve_build_version():
         suffix = _git_short_hash() or _content_fingerprint()
     return f"{base}-dev-{suffix}"
 
+# Firmware version of a local build: "v3.0.0-a1b2c3d", plus "-dirty" with uncommitted changes, so
+# that it does not pass for a release. Release and dev builds get theirs from build.yaml, which
+# rewrites FW_VERSION: nothing to do on GitHub Actions, nor when FW_VERSION has a suffix.
+FW_BUILD_HEADER = os.path.join("src", "FwBuild.h")
+
+def resolve_firmware_version():
+    with open(os.path.join(_project_dir(), "src", "ConfigSettings.h"), "r", encoding="utf-8") as f:
+        m = re.search(r'^#define FW_VERSION "([^"]+)"', f.read(), re.MULTILINE)
+    if not m:
+        raise RuntimeError("FW_VERSION not found in src/ConfigSettings.h")
+    base = m.group(1)
+    if os.environ.get("GITHUB_ACTIONS") == "true" or not re.fullmatch(r"v\d+\.\d+\.\d+", base):
+        return base
+    dirty = _git_is_dirty()
+    tag = _git_exact_tag()
+    if tag and not dirty:
+        return tag
+    sha = _git_short_hash()
+    if not sha:
+        return f"{base}-local"
+    return f"{base}-{sha[:7]}{'-dirty' if dirty else ''}"
+
+def _write_fw_build_header():
+    version = resolve_firmware_version()
+    content = ("// GENERATED FILE by tools/build_data_image.py -- do not edit, do not commit.\n"
+               "#pragma once\n"
+               f'#define FW_BUILD_VERSION "{version}"\n')
+    header = os.path.join(_project_dir(), FW_BUILD_HEADER)
+    # Rewritten only when it changes, and included by ConfigSettings.cpp alone: a new commit
+    # recompiles one file, where a build flag would recompile everything.
+    old = None
+    if os.path.isfile(header):
+        with open(header, "r", encoding="utf-8") as f:
+            old = f.read()
+    if old != content:
+        with open(header, "w", encoding="utf-8") as f:
+            f.write(content)
+    print(f"[data-image] Firmware version: {version}")
+
 # ──────────────────────────────────────────────
 # Minifiers
 # ──────────────────────────────────────────────
@@ -699,6 +738,7 @@ def build_data_image():
     print(f"\n[data-image] Optimizing assets: {SRC_DIR_NAME} -> {DST_DIR_NAME}")
     print(f"[data-image] Cache-busting version (?v=): {build_version}")
     _set_build_cache_flag(build_version)
+    _write_fw_build_header()
 
     concat_css_chunks(src_dir, ui_dir)
     concat_js_chunks(src_dir, ui_dir)

@@ -1,5 +1,5 @@
 ---
-fr_source: 21112a26a3cb
+fr_source: 4ca5aa2a4055
 ---
 
 # Build the firmware
@@ -63,6 +63,10 @@ The first command builds the firmware: `.pio/build/esp32/firmware.bin`. The seco
 [rescue firmware](../controller/system/rescue-firmware.md): `install/.pio/build/esp32/firmware.bin`.
 The web interface is built along the way from `data-dev/` and built into the firmware: there is
 no file system image to write.
+
+A firmware you build yourself has the commit in its version, for example `v3.0.0-a1b2c3d`, followed by
+`-dirty` if some changes were not committed to git. The interface shows it as a **development**
+version.
 
 !!! tip "ESP32-C6 and ESP32-C5"
 
