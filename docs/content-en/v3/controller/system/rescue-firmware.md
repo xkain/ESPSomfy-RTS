@@ -1,5 +1,5 @@
 ---
-fr_source: de46bfd8b6ea
+fr_source: cac188313a75
 ---
 
 # Rescue firmware
@@ -83,7 +83,9 @@ signal.
 ## 3. How to connect to it { #connect }
 
 The rescue firmware takes over the controller's configuration: same Wi-Fi or Ethernet network,
-same address, same name (for example `http://espsomfyrts.local`), same PIN code or password.
+same address, same name (for example `http://espsomfyrts.local`), same PIN code or password. If
+several access points or repeaters share the name of your network, it joins the one it receives
+best.
 
 After the **three cuts**, it **also** opens an **open** Wi-Fi network, named
 **`ESPSomfy-RESCUE`**, at the address `192.168.4.1`. A captive portal usually offers to open the
