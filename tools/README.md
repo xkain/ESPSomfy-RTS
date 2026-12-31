@@ -15,6 +15,7 @@ header; this page says when each one runs and how to unblock a build it stops.
 | `check_image_header.py` | build, `post:` | checks the image magic, the declared flash size and the partition marker |
 | `upload_offset.py` | build, `post:` | makes the VS Code Upload button write to the right partition |
 | `factory_layout.py` | CI `build.yaml` | gives the factory image offsets and an otadata that boots app0 |
+| `pr_size.py` | CI `build.yaml`, `pr-size-comment.yaml` | compares the flash and RAM of a pull request with its target branch |
 | `lang/package_langs.py` | CI `build.yaml` | packages every locale as a `.json.gz` release asset |
 | `pages/mirror_ota.py` | CI `build.yaml`, `pages.yml` | publishes the update catalogue `ota/index.json` and its images |
 | `pages/mirror_releases.py` | CI `pages.yml` | copies the factory archives of the last releases for the web installer |
