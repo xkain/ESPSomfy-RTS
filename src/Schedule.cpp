@@ -841,7 +841,7 @@ void ScheduleController::executeAction(const pending_action_t &act) {
     }
     if(isMy) {
       DBG_PRINTF("Schedule %u: shade %u (%s) -> MY command\n", act.ruleId, act.targetId, shade->name);
-      radioJobs.shadeCommand(shade->getShadeId(), somfy_commands::My);
+      radioJobs.shadeGoToMy(shade->getShadeId());
     }
     else if(isTiltOnly) {
       DBG_PRINTF("Schedule %u: shade %u (%s) tilt only -> target=%d%%\n", act.ruleId, act.targetId, shade->name, act.targetTilt);

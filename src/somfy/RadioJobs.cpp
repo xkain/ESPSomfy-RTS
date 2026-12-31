@@ -21,7 +21,7 @@ static bool isStop(const radio_job &j) {
   return (j.kind == radio_job_t::ShadeCmd || j.kind == radio_job_t::GroupCmd || j.kind == radio_job_t::ShadeTilt) && j.cmd == somfy_commands::My;
 }
 static bool isMove(const radio_job &j) {
-  if(j.kind == radio_job_t::ShadeTarget || j.kind == radio_job_t::GroupTarget) return true;
+  if(j.kind == radio_job_t::ShadeTarget || j.kind == radio_job_t::ShadeMy || j.kind == radio_job_t::GroupTarget) return true;
   if(j.kind == radio_job_t::GroupEach) return j.cmd == somfy_commands::Up || j.cmd == somfy_commands::Down || j.cmd == somfy_commands::My;
   return (j.kind == radio_job_t::ShadeCmd || j.kind == radio_job_t::GroupCmd) && (j.cmd == somfy_commands::Up || j.cmd == somfy_commands::Down);
 }
@@ -213,23 +213,7 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
     const scene_step_t &st = this->sceneStep;
     SomfyShade *shade = somfy.getShadeById(st.shadeId);
     if(!shade) return;
-    if(st.mode == scene_step_mode_t::MY) {
-      // My stops a moving motor, and only cancels a tilt by steps still waiting: go to the stored
-      // position instead. Not stored, there is nowhere to go and My is sent as before.
-      const bool tiltOnly = shade->tiltType == tilt_types::tiltonly;
-      const float pos = tiltOnly ? 100.0f : shade->myPos;
-      const float tilt = shade->tiltType != tilt_types::none ? shade->myTiltPos : -1.0f;
-      const bool waiting = shade->hasPendingTiltStep();
-      if((!shade->isIdle() || waiting) && shade->supportsMyPosition() && (tiltOnly ? tilt : pos) >= 0.0f) {
-        // Already on its way: a timed move would replace the motor's own favorite, more exact.
-        // Not in the wind, whose sensor frames cancel the stop of a timed move but keep its target.
-        if(!waiting && !shade->ignoresDown() && shade->target == pos && (tilt < 0.0f || shade->tiltTarget == tilt)) { shade->cancelMySetting(); return; }
-        // Just leaving it: moveToTarget() sees no lift move to do and would let the motor run on.
-        if(shade->target != pos && shade->currentPos == pos) shade->sendCommand(somfy_commands::My, shade->repeats);
-        shade->moveToTarget(pos, tilt);
-      }
-      else shade->sendCommand(somfy_commands::My, shade->repeats);
-    }
+    if(st.mode == scene_step_mode_t::MY) shade->goToMy();
     else if(st.mode == scene_step_mode_t::TILT_ONLY) { if(st.tilt >= 0) shade->moveToTarget(shade->currentPos, st.tilt); }
     else shade->moveToTarget(st.pos, shade->tiltType != tilt_types::none && st.tilt >= 0 ? st.tilt : -1.0f);
     return;
@@ -244,6 +228,7 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
         else shade->sendCommand(job.cmd, rep, job.stepSize);
         break;
       case radio_job_t::ShadeTarget: shade->moveToTarget(job.pos < 0.0f ? shade->currentPos : job.pos, job.tilt); break;
+      case radio_job_t::ShadeMy: shade->goToMy(); break;
       case radio_job_t::ShadeTilt: shade->sendTiltCommand(job.cmd); break;
       case radio_job_t::ShadeTiltTarget: shade->cancelMySetting(); shade->moveToTiltTarget(job.pos); break;
       case radio_job_t::ShadeTiltStep: shade->sendPendingTiltStep(); break;
@@ -321,6 +306,10 @@ bool RadioJobQueue::shadeCommand(uint8_t id, somfy_commands cmd, uint8_t repeat,
 }
 bool RadioJobQueue::shadeRepeatMy(uint8_t id) {
   radio_job j; j.kind = radio_job_t::ShadeCmd; j.id = id; j.cmd = somfy_commands::My; j.again = true;
+  return this->push(j);
+}
+bool RadioJobQueue::shadeGoToMy(uint8_t id) {
+  radio_job j; j.kind = radio_job_t::ShadeMy; j.id = id;
   return this->push(j);
 }
 bool RadioJobQueue::shadeTarget(uint8_t id, float pos, float tilt) {

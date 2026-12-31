@@ -416,6 +416,8 @@ class SomfyShade : public SomfyRemote {
     static void setFavorites(uint8_t *dst, JsonArray arr);
     bool learnMyPosition(int8_t pos, int8_t tilt = -1);
     void moveToMyPosition();
+    // For a scene or a schedule: unlike a My command, does not stop a device that is moving.
+    void goToMy();
     // Reliability repeat of a My: also sent when the estimate is already on the favorite, since the
     // motor may have missed the first one. A motor resting on its favorite ignores it.
     void repeatMy();

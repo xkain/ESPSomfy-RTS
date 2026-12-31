@@ -627,6 +627,23 @@ void SomfyShade::repeatMy() {
   if(onFavorite) SomfyRemote::sendCommand(somfy_commands::My, this->repeats);
   else this->sendCommand(somfy_commands::My, this->repeats);
 }
+void SomfyShade::goToMy() {
+  // My stops a moving motor, and only cancels a tilt by steps still waiting: go to the stored
+  // position instead. Not stored, there is nowhere to go and My is sent as before.
+  const bool tiltOnly = this->tiltType == tilt_types::tiltonly;
+  const float pos = tiltOnly ? 100.0f : this->myPos;
+  const float tilt = this->tiltType != tilt_types::none ? this->myTiltPos : -1.0f;
+  const bool waiting = this->hasPendingTiltStep();
+  if((!this->isIdle() || waiting) && this->supportsMyPosition() && (tiltOnly ? tilt : pos) >= 0.0f) {
+    // Already on its way: a timed move would replace the motor's own favorite, more exact.
+    // Not in the wind, whose sensor frames cancel the stop of a timed move but keep its target.
+    if(!waiting && !this->ignoresDown() && this->target == pos && (tilt < 0.0f || this->tiltTarget == tilt)) { this->cancelMySetting(); return; }
+    // Just leaving it: moveToTarget() sees no lift move to do and would let the motor run on.
+    if(this->target != pos && this->currentPos == pos) this->sendCommand(somfy_commands::My, this->repeats);
+    this->moveToTarget(pos, tilt);
+  }
+  else this->sendCommand(somfy_commands::My, this->repeats);
+}
 void SomfyShade::moveToMyPosition() {
   if(!this->isIdle()) return;
   DBG_PRINTLN("Moving to My Position");

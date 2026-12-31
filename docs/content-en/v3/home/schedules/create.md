@@ -1,5 +1,5 @@
 ---
-fr_source: 5afccc721803
+fr_source: f0d722e3e63c
 ---
 
 # Creating a schedule
@@ -137,7 +137,7 @@ Six choices at most, only one active at a time:
 | `Slots` | position 99 %: the bottom has landed, the small holes between the slats stay open | if the target handles [slots](../devices/calibration.md#slots); for a group, as soon as one member handles them |
 | `Custom` | the **Target position**, from 0 to 100 % with the slider | except cases below |
 | `Tilt only` | the **Target tilt position** only, height unchanged | if the target handles tilt |
-| `My position` | the real **My** command: the motor goes to its favorite position, as stored at the moment of the trigger | if the target's type has a favorite position |
+| `My position` | the **My** command: the motor goes to its favorite position, as stored at the moment of the trigger. A single device already moving is brought to the favorite position the controller knows; if it knows none, it stops | if the target's type has a favorite position |
 
 ![Trigger window, Slots choice](v3/img/plannings-horaire-ajours){ .on-glb }
 

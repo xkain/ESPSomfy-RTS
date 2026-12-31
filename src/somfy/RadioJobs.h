@@ -15,7 +15,8 @@ enum class radio_job_t : uint8_t {
   GroupCmd, GroupTarget, GroupTiltOnly, GroupEach, GroupHalt, GroupSensor, SceneApply,
   // Tilt by steps that waited for the motor to come to rest (SomfyShade::checkMovement()). Carries
   // no target: it sends what the shade still has waiting, so clearing that also cancels the job.
-  ShadeTiltStep
+  ShadeTiltStep,
+  ShadeMy
 };
 
 class SomfyGroup;
@@ -43,6 +44,7 @@ class RadioJobQueue {
   public:
     bool shadeCommand(uint8_t id, somfy_commands cmd, uint8_t repeat = RADIO_REPEAT_DEFAULT, uint8_t stepSize = 0);
     bool shadeRepeatMy(uint8_t id);
+    bool shadeGoToMy(uint8_t id);
     bool shadeTarget(uint8_t id, float pos, float tilt = -1.0f);
     bool shadeTilt(uint8_t id, somfy_commands cmd);
     bool shadeTiltTarget(uint8_t id, float tilt);

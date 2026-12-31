@@ -138,7 +138,7 @@ Six choix au plus, un seul actif à la fois :
 | `Ajours` | position 99 % : le bas est posé, les petits trous entre les lames restent ouverts | si la cible gère les [ajours](../devices/calibration.md#slots) ; pour un groupe, dès qu'un membre les gère |
 | `Personnalisée` | la **Position souhaitée**, de 0 à 100 % au curseur | sauf cas ci-dessous |
 | `Inclinaison seule` | la **Position d'inclinaison cible** seule, hauteur inchangée | si la cible gère l'inclinaison |
-| `Ma position` | la vraie commande **My** : le moteur rejoint sa position favorite, telle qu'elle est mémorisée au moment du déclenchement | si le type de la cible a une position favorite |
+| `Ma position` | la commande **My** : le moteur rejoint sa position favorite, telle qu'elle est mémorisée au moment du déclenchement. Un équipement seul déjà en mouvement est amené à la position favorite que l'appareil connaît ; s'il n'en connaît pas, il s'arrête | si le type de la cible a une position favorite |
 
 ![Fenêtre de l'horaire, choix Ajours](v3/img/plannings-horaire-ajours){ .on-glb }
 
