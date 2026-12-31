@@ -216,10 +216,18 @@ void RadioJobQueue::run(radio_job &job, uint8_t member) {
     if(st.mode == scene_step_mode_t::MY) {
       // My stops a moving motor, and only cancels a tilt by steps still waiting: go to the stored
       // position instead. Not stored, there is nowhere to go and My is sent as before.
-      const bool busy = !shade->isIdle() || shade->hasPendingTiltStep();
       const bool tiltOnly = shade->tiltType == tilt_types::tiltonly;
-      if(busy && shade->supportsMyPosition() && (tiltOnly ? shade->myTiltPos : shade->myPos) >= 0.0f)
-        shade->moveToTarget(tiltOnly ? 100.0f : shade->myPos, shade->tiltType != tilt_types::none ? shade->myTiltPos : -1.0f);
+      const float pos = tiltOnly ? 100.0f : shade->myPos;
+      const float tilt = shade->tiltType != tilt_types::none ? shade->myTiltPos : -1.0f;
+      const bool waiting = shade->hasPendingTiltStep();
+      if((!shade->isIdle() || waiting) && shade->supportsMyPosition() && (tiltOnly ? tilt : pos) >= 0.0f) {
+        // Already on its way: a timed move would replace the motor's own favorite, more exact.
+        // Not in the wind, whose sensor frames cancel the stop of a timed move but keep its target.
+        if(!waiting && !shade->ignoresDown() && shade->target == pos && (tilt < 0.0f || shade->tiltTarget == tilt)) { shade->cancelMySetting(); return; }
+        // Just leaving it: moveToTarget() sees no lift move to do and would let the motor run on.
+        if(shade->target != pos && shade->currentPos == pos) shade->sendCommand(somfy_commands::My, shade->repeats);
+        shade->moveToTarget(pos, tilt);
+      }
       else shade->sendCommand(somfy_commands::My, shade->repeats);
     }
     else if(st.mode == scene_step_mode_t::TILT_ONLY) { if(st.tilt >= 0) shade->moveToTarget(shade->currentPos, st.tilt); }
