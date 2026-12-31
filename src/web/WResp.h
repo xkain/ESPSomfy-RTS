@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2023 Robert Strouse <https://github.com/rstrouse>
 // SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
 // Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
+#include <StreamString.h>
 #include <ESPAsyncWebServer.h>
 #ifndef wresp_h
 #define wresp_h
@@ -60,18 +61,26 @@ class JsonFormatter {
     void addElem(const char* name, bool bval);
     void addElem(const char *name, const char *val);
 };
-// Writes straight into an AsyncResponseStream (a growing StreamString), so no fixed shared buffer
-// can overflow.
+// Replaces AsyncResponseStream, which shifts its whole String for each byte it sends: 0.5 s of
+// core 0 for 4 KB, and back-to-back requests starve the idle task into a TASK_WDT reboot.
+class BodyStream : public AsyncAbstractResponse, public StreamString {
+  public:
+    BodyStream(const char *contentType, size_t expectedSize);
+    bool _sourceValid() const override { return this->_state < RESPONSE_END; }
+    size_t _fillBuffer(uint8_t *buf, size_t maxLen) override;
+    void sendTo(AsyncWebServerRequest *request);
+};
+// Writes straight into a BodyStream (a growing StreamString), so no fixed shared buffer can
+// overflow.
 class JsonAsyncResponse : public JsonFormatter {
   protected:
     void _safecat(const char *val, bool escape = false) override;
   public:
     AsyncWebServerRequest *request = nullptr;
-    AsyncResponseStream *stream = nullptr;
-    // expectedSize is reserved at once in the underlying StreamString (_content.reserve). Without
-    // it, beginResponseStream() reserves RESPONSE_STREAM_BUFFER_SIZE (1460) and past that EVERY
-    // _safecat() triggers an exact-fit realloc (String::concat() has no geometric growth on this
-    // core), fragmenting the heap. The largest responses (/controller, /discovery) are chunked
+    BodyStream *stream = nullptr;
+    // expectedSize is reserved at once in the underlying StreamString. Past it, EVERY _safecat()
+    // triggers an exact-fit realloc (String::concat() has no geometric growth on this core),
+    // fragmenting the heap. The largest responses (/controller, /discovery) are chunked
     // instead (WebChunkedJson.h).
     void beginResponse(AsyncWebServerRequest *request, size_t expectedSize = 4096);
     void endResponse();

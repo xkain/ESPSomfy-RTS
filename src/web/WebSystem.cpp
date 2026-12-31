@@ -955,13 +955,13 @@ namespace WebSystem {
   }
 
   void registerRoutes(AsyncWebServer &server) {
-    // SSDP.schema(Print&) needs a Print: AsyncClient is not one, AsyncResponseStream is.
+    // SSDP.schema(Print&) needs a Print: AsyncClient is not one, BodyStream is.
     server.on("/upnp.xml", AsyncHttp::ANY, [](AsyncWebServerRequest *request) {
       // Same boundary as /loginContext: version, host and serial go out without a key only for SSDP.
       if(!settings.ssdpBroadcast) { request->send(404, _encoding_text, _response_404); return; }
-      AsyncResponseStream *stream = request->beginResponseStream("text/xml");
+      BodyStream *stream = new BodyStream("text/xml", 1460);
       SSDP.schema(*stream);
-      request->send(stream);
+      stream->sendTo(request);
     });
     server.on("/controller", AsyncHttp::ANY, handleController);
     server.on("/backup", AsyncHttp::ANY, [](AsyncWebServerRequest *request) { handleBackup(request, true); });

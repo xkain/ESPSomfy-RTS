@@ -111,15 +111,29 @@ void JsonSockEvent::_safecat(const char *val, bool escape) {
     this->_cursor += strlen(val);
   }
 }
+BodyStream::BodyStream(const char *contentType, size_t expectedSize) {
+  this->_code = 200;
+  this->_contentType = contentType;
+  this->reserve(expectedSize);
+}
+size_t BodyStream::_fillBuffer(uint8_t *buf, size_t maxLen) {
+  size_t n = min(maxLen, (size_t)this->length() - this->_sentLength);
+  memcpy(buf, this->c_str() + this->_sentLength, n);
+  return n;
+}
+void BodyStream::sendTo(AsyncWebServerRequest *request) {
+  this->setContentLength(this->length());
+  request->send(this);
+}
 void JsonAsyncResponse::beginResponse(AsyncWebServerRequest *request, size_t expectedSize) {
   this->request = request;
   // See expectedSize in WResp.h: reserved in one block to avoid fragmentation by repeated small
   // realloc() of the underlying StreamString.
-  this->stream = request->beginResponseStream("application/json", expectedSize);
+  this->stream = new BodyStream("application/json", expectedSize);
   this->_nocomma = true;
 }
 void JsonAsyncResponse::endResponse() {
-  if(this->request && this->stream) this->request->send(this->stream);
+  if(this->request && this->stream) this->stream->sendTo(this->request);
 }
 void JsonAsyncResponse::_safecat(const char *val, bool escape) {
   if(!this->stream) return;
