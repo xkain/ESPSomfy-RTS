@@ -192,6 +192,11 @@ ignoré plutôt que mal interprété.
 | `sunFlag/set` | `0`, `1` | Active/désactive le suivi du capteur solaire |
 | `sunny/set`, `windy/set` | `0`, `1` | Simule l'état d'un capteur soleil/vent — voir [EQUIPEMENTS](../../home/devices/index.md) |
 
+**Effacer la position favorite** : `-1` sur l'un ou l'autre des deux sujets efface la hauteur et
+l'inclinaison. **L'équipement se rend d'abord à sa position favorite**, car le moteur ne l'oublie
+qu'une fois sur place. Une position favorite simulée s'efface sans mouvement. `-1` est ignoré si
+l'équipement est en mouvement ou n'a pas de position favorite.
+
 ### Groupes (`[racine]/groups/[groupId]/…/set`) { #set-groups }
 
 | Sujet | Valeur | Effet |

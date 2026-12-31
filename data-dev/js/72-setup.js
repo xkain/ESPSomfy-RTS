@@ -1272,10 +1272,11 @@ class ShadeSetup {
     cancel() { this.stopTimer(); this.stopMotor(); this.s.err = tr('CAL_MEASURE_CANCELLED'); this.render(); }
     // The device may be moving: stop it before opening the time inputs.
     runToManual() { this.stopTimer(); this.stopMotor(); this.go(this.s.tasks[this.s.cur].id === 'tilt' ? 'tmanual' : 'manual'); }
+    // At its end stop the motor stops by itself, and would take a My as "go to favorite".
     stop() {
-        const s = this.s, sub = s.tasks[s.cur].sub, el = Date.now() - s.t0;
+        const s = this.s, T = s.tasks[s.cur], sub = T.sub, el = Date.now() - s.t0;
         this.stopTimer();
-        this.stopMotor();
+        if (T.id === 'tilt' || el < SETUP_MIN_MS) this.stopMotor();
         if (el < SETUP_MIN_MS || el > SETUP_MAX_MS) { s.err = tr(el < SETUP_MIN_MS ? 'CAL_ERR_DURATION_TOO_SHORT' : 'CAL_ERR_DURATION_TOO_LONG'); return this.render(); }
         s.marks[sub] = { inter: sub.startsWith('dz') ? s.inter : null, final: el };
         if (s.marks[sub].inter != null) s.marks[sub].inter = this.clampMark(sub, 'inter', s.marks[sub].inter);

@@ -1,5 +1,5 @@
 ---
-fr_source: 4c0a25478a77
+fr_source: 5afccc721803
 ---
 
 # Creating a schedule
@@ -188,7 +188,7 @@ saved at the moment it fires.
 
 | Setting | Content |
 |---|---|
-| **Repeat commands** | `No repeat`, or from `1 time` to `10 times`: reliability resends after the trigger fires (see [On the controller](index.md#controller)) |
+| **Repeat commands** | `No repeat`, or from `1 time` to `10 times`: reliability resends after the trigger fires (see [On the controller](index.md#controller)). Absent for a **Switch (1 button)**: each resend would toggle it again |
 | **Trigger** | `Yes` / `No` — *When off, the trigger stays in the schedule but never fires.* |
 
 `Confirm` carries the trigger over to the schedule window (nothing is sent to the controller

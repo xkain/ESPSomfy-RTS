@@ -443,6 +443,7 @@ function confirmDiscardChanges(onLeave, onStay, options) {
 class SaveBar {
     constructor(host, { onSave, onRevert }) {
         this.diffs = [];
+        this.host = host;
         this.onSave = onSave;
         this.onRevert = onRevert;
         const el = this.el = document.createElement('div');
@@ -475,7 +476,7 @@ class SaveBar {
         el.classList.toggle('shown', n > 0);
         el.inert = n === 0;
         // Emptied, the bar keeps its last text while it slides out.
-        if (n === 0) return;
+        if (n === 0) return this.host.querySelectorAll('.gen-field-error').forEach(m => ui.clearFieldError(m));
         el.classList.toggle('many', n > 2);
         el.querySelector('.save-bar-badge').textContent = n;
         el.querySelector('.save-bar-list-btn').setAttribute('aria-label', tr('SAVEBAR_SHOW_LIST'));

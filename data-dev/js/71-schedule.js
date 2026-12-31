@@ -651,7 +651,7 @@ class _SomfySchedule {
         </div>
         </div>
         <div class="sw-sec"><span>${tr('OPTION')}</span></div>
-        <div class="gen-field sw-not-scene"><label class="gen-field-label" for="selScheduleRetries">${tr('REPEAT_COMMANDS')}</label>
+        <div id="divScheduleRetries" class="gen-field sw-not-scene"><label class="gen-field-label" for="selScheduleRetries">${tr('REPEAT_COMMANDS')}</label>
         <div class="gen-input-box dirty-target"><select id="selScheduleRetries" class="gen-input">
         ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${tr(n === 0 ? 'OPT_NO_REPEAT' : 'OPT_' + n + 'TIME')}</option>`).join('')}
         </select></div></div>
@@ -892,6 +892,9 @@ class _SomfySchedule {
         if (dryContact1) {
             relabel(myBtn, 'VR_TOGGLE', '#svg-toggle');
             supportsMy = true;
+            // A repeat would toggle it back.
+            div.querySelector('#divScheduleRetries').style.display = 'none';
+            div.querySelector('#selScheduleRetries').value = 0;
         }
         else if (dryContact2) {
             relabel(div.querySelector(posChoiceButtons.open), 'IS_OFF');

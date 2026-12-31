@@ -126,6 +126,7 @@
     "home_c_sledwina": "Tekrarsız adım adım hareketin düzeltilmesini sağlayan, 80 bitlik bir jaluzi üzerindeki ölçümler.",
     "home_c_olliemaller": "Yeniden bağlanmada yalnızca silinen cihazlarla sınırlanan MQTT temizliği, SSDP aramalarının yol açtığı yeniden başlatmaların teşhisi ve Home Assistant entegrasyonu için bir düzeltme.",
     "home_c_schnidrig": "Hareket sonrası eğim düzeltmesi: zamanlayıcı artık komut gönderildikten sonra başlıyor, böylece lameller yeniden tamamen açılıyor.",
+    "home_c_fredm67": "Birleştirilen dört düzeltme: uygun olmayan pindeki durum LED'i, açılışta bulunamayan radyo, zamanlamalardaki My konumu ve birçok cihaz hareket ederken bağlantısı kopan sayfa. Ayrıca çok ayrıntılı hata raporları.",
     "home_tag_code": "Kod",
     "home_tag_trad": "Çeviri",
     "home_tag_tests": "Testler",

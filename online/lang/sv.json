@@ -126,6 +126,7 @@
     "home_c_sledwina": "Mätningarna på en 80-bitars persienn som gjorde det möjligt att rätta stegningen utan upprepningar.",
     "home_c_olliemaller": "MQTT-städningen vid återanslutning begränsad till borttagna enheter, diagnosen av omstarterna orsakade av SSDP-sökningar och en rättning av Home Assistant-integrationen.",
     "home_c_schnidrig": "Rättelsen av lutningen efter en rörelse: timern startar nu först när kommandot har skickats, så lamellerna öppnas helt igen.",
+    "home_c_fredm67": "Fyra införda rättningar: statuslampan på ett olämpligt stift, en radio som saknas vid start, My-positionen i scheman och sidan som tappade anslutningen när många enheter rörde sig. Dessutom mycket noggranna felrapporter.",
     "home_tag_code": "Kod",
     "home_tag_trad": "Översättning",
     "home_tag_tests": "Tester",

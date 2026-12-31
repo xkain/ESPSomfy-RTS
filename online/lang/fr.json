@@ -126,6 +126,7 @@
     "home_c_sledwina": "Les mesures sur un store vénitien 80 bits qui ont permis de corriger le pas à pas sans répétition.",
     "home_c_olliemaller": "Le nettoyage MQTT à la reconnexion réduit aux seuls équipements supprimés, le diagnostic des redémarrages dus aux recherches SSDP et un correctif de l'intégration Home Assistant.",
     "home_c_schnidrig": "Le correctif de l'inclinaison après un mouvement : le chrono part désormais après l'envoi de la commande, et les lames s'ouvrent à nouveau entièrement.",
+    "home_c_fredm67": "Quatre correctifs intégrés : la LED témoin sur une broche incompatible, la radio absente au démarrage, la position My des plannings et la page qui se déconnectait quand plusieurs équipements bougeaient. Et des rapports de bugs très précis.",
     "home_tag_code": "Code",
     "home_tag_trad": "Traduction",
     "home_tag_tests": "Tests",

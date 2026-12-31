@@ -126,6 +126,7 @@
     "home_c_sledwina": "Die Messungen an einer 80-Bit-Jalousie, mit denen der Schrittbetrieb ohne Wiederholung korrigiert werden konnte.",
     "home_c_olliemaller": "Die MQTT-Bereinigung beim Wiederverbinden, beschränkt auf entfernte Geräte, die Diagnose der durch SSDP-Suchen ausgelösten Neustarts und ein Fix für die Home-Assistant-Integration.",
     "home_c_schnidrig": "Die Korrektur der Lamellenneigung nach einer Fahrt: Der Timer startet jetzt erst nach dem Senden des Befehls, die Lamellen öffnen wieder vollständig.",
+    "home_c_fredm67": "Vier übernommene Korrekturen: die Status-LED an einem ungeeigneten Pin, ein beim Start fehlendes Funkmodul, die My-Position in Zeitplänen und die Seite, die bei vielen bewegten Geräten die Verbindung verlor. Dazu sehr präzise Fehlerberichte.",
     "home_tag_code": "Code",
     "home_tag_trad": "Übersetzung",
     "home_tag_tests": "Tests",

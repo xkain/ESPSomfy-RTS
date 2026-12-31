@@ -126,6 +126,7 @@
     "home_c_sledwina": "Las mediciones en una persiana veneciana de 80 bits que permitieron corregir el paso a paso sin repetición.",
     "home_c_olliemaller": "La limpieza MQTT al reconectar limitada a los equipos eliminados, el diagnóstico de los reinicios causados por las búsquedas SSDP y una corrección de la integración de Home Assistant.",
     "home_c_schnidrig": "La corrección de la inclinación tras un movimiento: el temporizador arranca ahora tras enviar la orden, y las lamas vuelven a abrirse por completo.",
+    "home_c_fredm67": "Cuatro correcciones integradas: el LED de estado en un pin no compatible, la radio ausente al arrancar, la posición My de los horarios y la página que se desconectaba al moverse varios dispositivos. Y unos informes de errores muy precisos.",
     "home_tag_code": "Código",
     "home_tag_trad": "Traducción",
     "home_tag_tests": "Pruebas",

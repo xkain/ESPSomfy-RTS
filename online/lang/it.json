@@ -126,6 +126,7 @@
     "home_c_sledwina": "Le misure su una veneziana a 80 bit che hanno permesso di correggere il passo passo senza ripetizioni.",
     "home_c_olliemaller": "La pulizia MQTT alla riconnessione limitata ai dispositivi rimossi, la diagnosi dei riavvii causati dalle ricerche SSDP e una correzione dell'integrazione Home Assistant.",
     "home_c_schnidrig": "La correzione dell'inclinazione dopo un movimento: il timer ora parte dopo l'invio del comando, e le lamelle si riaprono completamente.",
+    "home_c_fredm67": "Quattro correzioni integrate: il LED di stato su un pin non adatto, la radio assente all'avvio, la posizione My delle programmazioni e la pagina che si disconnetteva quando si muovevano più dispositivi. E segnalazioni di bug molto precise.",
     "home_tag_code": "Codice",
     "home_tag_trad": "Traduzione",
     "home_tag_tests": "Test",
