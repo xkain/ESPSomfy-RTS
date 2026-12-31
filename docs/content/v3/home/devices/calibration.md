@@ -188,7 +188,8 @@ deux champs. `Enregistrer` applique. Tant qu'une mi-course est réglée, la lign
 
 Pour un **store vénitien** qui oriente ses lames, l'étape **Orientation des lames** mesure le temps
 qu'elles mettent à pivoter complètement, dans chaque sens : **Ouverture des lames** et
-**Fermeture des lames**.
+**Fermeture des lames**. Un moteur 80 bits peut aussi les orienter [par pas](#tilt-steps), sans mesure
+de temps.
 
 ![Orientation des lames : la mesure de l’ouverture](v3/img/calibration-lames-1){ .on-glb }
 
@@ -203,6 +204,69 @@ commence à se déplacer**. `Je connais déjà les temps` permet de les saisir.
 
 Un store à **orientation seule** n'a pas de course : seule cette mesure est faite.
 
+### Par pas { #tilt-steps }
+
+Certains moteurs savent faire pivoter les lames **par petits pas**, comme avec la molette d'une
+télécommande. ESPSomfy-RTS leur envoie alors un nombre de pas, et le moteur s'arrête seul : c'est
+plus précis qu'un temps, surtout pour une petite inclinaison.
+
+Pour un store en **80 bits**, protocole `RTS`, à **moteur unique (intégré)**, l'étape commence donc
+par un essai :
+
+1. Arrêtez l'équipement à mi-hauteur, puis appuyez sur `▲ 6 pas` et sur `▼ 6 pas` en regardant les
+   lames.
+2. **Les lames ont-elles pivoté un peu, puis se sont-elles arrêtées seules ?** Si rien ne bouge,
+   appuyez encore une ou deux fois sur `▲ 6 pas` avant de répondre : après une descente, les
+   premiers pas peuvent ne rien faire.
+    * `Non` : l'étape mesure un temps, comme ci-dessus.
+    * `Oui` : elle compte les pas avec vous.
+
+Mettez d'abord les lames bien à plat, puis comptez, un appui sur `Un pas` à la fois :
+
+| Compteur | Ce que vous faites | Quand vous arrêter |
+|---|---|---|
+| **Fermer** | `▼ Un pas` | toutes les lames sont fermées, celles du bas comprises |
+| **Rouvrir** | `▲ Un pas` | les lames sont de nouveau à plat. Un pas de plus qu'à la fermeture est normal |
+| **Sans effet** | faire descendre l'équipement deux ou trois secondes, l'arrêter, puis `▲ Un pas` | les lames commencent à pivoter. Le pas qui les fait bouger n'est pas compté |
+
+`Un appui de trop : retirer 1` corrige le compteur, sans rien envoyer au moteur. `Valider`
+enregistre, `Corriger les nombres` les modifie à la main. Si vous les avez déjà, `Je connais déjà les
+nombres de pas` saute le comptage.
+
+Les nombres se retrouvent dans la tuile [Orientation des lames](edit.md#slat-tilt) de la fiche, où
+l'on repasse aussi d'une méthode à l'autre.
+
+!!! note "Ce qui change avec les pas"
+
+    * L'inclinaison va au pas le plus proche. Avec 13 pas, un pas vaut environ 8 %.
+    * Après une ouverture ou une fermeture complète, l'inclinaison attend que le moteur soit au
+      repos, jusqu'à une quinzaine de secondes sur un store lent.
+    * Pour fermer ou ouvrir complètement les lames, ESPSomfy-RTS envoie quelques pas de plus, afin
+      de les amener en butée. À mi-hauteur, l'équipement peut alors bouger un peu.
+
+#### Affiner le rapport entre fermeture et ouverture { #tilt-steps-ratio }
+
+Facultatif. Un pas vers le haut fait souvent pivoter les lames un peu moins qu'un pas vers le bas, et
+le comptage ne donne que des pas entiers : un moteur qui a besoin de 13,9 pas pour rouvrir affiche 14.
+Pour trouver la décimale, on cumule l'écart sur plusieurs allers-retours des lames.
+
+1. Arrêtez l'équipement à mi-hauteur. Ouvrez la
+   [télécommande virtuelle](../../dashboard/virtual-remote.md#advanced), onglet **Avancé**, section
+   **Pas à pas**.
+2. Avec un **Nombre de pas** de 1, mettez les lames **bien à plat** avec `Monter par pas`, sans
+   dépasser. Réglez ensuite le **Nombre de pas** sur 10.
+3. Cinq fois de suite : `Descendre par pas`, puis `Monter par pas`. Attendez l'arrêt des lames avant
+   chaque appui, sinon le moteur s'interrompt. Les lames ne doivent **jamais se fermer
+   complètement** : si elles y arrivent, recommencez avec moins de pas.
+4. Les lames sont maintenant un peu fermées. Remettez le **Nombre de pas** à 1 et comptez les
+   `Monter par pas` qu'il faut pour les remettre à plat.
+5. Dans la tuile [Orientation des lames](edit.md#slat-tilt), corrigez **Pour les rouvrir** :
+
+    **Pour les rouvrir** = **Pour fermer les lames** × (pas descendus + pas comptés) ÷ pas descendus
+
+Exemple : 13 pas pour fermer les lames, 5 × 10 = 50 pas descendus et 3 pas comptés à la fin donnent
+13 × 53 ÷ 50 = 13,8.
+
 ### Délai avant pivotement { #tilt-delay }
 
 Sur certains moteurs intégrés, le moteur tourne un instant avant d'entraîner les lames.
@@ -214,8 +278,9 @@ qui met 0,5 s à entraîner les lames, rien ne bouge.
 Pour un store à **moteur unique (intégré)**, l'assistant pose la question après la mesure de
 **Fermeture des lames** : **Le moteur tourne-t-il un instant avant d'entraîner les lames ?** `Oui`
 affiche le champ **Délai avant pivotement (s)**, `Valider` enregistre. Le même choix figure dans la
-saisie de `Je connais déjà les temps`, et le champ dans la tuile [Temps de course](edit.md#travel-time)
-de la fiche.
+saisie de `Je connais déjà les temps`, et le champ dans la tuile
+[Orientation des lames](edit.md#slat-tilt) de la fiche. Il ne sert pas quand les lames s'orientent
+[par pas](#tilt-steps).
 
 ![Orientation des lames : le délai avant pivotement](v3/img/calibration-pivotement-1){ .on-glb }
 

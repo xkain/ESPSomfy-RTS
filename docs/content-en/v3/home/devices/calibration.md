@@ -1,5 +1,5 @@
 ---
-fr_source: a4e45bb4d93d
+fr_source: 9eaea0e2bbe7
 ---
 
 # Travel time and slats
@@ -187,7 +187,8 @@ speed*.
 ## Slat tilt { #slat-tilt }
 
 For a **blind** that tilts its slats, the **Slat tilt** step measures the time they take to turn
-completely, in each direction: **Slats opening** and **Slats closing**.
+completely, in each direction: **Slats opening** and **Slats closing**. An 80-bit motor can also tilt
+them [by steps](#tilt-steps), without measuring any time.
 
 ![Slat tilt: measuring the opening](v3/img/calibration-lames-1){ .on-glb }
 
@@ -202,6 +203,66 @@ device: click **as soon as the slats stop moving and the device starts to travel
 
 A **tilt-only** blind has no travel: only this measurement is made.
 
+### By steps { #tilt-steps }
+
+Some motors can turn the slats **in small steps**, as with the scroll wheel of a remote. ESPSomfy-RTS
+then sends them a number of steps, and the motor stops by itself: this is more precise than a time,
+especially for a small tilt.
+
+For an **80-bit** blind, `RTS` protocol, with a **single (integrated) motor**, the step therefore
+starts with a trial:
+
+1. Stop the device halfway, then press `▲ 6 steps` and `▼ 6 steps` while watching the slats.
+2. **Did the slats tilt a little, then stop by themselves?** If nothing moves, press `▲ 6 steps` once
+   or twice more before you answer: after a move down, the first steps may do nothing.
+    * `No`: the step measures a time, as above.
+    * `Yes`: it counts the steps with you.
+
+First set the slats fully flat, then count, one press of `One step` at a time:
+
+| Counter | What you do | When to stop |
+|---|---|---|
+| **Close** | `▼ One step` | all the slats are closed, including the bottom ones |
+| **Reopen** | `▲ One step` | the slats are flat again. One step more than for closing is normal |
+| **No effect** | lower the device for two or three seconds, stop it, then `▲ One step` | the slats start to tilt. The step that moves them is not counted |
+
+`One press too many: remove 1` corrects the counter, without sending anything to the motor. `Confirm`
+saves, `Correct the numbers` lets you edit them by hand. If you already have them, `I already know the
+numbers of steps` skips the count.
+
+The numbers are also in the [Slat tilt](edit.md#slat-tilt) tile of the device page, where you can
+switch from one method to the other.
+
+!!! note "What changes with steps"
+
+    * The tilt goes to the nearest step. With 13 steps, one step is about 8 %.
+    * After a full opening or closing, the tilt waits until the motor is at rest, up to about
+      15 seconds on a slow blind.
+    * To close or open the slats completely, ESPSomfy-RTS sends a few more steps, to bring them
+      against their stop. Halfway up, the device may then move a little.
+
+#### Refine the ratio between closing and opening { #tilt-steps-ratio }
+
+Optional. A step up often turns the slats a little less than a step down, and the count only gives
+whole steps: a motor that needs 13.9 steps to reopen shows 14. To find the decimal, let the
+difference add up over several back-and-forth turns of the slats.
+
+1. Stop the device halfway. Open the [virtual remote](../../dashboard/virtual-remote.md#advanced),
+   **Advanced** tab, **Step by step** section.
+2. With a **Number of steps** of 1, set the slats **fully flat** with `Step up`, without going
+   further. Then set the **Number of steps** to 10.
+3. Five times in a row: `Step down`, then `Step up`. Wait for the slats to stop before each press,
+   otherwise the motor is interrupted. The slats must **never close completely**: if they do, start
+   again with fewer steps.
+4. The slats are now slightly closed. Set the **Number of steps** back to 1 and count the `Step up`
+   presses needed to make them flat again.
+5. In the [Slat tilt](edit.md#slat-tilt) tile, correct **To reopen them**:
+
+    **To reopen them** = **To close the slats** × (steps down + steps counted) ÷ steps down
+
+Example: 13 steps to close the slats, 5 × 10 = 50 steps down and 3 steps counted at the end give
+13 × 53 ÷ 50 = 13.8.
+
 ### Delay before tilting { #tilt-delay }
 
 On some integrated motors, the motor runs for a moment before it drives the slats. ESPSomfy-RTS
@@ -212,8 +273,8 @@ the motor for 0.3 s: on a motor that takes 0.5 s to drive the slats, nothing mov
 For a blind with a **single (integrated) motor**, the wizard asks after measuring **Slats
 closing**: **Does the motor run for a moment before it drives the slats?** `Yes` shows the
 **Delay before tilting (s)** field, `Confirm` saves. The same choice is in the
-`I already know the times` entry, and the field in the [Travel time](edit.md#travel-time) tile of
-the device page.
+`I already know the times` entry, and the field in the [Slat tilt](edit.md#slat-tilt) tile of the
+device page. It is not used when the slats tilt [by steps](#tilt-steps).
 
 ![Slat tilt: the delay before tilting](v3/img/calibration-pivotement-1){ .on-glb }
 

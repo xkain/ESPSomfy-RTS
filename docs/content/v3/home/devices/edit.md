@@ -234,20 +234,35 @@ directement, en secondes.
 Vider les champs **Tassement** ou **Vitesse variable** puis enregistrer retire le réglage.
 Un équipement jamais mesuré a des champs vides.
 
-Pour un store à lames, **Ouverture des lames** et **Fermeture des lames** suivent, de 0,5 à 180 s.
-
 Changer le type garde les temps de course, sauf depuis ou vers un interrupteur. Le tassement
 n'est gardé que pour un **Volet**, la mi-course que pour les types qui proposent la vitesse
-variable, et les temps des lames reviennent à 7 s : ils sont à mesurer à nouveau.
+variable. L'[orientation des lames](#slat-tilt) revient `Au temps`, à 7 s : elle est à régler à nouveau.
 
 `Mesurer à nouveau`, ou `Mesurer les temps de course` tant qu'aucun temps n'est réglé, ouvre la
-[fenêtre Temps de course](calibration.md#window), avec un onglet par réglage. Pour un store à
-orientation seule, le bouton ouvre l'étape **Orientation des lames**.
-
-Pour un store à **moteur unique (intégré)**, **Délai avant pivotement** suit, en secondes, de 0 à 5,
-0 par défaut : voir [Délai avant pivotement](calibration.md#tilt-delay).
+[fenêtre Temps de course](calibration.md#window), avec un onglet par réglage.
 
 Changer un temps à la main compte comme l'étape faite : sa ligne passe cochée aussitôt.
+
+### Orientation des lames { #slat-tilt }
+
+Pour un store vénitien qui oriente ses lames. **Inclinaison des lames** choisit la méthode, `Au temps`
+ou `Par pas`. Ce choix n'apparaît que pour un équipement en 80 bits, protocole `RTS`, à moteur unique
+(intégré) ; les autres sont toujours au temps.
+
+| Réglage | Méthode | Valeurs |
+|---|---|---|
+| **Ouverture des lames**, **Fermeture des lames** | `Au temps` | de 0,5 à 180 s |
+| **Délai avant pivotement** | `Au temps`, moteur unique (intégré) | de 0 à 5 s, 0 par défaut : voir [Délai avant pivotement](calibration.md#tilt-delay) |
+| **Pour fermer les lames** | `Par pas` | le nombre de pas entre des lames à plat et des lames fermées |
+| **Pour les rouvrir** | `Par pas` | le nombre de pas dans l'autre sens, avec une décimale si besoin : voir [Affiner le rapport](calibration.md#tilt-steps-ratio) |
+| **Sans effet après une descente** | `Par pas` | les premiers pas vers le haut qui ne font pas encore pivoter les lames, 0 s'il n'y en a pas |
+| **Durée d'un pas** | `Par pas` | de 0,01 à 1 s, 0,1 par défaut. ESPSomfy-RTS s'en sert pour savoir quand le moteur a fini. Si une inclinaison demandée juste après une autre l'interrompt, augmentez-la |
+
+Les pas sans effet compris, un sens ne peut pas dépasser 127 pas.
+
+`Mesurer à nouveau`, ou `Compter à nouveau` par pas, ouvre l'étape
+[Orientation des lames](calibration.md#slat-tilt). Si vous passez à `Par pas` sans avoir les nombres,
+laissez les champs vides et utilisez ce bouton : il lance l'essai, puis le comptage.
 
 ### Contact { #contact }
 
@@ -268,7 +283,7 @@ Pour un interrupteur seulement :
 | **Capteur solaire** | `Oui` / `Non` : *Active le capteur solaire du moteur*. Pas pour les portes de garage, les portails et les interrupteurs |
 | **Répétitions de trame** | de *1 fois* à *20 fois* : combien de fois la trame de chaque commande est réémise d'affilée, comme une touche tenue plus longtemps. À augmenter si l'équipement, éloigné ou lent à réagir, ne répond pas toujours ; à laisser à *1 fois* sur un store vénitien (voir ci-dessous) |
 | **Retour lumineux** | `Oui` / `Non` : *Fait clignoter la LED de statut à chaque commande envoyée à cet équipement.* Présent seulement si une LED de statut est configurée sur l'appareil |
-| **Taille du pas** | de 1 à 1 000 (100 par défaut) : la part de course qu'ESPSomfy-RTS compte pour un pas, quand l'équipement reçoit une commande par pas. Équipements en 80 bits seulement, hors garage, portail à une touche et relais |
+| **Taille du pas** | de 1 à 1 000 (100 par défaut) : la part de course qu'ESPSomfy-RTS compte pour un pas, quand l'équipement reçoit une commande par pas. Équipements en 80 bits seulement, hors garage, portail à une touche et relais. Absent quand les lames s'orientent [par pas](#slat-tilt), où **Durée d'un pas** le remplace |
 
 !!! warning "Répétitions et lames orientables"
 

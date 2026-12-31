@@ -1,5 +1,5 @@
 ---
-fr_source: b6eba3ff1943
+fr_source: ffd23194cb6d
 ---
 
 # Editing a device
@@ -233,20 +233,35 @@ in seconds.
 Emptying the **Packing** or **Variable speed** fields and saving removes the setting. A device never
 measured has empty fields.
 
-For a slatted blind, **Slats opening** and **Slats closing** follow, from 0.5 to 180 s.
-
 Changing the type keeps the travel times, except from or to a switch. Slat packing is kept only
-for a **Shutter**, the halfway point only for the types that offer variable speed, and the slat
-times go back to 7 s: measure them again.
+for a **Shutter**, the halfway point only for the types that offer variable speed. The
+[slat tilt](#slat-tilt) goes back to `By time`, at 7 s: set it again.
 
 `Measure again`, or `Measure the travel times` as long as no time is set, opens the
-[Travel time window](calibration.md#window), with one tab per setting. For a tilt-only blind, the
-button opens the **Slat tilt** step.
-
-For a blind with a **single (integrated) motor**, **Delay before tilting** follows, in seconds,
-from 0 to 5, 0 by default: see [Delay before tilting](calibration.md#tilt-delay).
+[Travel time window](calibration.md#window), with one tab per setting.
 
 Changing a time by hand counts as the step being done: its line gets checked right away.
+
+### Slat tilt { #slat-tilt }
+
+For a blind that tilts its slats. **Slat tilting** sets the method, `By time` or `By steps`. This
+choice only shows for an 80-bit device, `RTS` protocol, with a single (integrated) motor; the others
+always work by time.
+
+| Setting | Method | Values |
+|---|---|---|
+| **Slats opening**, **Slats closing** | `By time` | from 0.5 to 180 s |
+| **Delay before tilting** | `By time`, single (integrated) motor | from 0 to 5 s, 0 by default: see [Delay before tilting](calibration.md#tilt-delay) |
+| **To close the slats** | `By steps` | the number of steps from flat slats to closed slats |
+| **To reopen them** | `By steps` | the number of steps the other way, with one decimal if needed: see [Refine the ratio](calibration.md#tilt-steps-ratio) |
+| **No effect after lowering** | `By steps` | the first steps up that do not turn the slats yet, 0 if there are none |
+| **Duration of a step** | `By steps` | from 0.01 to 1 s, 0.1 by default. ESPSomfy-RTS uses it to know when the motor has finished. If a tilt requested right after another one interrupts it, raise this value |
+
+Including the steps with no effect, one direction cannot exceed 127 steps.
+
+`Measure again`, or `Count again` by steps, opens the [Slat tilt](calibration.md#slat-tilt) step. If
+you switch to `By steps` without having the numbers, leave the fields empty and use this button: it
+starts the trial, then the count.
 
 ### Contact { #contact }
 
@@ -267,7 +282,7 @@ For a switch only:
 | **Sun sensor** | `Yes` / `No`: *Activates the motor's sun sensor*. Not for garage doors, gates and switches |
 | **Frame repeats** | from *1 time* to *20 times*: how many times the frame of each command is sent again in a row, like a button held longer. Raise it if the device, far away or slow to react, does not always respond; leave it at *1 time* on a blind (see below) |
 | **LED feedback** | `Yes` / `No`: *Flashes the status LED every time a command is sent to this device.* Only present if a status LED is configured on the controller |
-| **Step size** | from 1 to 1,000 (100 by default): the share of travel ESPSomfy-RTS counts for one step, when the device receives a step command. 80-bit devices only, except garage, one-button gate and relay |
+| **Step size** | from 1 to 1,000 (100 by default): the share of travel ESPSomfy-RTS counts for one step, when the device receives a step command. 80-bit devices only, except garage, one-button gate and relay. Not shown when the slats tilt [by steps](#slat-tilt), where **Duration of a step** replaces it |
 
 !!! warning "Repeats and tilting slats"
 
