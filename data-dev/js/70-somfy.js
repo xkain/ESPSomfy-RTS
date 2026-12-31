@@ -164,7 +164,9 @@ class Somfy {
         this.loadPins('out', get('selShadeGPIOMy'));
         this.loadRadioBoardTypes(get('selRadioBoardType'));
         this.loadRadioBoardTypes(sel);
-        this.onRadioBoardTypeChanged(sel);
+        // /getRadio may have answered first, before the chip was known: show its board again, not the default.
+        if (this._radioApplied) this.showRadioBoard(sel);
+        else this.onRadioBoardTypeChanged(sel);
     }
     chipFamily() {
         const cm = (get('divContainer').getAttribute('data-chipmodel') || "").toLowerCase().trim();
@@ -193,20 +195,40 @@ class Somfy {
             sel.options.add(new Option(labelText, t.val));
         });
     }
+    radioDefaultPins() {
+        const cm = (get('divContainer').getAttribute('data-chipmodel') || "").toLowerCase();
+        if (cm === "s3") return { SCKPin: 12, CSNPin: 10, MOSIPin: 11, MISOPin: 13, TXPin: 15, RXPin: 14 };
+        if (cm === "c3") return { SCKPin: 15, CSNPin: 14, MOSIPin: 16, MISOPin: 17, TXPin: 13, RXPin: 12 };
+        if (cm === "c6") return { SCKPin: 19, CSNPin: 21, MOSIPin: 4, MISOPin: 20, TXPin: 22, RXPin: 5 };
+        if (cm === "c5") return { SCKPin: 10, CSNPin: 6, MOSIPin: 8, MISOPin: 9, TXPin: 4, RXPin: 5 };
+        return { SCKPin: 18, CSNPin: 5, MOSIPin: 23, MISOPin: 19, TXPin: 13, RXPin: 12 };
+    }
+    // A board number unknown to this chip, or whose pins differ from the wiring in service, shows as the
+    // preset with the same pins, else as manual. Only with the radio enabled for the latter: a new BOX
+    // carries its board number with generic pins, and its first save must send the preset's.
+    showRadioBoard(sel) {
+        const a = this._radioApplied, pk = ['SCKPin', 'CSNPin', 'MOSIPin', 'MISOPin', 'TXPin', 'RXPin'],
+        listed = v => [...sel.options].some(o => parseInt(o.value, 10) === v);
+        pk.forEach(k => {
+            const p = get(`selTrans${k}`);
+            p.value = a[k];
+            if (!p.value) p.options.add(new Option(`GPIO-${a[k]}`, a[k], true, true));
+        });
+        const val = a.savedBoard ??= a.radioBoardType || 0, wired = p => pk.every(k => p[k] === a[k]),
+        pins = val === 0 ? this.radioDefaultPins() : this.radioBoardTypes.find(t => t.val === val)?.pins;
+        a.radioBoardType = listed(val) && (!pins || !a.enabled || wired(pins)) ? val
+            : this.radioBoardTypes.find(t => t.pins && listed(t.val) && wired(t.pins))?.val ?? 255;
+        sel.value = a.radioBoardType;
+        this.onRadioBoardTypeChanged(sel);
+    }
     onRadioBoardTypeChanged(sel) {
         const val = parseInt(sel.value, 10),
-        cm = (get('divContainer').getAttribute('data-chipmodel') || "").toLowerCase(),
+        def = this.radioDefaultPins(),
         divS = get('divGPIOSummary'),
         divG = get('divShowGpio'),
         pk = ['SCKPin', 'CSNPin', 'MOSIPin', 'MISOPin', 'TXPin', 'RXPin'],
         isM = (val === 255),
         board = this.radioBoardTypes.find(t => t.val === val);
-
-        let def = { SCKPin: 18, CSNPin: 5, MOSIPin: 23, MISOPin: 19, TXPin: 13, RXPin: 12 };
-        if (cm === "s3") def = { SCKPin: 12, CSNPin: 10, MOSIPin: 11, MISOPin: 13, TXPin: 15, RXPin: 14 };
-        else if (cm === "c3") def = { SCKPin: 15, CSNPin: 14, MOSIPin: 16, MISOPin: 17, TXPin: 13, RXPin: 12 };
-        else if (cm === "c6") def = { SCKPin: 19, CSNPin: 21, MOSIPin: 4, MISOPin: 20, TXPin: 22, RXPin: 5 };
-        else if (cm === "c5") def = { SCKPin: 10, CSNPin: 6, MOSIPin: 8, MISOPin: 9, TXPin: 4, RXPin: 5 };
 
         const target = val === 0 ? def : (board?.pins || null);
 
@@ -333,10 +355,7 @@ class Somfy {
                     this.loadRadioBoardTypes(selBoard);
                 }
 
-                if (somfy.transceiver && somfy.transceiver.config) {
-                    if (selBoard) selBoard.value = somfy.transceiver.config.radioBoardType || 0;
-                    this.onRadioBoardTypeChanged(selBoard);
-                }
+                if (somfy.transceiver && somfy.transceiver.config) this.showRadioBoard(selBoard);
 
                 const cbEnableRadio = get('cbEnableRadio');
                 const row = get('divRadioEnableColor');
@@ -2713,10 +2732,7 @@ class Somfy {
                 cb.parentElement.classList.remove('sel-pending');
             }
             const sel = get('selRadioBoardType');
-            if (sel) {
-                sel.value = res.config.radioBoardType || 0;
-                this.onRadioBoardTypeChanged(sel);
-            }
+            if (sel) this.showRadioBoard(sel);
             // The form now mirrors the board: nothing is pending, and a 'modified' state would make the leave
             // warning lie.
             clearDirty(get('divTransceiverSettings'));
@@ -2830,8 +2846,7 @@ class Somfy {
         ui.toElement(page, { transceiver: { config: a } });
         get('cbEnableRadio').checked = !!a.enabled;
         const sel = get('selRadioBoardType');
-        sel.value = a.radioBoardType || 0;
-        this.onRadioBoardTypeChanged(sel);
+        this.showRadioBoard(sel);
         const cb = get('cbManualSafety');
         if (cb) cb.checked = false;
         clearDirty(page);
