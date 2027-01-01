@@ -334,8 +334,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # Depth 2: on a pull request, HEAD is the merge commit and HEAD^1 the target branch, which the
+      # last steps build again to compare sizes.
       - name: Check out code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Get filesystem
         uses: actions/download-artifact@v4
@@ -376,8 +380,10 @@ jobs:
           sed -i "s/#define FW_VERSION \"[^\"]*\"/#define FW_VERSION \"${VER}\"\n#define FW_RELEASE_TAG \"dev\"/" src/ConfigSettings.h
           grep -n "FW_VERSION\|FW_RELEASE_TAG" src/ConfigSettings.h | head -3
 
+      # `shell: bash` turns pipefail on: a failed build still fails the step.
       - name: Build firmware
-        run: pio run -e ${{ matrix.env }}
+        shell: bash
+        run: pio run -e ${{ matrix.env }} | tee "$RUNNER_TEMP/pr.log"
 
       # One install mode image per chip family (matrix.install).
       - name: Build install mode
@@ -442,6 +448,36 @@ jobs:
           path: elf/
           retention-days: 90
 
+      # Pull request: flash and RAM against the target branch (tools/pr_size.py). Stays after every
+      # use of .pio/build, which it overwrites. A target branch that no longer builds must not fail
+      # the pull request.
+      - name: Build target branch for size comparison
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        run: |
+          cp tools/pr_size.py "$RUNNER_TEMP/pr_size.py"
+          # Same UI version in both builds: the commit hash alone can move the flash by 16 bytes.
+          ESPSOMFY_BUILD_SUFFIX=$(git rev-parse --short=7 HEAD)
+          export ESPSOMFY_BUILD_SUFFIX
+          git checkout --force --quiet HEAD^1
+          pio run -e ${{ matrix.env }} | tee "$RUNNER_TEMP/base.log"
+
+      - name: Measure ${{ matrix.name }} size
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/size"
+          python3 "$RUNNER_TEMP/pr_size.py" measure "${{ matrix.name }}" "$RUNNER_TEMP/pr.log" "$RUNNER_TEMP/base.log" > "$RUNNER_TEMP/size/size.json"
+          cat "$RUNNER_TEMP/size/size.json"
+
+      - name: Upload ${{ matrix.name }} size
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: size-${{ matrix.env }}
+          path: ${{ runner.temp }}/size/size.json
+          retention-days: 5
+
       - name: Upload firmware to Release
         if: github.event_name == 'release'
         uses: shogo82148/actions-upload-release-asset@v1.7.5
@@ -498,6 +534,47 @@ jobs:
           zip -j -9 "$NAME" elf/*.elf
           ls -l "$NAME"
           gh release upload "${{ github.ref_name }}" "$NAME" --repo "$GITHUB_REPOSITORY" --clobber
+
+  # =======================================================================
+  # Pull request: flash and RAM of every board in the run summary. The comment on the pull request
+  # comes from pr-size-comment.yaml: a pull request from a fork has a read-only token here.
+  # =======================================================================
+  size:
+    permissions:
+      contents: read
+    name: Size report
+    if: github.event_name == 'pull_request'
+    needs: [arduino]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Get sizes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: size-*
+          path: sizes
+
+      - name: Write summary
+        env:
+          TARGET: ${{ github.base_ref }}
+        run: |
+          python3 tools/pr_size.py report sizes "$TARGET" "$(git rev-parse HEAD^1)" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p context
+          printf '%s\n' "${{ github.event.pull_request.number }}" > context/number
+          git rev-parse HEAD^1 > context/base
+          echo "$GITHUB_SHA" > context/merge
+
+      - name: Upload context
+        uses: actions/upload-artifact@v4
+        with:
+          name: size-context
+          path: context/
+          retention-days: 5
 
   # =======================================================================
   # JOB 3: publish the "dev" build (push on main / manual run)

@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 xkain <https://github.com/xkain>
+# Additional terms under AGPL-3.0 section 7(b): see LICENSE.ADDITIONAL-TERMS
+name: PR size comment
+
+# Posts the flash/RAM table of build.yaml on the pull request, or updates it. Apart from the build
+# because a pull request from a fork gets a read-only token. GitHub runs this file from the default
+# branch only: a change here has no effect before it is merged.
+#
+# This job can write, and its input comes from code nobody has reviewed. So it never checks out or
+# runs anything from the pull request, and takes only numbers from the artifacts.
+on:
+  workflow_run:
+    workflows: ["ESPSomfy-RTS Build"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    name: Comment
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: pr-size-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+
+      - name: Get sizes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: size-*
+          path: ${{ runner.temp }}/sizes
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SIZES: ${{ runner.temp }}/sizes
+        shell: bash
+        run: |
+          read -r PR < "$SIZES/size-context/number"
+          read -r BASE < "$SIZES/size-context/base"
+          read -r MERGE < "$SIZES/size-context/merge"
+          [[ "$PR" =~ ^[0-9]+$ && "$BASE" =~ ^[0-9a-f]{40}$ && "$MERGE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Unexpected context"; exit 1; }
+
+          # The number comes from the artifact: it must be the pull request this run built. Also
+          # skips a run made obsolete by a newer push.
+          INFO=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.head.sha + " " + .base.ref')
+          read -r HEAD TARGET <<< "$INFO"
+          [ "$HEAD" = "$HEAD_SHA" ] || { echo "::notice::#$PR is no longer at $HEAD_SHA, nothing to post"; exit 0; }
+
+          python3 tools/pr_size.py report "$SIZES" "$TARGET" "$BASE" "$MERGE" > "$RUNNER_TEMP/report.md"
+          ID=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- espsomfy-size-report -->"))) | .id' | sed -n 1p)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@"$RUNNER_TEMP/report.md" --silent
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/report.md" --silent
+          fi

@@ -113,6 +113,8 @@ def _embedded_lang_for_env():
 #     - clean git tree: short commit hash (3.0.0-dev-a1b2c3d)
 #     - modified tree (or no git): fingerprint of the data-dev/ content, since the commit hash
 #       does not change until local edits are committed (3.0.0-dev-9f3c1a2)
+# - ESPSOMFY_BUILD_SUFFIX replaces that suffix: the size comparison of a pull request builds two
+#   commits, and their hashes alone would change the size of the compressed pages.
 # ──────────────────────────────────────────────
 
 def _run_git(args):
@@ -167,6 +169,9 @@ def _content_fingerprint():
     return h.hexdigest()[:7]
 
 def resolve_build_version():
+    forced = os.environ.get("ESPSOMFY_BUILD_SUFFIX", "").strip()
+    if forced:
+        return f"{_base_version()}-dev-{forced}"
     tag = _git_exact_tag()
     dirty = _git_is_dirty()
     if tag and not dirty:
