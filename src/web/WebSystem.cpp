@@ -108,6 +108,7 @@ namespace WebSystem {
         j->addElem("maxGroups", (uint8_t)SOMFY_MAX_GROUPS);
         j->addElem("maxGroupedShades", (uint8_t)SOMFY_MAX_GROUPED_SHADES);
         j->addElem("maxLinkedRemotes", (uint8_t)SOMFY_MAX_LINKED_REMOTES);
+        j->addElem("maxRemoteNames", (uint8_t)SOMFY_MAX_REMOTE_NAMES);
         j->addElem("maxListeners", (uint8_t)SOMFY_MAX_LISTENERS);
         j->addElem("maxRepeaters", (uint8_t)SOMFY_MAX_REPEATERS);
         j->addElem("maxSchedules", (uint8_t)SOMFY_MAX_SCHEDULES);

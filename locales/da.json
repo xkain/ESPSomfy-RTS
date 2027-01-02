@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Denne fjernbetjening er allerede angivet som repeater.",
     "ERR_REPEATER_FULL": "Listen over repeatere er fuld.",
     "ERR_REMOTES_FULL": "Alle denne enheds pladser til fjernbetjeninger er optaget. Fjern tilknytningen af en for at tilføje en anden.",
+    "ERR_REMOTE_NAMES_FULL": "Grænsen er nået: enheden gemmer højst {MAX} fjernbetjeningsnavne. Slet navnet på en anden fjernbetjening for at frigøre en plads.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "ID'et tilhører allerede enheden »{name}«. Hver enhed og hver gruppe skal have sit eget ID, ellers reagerer begge på den samme kommando.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "ID'et tilhører allerede gruppen »{name}«. Hver enhed og hver gruppe skal have sit eget ID, ellers reagerer begge på den samme kommando.",
     "ERR_GIT_FLASH_WRITE": "Git-opdatering: Skrivning til flash mislykkedes.",

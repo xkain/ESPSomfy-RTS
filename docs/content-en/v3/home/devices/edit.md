@@ -1,5 +1,5 @@
 ---
-fr_source: ffd23194cb6d
+fr_source: 287fda4b12cc
 ---
 
 # Editing a device
@@ -147,7 +147,7 @@ the page.
 | Area | Content |
 |---|---|
 | **⋮ menu** | `Unlink from the device` |
-| **Name** | a free field of 20 characters, *Transmitter 1* by default; it saves on its own when leaving the field. A remote linked to several devices has the same name everywhere |
+| **Name** | a free field of 20 characters, *Transmitter 1* by default; it saves on its own when leaving the field. A remote linked to several devices has the same name everywhere. The controller keeps **64 names** at most, all devices combined: a remote linked to several devices counts once, but each channel of a multi-channel remote counts as one |
 | **ADDR** | its radio address |
 | **Repeat** | `Yes` / `No`: *Relayed by the controller*, or *If the motor hears it poorly*. Applied right away; grayed out when the repeater's 7 slots are taken |
 | **Footer** | **Signal**, the level of the last press heard in dBm, and **CODE**, its last rolling code received |

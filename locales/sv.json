@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Den här fjärrkontrollen är redan angiven som repeater.",
     "ERR_REPEATER_FULL": "Listan över repeatrar är full.",
     "ERR_REMOTES_FULL": "Alla fjärrkontrollplatser för den här enheten är upptagna. Koppla bort en för att lägga till en annan.",
+    "ERR_REMOTE_NAMES_FULL": "Gränsen är nådd: enheten sparar högst {MAX} fjärrkontrollnamn. Radera namnet på en annan fjärrkontroll för att frigöra en plats.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "ID:t tillhör redan enheten ”{name}”. Varje enhet och varje grupp måste ha ett eget ID, annars svarar båda på samma kommando.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "ID:t tillhör redan gruppen ”{name}”. Varje enhet och varje grupp måste ha ett eget ID, annars svarar båda på samma kommando.",
     "ERR_GIT_FLASH_WRITE": "Git-uppdatering: Skrivning till flash misslyckades.",

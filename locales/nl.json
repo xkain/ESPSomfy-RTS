@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Deze afstandsbediening is al als repeater ingesteld.",
     "ERR_REPEATER_FULL": "De lijst met repeaters is vol.",
     "ERR_REMOTES_FULL": "Alle plaatsen voor afstandsbedieningen van dit apparaat zijn bezet. Koppel er een los om een andere toe te voegen.",
+    "ERR_REMOTE_NAMES_FULL": "Limiet bereikt: het apparaat bewaart maximaal {MAX} namen van afstandsbedieningen. Wis de naam van een andere afstandsbediening om een plaats vrij te maken.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "De ID is al die van het apparaat “{name}”. Elk apparaat en elke groep moet een eigen ID hebben, anders reageren beide op hetzelfde commando.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "De ID is al die van de groep “{name}”. Elk apparaat en elke groep moet een eigen ID hebben, anders reageren beide op hetzelfde commando.",
     "ERR_GIT_FLASH_WRITE": "Git-update: schrijven naar flash mislukt.",

@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Ten pilot jest już ustawiony jako powtarzany przez przekaźnik.",
     "ERR_REPEATER_FULL": "Lista przekaźników sygnału jest pełna.",
     "ERR_REMOTES_FULL": "Wszystkie miejsca na piloty tego urządzenia są zajęte. Odłącz jeden, aby dodać inny.",
+    "ERR_REMOTE_NAMES_FULL": "Osiągnięto limit: urządzenie przechowuje maksymalnie {MAX} nazw pilotów. Usuń nazwę innego pilota, aby zwolnić miejsce.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "To ID należy już do urządzenia „{name}”. Każde urządzenie i każda grupa muszą mieć własne ID, w przeciwnym razie oba zareagują na to samo polecenie.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "To ID należy już do grupy „{name}”. Każde urządzenie i każda grupa muszą mieć własne ID, w przeciwnym razie oba zareagują na to samo polecenie.",
     "ERR_GIT_FLASH_WRITE": "Aktualizacja Git: błąd zapisu pamięci flash.",

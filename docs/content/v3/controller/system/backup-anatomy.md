@@ -69,7 +69,7 @@ L'appareil écrit les lignes dans cet ordre, de haut en bas :
 | `room` | 0 à 30 | Pièces | Équipements, groupes et pièces |
 | `shade` | 0 à 30 | Équipements | Équipements, groupes et pièces |
 | `group` | 0 à 14 | Groupes | Équipements, groupes et pièces |
-| `remoteName` | 0 à 32 | Noms donnés aux télécommandes liées | Équipements, groupes et pièces |
+| `remoteName` | 0 à 64 | Noms donnés aux télécommandes liées | Équipements, groupes et pièces |
 | `repeater` | 0 à 7 | Répéteurs | Répéteurs |
 | `listener` | 0 à 14 | Télécommandes écoutées | Télécommandes écoutées |
 | `schedule` | 0 à 30 | Plannings | Plannings, qui suivent les équipements |

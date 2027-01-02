@@ -1,5 +1,5 @@
 ---
-fr_source: d2a8426443af
+fr_source: 6a716f0e63c6
 ---
 
 # Anatomy of the backup file
@@ -71,7 +71,7 @@ The controller writes the lines in this order, from top to bottom:
 | `room` | 0 to 30 | Rooms | Devices, groups and rooms |
 | `shade` | 0 to 30 | Devices | Devices, groups and rooms |
 | `group` | 0 to 14 | Groups | Devices, groups and rooms |
-| `remoteName` | 0 to 32 | Names given to linked remotes | Devices, groups and rooms |
+| `remoteName` | 0 to 64 | Names given to linked remotes | Devices, groups and rooms |
 | `repeater` | 0 to 7 | Repeaters | Repeaters |
 | `listener` | 0 to 14 | Listened remotes | Listened remotes |
 | `schedule` | 0 to 30 | Schedules | Schedules, which follow the devices |

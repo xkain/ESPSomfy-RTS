@@ -26,7 +26,7 @@ static_assert(SOMFY_LEGACY_LINKED_REMOTES + SOMFY_EXTRA_LINKED_REMOTES == SOMFY_
 #define SOMFY_MAX_ROOMS 32
 #define SOMFY_MAX_REPEATERS 7
 #define SOMFY_MAX_LISTENERS 14
-#define SOMFY_MAX_REMOTE_NAMES 32
+#define SOMFY_MAX_REMOTE_NAMES 64
 
 #define SECS_TO_MILLIS(x) ((x) * 1000)
 #define MINS_TO_MILLIS(x) SECS_TO_MILLIS((x) * 60)
@@ -642,7 +642,7 @@ class SomfyShadeController {
     bool unlinkRepeater(uint32_t address);
     bool renameRepeater(uint32_t address, const char *name);
     // Linked remotes' names, by ADDRESS (a remote linked to two devices has one name), not per slot:
-    // 32 x 25 bytes instead of 32 x 15 x 21. Written by async_tcp (/renameRemote) without a lock,
+    // 64 x 28 bytes instead of 32 x 15 x 21. Written by async_tcp (/renameRemote) without a lock,
     // like repeaterNames.
     somfy_remote_name_t remoteNames[SOMFY_MAX_REMOTE_NAMES];
     const char *remoteName(uint32_t address);

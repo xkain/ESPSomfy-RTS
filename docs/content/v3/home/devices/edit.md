@@ -148,7 +148,7 @@ fiche.
 | Zone | Contenu |
 |---|---|
 | **Menu ⋮** | `Délier de l'équipement` |
-| **Nom** | un champ libre de 20 caractères, *Émetteur 1* par défaut ; il s'enregistre seul en quittant le champ. Une télécommande liée à plusieurs équipements porte le même nom partout |
+| **Nom** | un champ libre de 20 caractères, *Émetteur 1* par défaut ; il s'enregistre seul en quittant le champ. Une télécommande liée à plusieurs équipements porte le même nom partout. L'appareil retient **64 noms** au plus, tous équipements confondus : une télécommande liée à plusieurs équipements ne compte qu'une fois, mais chaque canal d'une télécommande multicanal compte pour un |
 | **ADDR** | son adresse radio |
 | **Répéter** | `Oui` / `Non` : *Relayée par l'appareil*, ou *Si le moteur l'entend mal*. Appliqué tout de suite ; grisé quand les 7 places du répéteur sont prises |
 | **Pied** | **Signal**, le niveau du dernier appui entendu en dBm, et **CODE**, son dernier code tournant reçu |

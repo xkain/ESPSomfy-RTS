@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "This remote is already set as a repeater.",
     "ERR_REPEATER_FULL": "The repeater list is full.",
     "ERR_REMOTES_FULL": "All remote slots of this device are in use. Unlink one to add another.",
+    "ERR_REMOTE_NAMES_FULL": "Limit reached: the controller keeps {MAX} remote names at most. Clear the name of another remote to free a slot.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "The ID already belongs to the device \"{name}\". Each device and group must have its own ID, otherwise both will respond to the same command.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "The ID already belongs to the group \"{name}\". Each device and group must have its own ID, otherwise both will respond to the same command.",
     "ERR_GIT_FLASH_WRITE": "Git update: flash write failed.",

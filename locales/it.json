@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Questo telecomando è già impostato come ripetitore.",
     "ERR_REPEATER_FULL": "L'elenco dei ripetitori è pieno.",
     "ERR_REMOTES_FULL": "Tutti i posti per telecomandi di questo dispositivo sono occupati. Scollegane uno per aggiungerne un altro.",
+    "ERR_REMOTE_NAMES_FULL": "Limite raggiunto: il dispositivo conserva al massimo {MAX} nomi di telecomandi. Cancella il nome di un altro telecomando per liberare un posto.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "L'ID è già quello del dispositivo «{name}». Ogni dispositivo e ogni gruppo deve avere un proprio ID, altrimenti entrambi rispondono allo stesso comando.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "L'ID è già quello del gruppo «{name}». Ogni dispositivo e ogni gruppo deve avere un proprio ID, altrimenti entrambi rispondono allo stesso comando.",
     "ERR_GIT_FLASH_WRITE": "Aggiornamento Git: scrittura flash non riuscita.",

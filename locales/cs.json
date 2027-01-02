@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Tento ovladač je už nastaven jako opakovač.",
     "ERR_REPEATER_FULL": "Seznam opakovačů je plný.",
     "ERR_REMOTES_FULL": "Všechna místa pro ovladače tohoto zařízení jsou obsazena. Chcete-li přidat další, jeden odpojte.",
+    "ERR_REMOTE_NAMES_FULL": "Limit dosažen: zařízení uchovává nejvýše {MAX} názvů ovladačů. Smažte název jiného ovladače, aby se uvolnilo místo.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "Toto ID už patří zařízení „{name}“. Každé zařízení a každá skupina musí mít vlastní ID, jinak budou obě reagovat na stejný povel.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "Toto ID už patří skupině „{name}“. Každé zařízení a každá skupina musí mít vlastní ID, jinak budou obě reagovat na stejný povel.",
     "ERR_GIT_FLASH_WRITE": "Aktualizace Git: zápis do flash selhal.",

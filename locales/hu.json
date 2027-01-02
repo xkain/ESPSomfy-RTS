@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Ez a távirányító már átjátszóként van megadva.",
     "ERR_REPEATER_FULL": "Az átjátszók listája megtelt.",
     "ERR_REMOTES_FULL": "Az eszköz összes távirányítóhelye foglalt. Egy újabb hozzáadásához válassz le egyet.",
+    "ERR_REMOTE_NAMES_FULL": "Elérted a korlátot: az eszköz legfeljebb {MAX} távirányítónevet tárol. Töröld egy másik távirányító nevét, hogy felszabaduljon egy hely.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "Ez az azonosító már ehhez az eszközhöz tartozik: „{name}”. Minden eszköznek és csoportnak saját azonosítóval kell rendelkeznie, különben mindkettő ugyanarra a parancsra reagál.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "Ez az azonosító már ehhez a csoporthoz tartozik: „{name}”. Minden eszköznek és csoportnak saját azonosítóval kell rendelkeznie, különben mindkettő ugyanarra a parancsra reagál.",
     "ERR_GIT_FLASH_WRITE": "Git-frissítés: a flash írása sikertelen.",

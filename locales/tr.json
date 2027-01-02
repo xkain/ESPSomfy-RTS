@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Bu kumanda zaten tekrarlayıcı olarak tanımlı.",
     "ERR_REPEATER_FULL": "Tekrarlayıcı listesi dolu.",
     "ERR_REMOTES_FULL": "Bu cihazın tüm kumanda yerleri dolu. Başka bir kumanda eklemek için birinin bağlantısını kaldırın.",
+    "ERR_REMOTE_NAMES_FULL": "Sınıra ulaşıldı: cihaz en fazla {MAX} kumanda adı saklar. Yer açmak için başka bir kumandanın adını silin.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "Kimlik zaten “{name}” cihazına ait. Her cihazın ve her grubun kendi kimliği olmalıdır, aksi hâlde ikisi aynı komuta yanıt verir.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "Kimlik zaten “{name}” grubuna ait. Her cihazın ve her grubun kendi kimliği olmalıdır, aksi hâlde ikisi aynı komuta yanıt verir.",
     "ERR_GIT_FLASH_WRITE": "Git güncellemesi: Flash yazma başarısız.",

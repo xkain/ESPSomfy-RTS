@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Diese Fernbedienung ist bereits als Repeater eingerichtet.",
     "ERR_REPEATER_FULL": "Die Repeater-Liste ist voll.",
     "ERR_REMOTES_FULL": "Alle Fernbedienungsplätze dieses Geräts sind belegt. Trennen Sie eine, um eine weitere hinzuzufügen.",
+    "ERR_REMOTE_NAMES_FULL": "Limit erreicht: Das Gerät speichert höchstens {MAX} Fernbedienungsnamen. Löschen Sie den Namen einer anderen Fernbedienung, um einen Platz freizugeben.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "Die ID gehört bereits zum Gerät „{name}“. Jedes Gerät und jede Gruppe muss eine eigene ID haben, sonst reagieren beide auf denselben Befehl.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "Die ID gehört bereits zur Gruppe „{name}“. Jedes Gerät und jede Gruppe muss eine eigene ID haben, sonst reagieren beide auf denselben Befehl.",
     "ERR_GIT_FLASH_WRITE": "Git-Update: Schreiben in den Flash-Speicher fehlgeschlagen.",

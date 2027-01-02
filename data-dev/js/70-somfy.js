@@ -385,6 +385,7 @@ class Somfy {
                 this.setRepeaterList(somfy);
                 this.maxListeners = somfy.maxListeners || 14;
                 this.maxLinkedRemotes = somfy.maxLinkedRemotes || 15;
+                this.maxRemoteNames = somfy.maxRemoteNames || 64;
                 this.setListenerList(somfy.listeners);
                 this.maxScenes = somfy.maxScenes;
                 this.setSceneList(somfy.scenes);

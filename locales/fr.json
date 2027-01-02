@@ -2415,6 +2415,7 @@
     "ERR_LISTENER_REPEATER": "Cette télécommande est déjà déclarée comme répéteur.",
     "ERR_REPEATER_FULL": "La liste des répéteurs est pleine.",
     "ERR_REMOTES_FULL": "Toutes les places de télécommande de cet équipement sont prises. Déliez-en une pour en ajouter une autre.",
+    "ERR_REMOTE_NAMES_FULL": "Limite atteinte : l'appareil retient {MAX} noms de télécommandes au plus. Effacez le nom d'une autre télécommande pour libérer une place.",
     "ERR_REMOTE_ADDRESS_USED_DEVICE": "L'ID est déjà celui de l’équipement « {name} ». Chaque équipement et chaque groupe doit avoir son propre ID, sinon les deux répondent à la même commande.",
     "ERR_REMOTE_ADDRESS_USED_GROUP": "L'ID est déjà celui du groupe « {name} ». Chaque équipement et chaque groupe doit avoir son propre ID, sinon les deux répondent à la même commande.",
     "ERR_GIT_FLASH_WRITE": "Mise à jour Git : Échec de l'écriture Flash.",
