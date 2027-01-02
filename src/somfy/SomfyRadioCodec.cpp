@@ -5,7 +5,7 @@
 #include <Arduino.h>
 #include <ELECHOUSE_CC1101_SRC_DRV.h>
 #include "ConfigSettings.h"
-#include "Somfy.h"
+#include "SomfyRadioCodec.h"
 
 // RTS bit codec: decodeFrame() de-obfuscates and checks a received frame (checksum, 80-bit
 // extensions for Stop/Favorite/StepUp/StepDown); encodeFrame()/encode80BitFrame() build a frame to
