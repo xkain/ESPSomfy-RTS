@@ -9,6 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/xkain/ESPSomfy-RTS.svg?style=for-the-badge" alt="Licence"></a>
   <a href="https://github.com/xkain"><img src="https://img.shields.io/badge/maintainer-xkain-blue.svg?style=for-the-badge" alt="Maintenance du projet"></a>
   <a href="https://github.com/xkain/ESPSomfy-RTS/stargazers"><img src="https://img.shields.io/github/stars/xkain/ESPSomfy-RTS?style=for-the-badge&logo=github&color=blue" alt="Étoiles GitHub"></a>
+  <a href="https://ko-fi.com/xkain"><img src="https://img.shields.io/badge/Ko--fi-Soutenir-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Soutenir le projet sur Ko-fi"></a>
 </p>
 
 <p align="center">
@@ -261,6 +262,10 @@ Vous ne voulez ou ne pouvez pas fabriquer le matériel vous-même ? Je propose d
   <a href="https://xkain.github.io/ESPSomfy-RTS/guide/boitiers/"><b>Découvrir les boîtiers</b></a> ·
   <a href="https://www.leboncoin.fr/profile/77a39e2a-ddb5-44c8-828a-954652c46ee7"><b>Les commander</b></a>
 </p>
+
+## Soutenir le projet
+
+ESPSomfy-RTS est gratuit, sans publicité ni compte à créer, et je le développe sur mon temps libre. S'il vous rend service au quotidien, vous pouvez [m'offrir un café sur Ko-fi](https://ko-fi.com/xkain) : c'est une belle façon de dire merci et d'encourager la suite. Une ⭐ sur le dépôt aide aussi à le faire connaître.
 
 ## Licence et remerciements
 

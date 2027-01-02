@@ -9,6 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/xkain/ESPSomfy-RTS.svg?style=for-the-badge" alt="License"></a>
   <a href="https://github.com/xkain"><img src="https://img.shields.io/badge/maintainer-xkain-blue.svg?style=for-the-badge" alt="Project Maintenance"></a>
   <a href="https://github.com/xkain/ESPSomfy-RTS/stargazers"><img src="https://img.shields.io/github/stars/xkain/ESPSomfy-RTS?style=for-the-badge&logo=github&color=blue" alt="GitHub stars"></a>
+  <a href="https://ko-fi.com/xkain"><img src="https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support the project on Ko-fi"></a>
 </p>
 
 <p align="center">
@@ -235,6 +236,10 @@ Ready-made units, assembled, flashed and tested, are sold in France only: see th
 - **A bug**: [open an issue](https://github.com/xkain/ESPSomfy-RTS/issues/new/choose), picking the matching topic. Give the firmware version and the exact board model, and attach the [serial log](https://xkain.github.io/ESPSomfy-RTS/guide/en/tools/serial-logs/) if you can.
 - **Contribute without writing code**: add a [language](https://xkain.github.io/ESPSomfy-RTS/guide/en/v3/contribute/language-pack/) to the interface, or a [virtual remote](https://xkain.github.io/ESPSomfy-RTS/guide/en/v3/contribute/draw-a-virtual-remote/) that looks like yours. A text editor, Python 3 and a browser are all you need.
 - **Contribute code**: read the [contribution rules](CONTRIBUTING.md) first. They explain what to discuss before you start, how to present a pull request and what is checked before it is accepted.
+
+## Support the project
+
+ESPSomfy-RTS is free, with no ads and no account to create, and I develop it in my spare time. If it makes your days a little easier, you can [buy me a coffee on Ko-fi](https://ko-fi.com/xkain): it is a lovely way to say thank you and to encourage what comes next. A ⭐ on the repository also helps others find it.
 
 ## Licence and credits
 
