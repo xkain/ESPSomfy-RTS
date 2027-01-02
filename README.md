@@ -234,6 +234,7 @@ Ready-made units, assembled, flashed and tested, are sold in France only: see th
 - **A question, a setting that will not behave** (pairing, wiring, Home Assistant): start with the [FAQ](https://xkain.github.io/ESPSomfy-RTS/guide/en/faq/), then ask in the [discussions](https://github.com/xkain/ESPSomfy-RTS/discussions).
 - **A bug**: [open an issue](https://github.com/xkain/ESPSomfy-RTS/issues/new/choose), picking the matching topic. Give the firmware version and the exact board model, and attach the [serial log](https://xkain.github.io/ESPSomfy-RTS/guide/en/tools/serial-logs/) if you can.
 - **Contribute without writing code**: add a [language](https://xkain.github.io/ESPSomfy-RTS/guide/en/v3/contribute/language-pack/) to the interface, or a [virtual remote](https://xkain.github.io/ESPSomfy-RTS/guide/en/v3/contribute/draw-a-virtual-remote/) that looks like yours. A text editor, Python 3 and a browser are all you need.
+- **Contribute code**: read the [contribution rules](CONTRIBUTING.md) first. They explain what to discuss before you start, how to present a pull request and what is checked before it is accepted.
 
 ## Licence and credits
 

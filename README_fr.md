@@ -232,6 +232,7 @@ La note de chaque carte combine quatre caractéristiques : le nombre de cœurs e
 - **Une question, un réglage qui coince** (appairage, câblage, Home Assistant) : commencez par la [FAQ](https://xkain.github.io/ESPSomfy-RTS/guide/faq/), puis posez votre question dans les [discussions](https://github.com/xkain/ESPSomfy-RTS/discussions).
 - **Un bug** : [ouvrez une issue](https://github.com/xkain/ESPSomfy-RTS/issues/new/choose) en choisissant le thème concerné. Indiquez la version du firmware et le modèle exact de la carte, et joignez si possible le [journal du port série](https://xkain.github.io/ESPSomfy-RTS/guide/tools/serial-logs/).
 - **Contribuer sans écrire de code** : ajoutez une [langue](https://xkain.github.io/ESPSomfy-RTS/guide/v3/contribute/language-pack/) à l'interface, ou une [télécommande virtuelle](https://xkain.github.io/ESPSomfy-RTS/guide/v3/contribute/draw-a-virtual-remote/) à l'image de la vôtre. Un éditeur de texte, Python 3 et un navigateur suffisent.
+- **Contribuer au code** : lisez d'abord les [règles de contribution](CONTRIBUTING_fr.md). Elles disent quoi discuter avant de commencer, comment présenter une pull request et ce qui est vérifié avant de l'accepter.
 
 ## Boîtiers prêts à l'emploi
 
